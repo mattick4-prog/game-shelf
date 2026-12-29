@@ -661,9 +661,9 @@ G.inp=pid=>{const two=G.two,v=G.virt[pid]||{};
   return{up:K.ArrowUp||v.up,dn:K.ArrowDown||v.dn,lf:K.ArrowLeft||v.lf,rt:K.ArrowRight||v.rt,fire:K.Slash||K.ControlRight||K.Numpad0||v.fire,hb:K.Slash||K.ControlRight||v.hb,act:KP.Period||v.act,use:KP.Enter||KP.ShiftRight||v.use,wp:KP.Comma||v.wp,horn:0}};
 G.clearKP=()=>{for(const k in KP)delete KP[k];for(const v of G.virt){v.use=0;v.act=0;v.wp=0}};
 /* ---------------- sound ---------------- */
-let AC=null;G.audio=()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()};
-G.tone=(type,f,del,dur,vol,f2)=>{if(!AC||!G.set.vol)return;try{const t=AC.currentTime+(del||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime((vol||.05)*G.set.vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}};
-G.noise=(dur,vol,lp)=>{if(!AC||!G.set.vol)return;try{const n=AC.sampleRate*dur|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp||1200;const g=AC.createGain();g.gain.value=(vol||.2)*G.set.vol;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}};
+let AC=null;G.ac=()=>AC;const OUT=()=>G.sfxOut||AC.destination;G.audio=()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()};
+G.tone=(type,f,del,dur,vol,f2)=>{if(!AC||!G.set.vol||G.set.mute||AC.state!=='running')return;try{const t=AC.currentTime+(del||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime((vol||.05)*G.set.vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(OUT());o.start(t);o.stop(t+dur+.02)}catch(e){}};
+G.noise=(dur,vol,lp)=>{if(!AC||!G.set.vol||G.set.mute||AC.state!=='running')return;try{const n=AC.sampleRate*dur|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp||1200;const g=AC.createGain();g.gain.value=(vol||.2)*G.set.vol;s.connect(f);f.connect(g);g.connect(OUT());s.start()}catch(e){}};
 G.sfx={shot:()=>G.noise(.08,.18,3000),smg:()=>G.noise(.05,.12,3500),boom:()=>{G.noise(.7,.5,500);G.tone('sine',90,0,.5,.12,30)},punch:()=>G.noise(.06,.15,800),coin:()=>{G.tone('square',988,0,.07,.04);G.tone('square',1319,.07,.1,.04)},
   bad:()=>{G.tone('square',200,0,.15,.05);G.tone('square',140,.15,.25,.05)},good:()=>[523,659,784,1046].forEach((f,i)=>G.tone('triangle',f,i*.08,.18,.06)),crash:()=>G.noise(.25,.3,900),ring:()=>{G.tone('square',1200,0,.08,.03);G.tone('square',1000,.1,.08,.03)},door:()=>G.tone('sine',300,0,.15,.05,500),
   horn:()=>{G.tone('square',330,0,.25,.05);G.tone('square',415,0,.25,.04)},flame:()=>G.noise(.06,.06,700),siren:k=>G.tone('sawtooth',k?720:560,0,.32,.015),spray:()=>G.noise(.12,.05,6000)};
@@ -1548,7 +1548,8 @@ G.drawHud=(vp,p)=>{const x0=vp.x,y0=vp.y,w=vp.w,h=vp.h,t=G.time;c.save();c.begin
   c.fillStyle='#333';c.fillRect(bx,by,210,10);c.fillStyle=p.hp>30?'#30d158':'#ff453a';c.fillRect(bx,by,210*p.hp/100,10);c.fillStyle='#333';c.fillRect(bx,by+16,210,8);c.fillStyle='#5ac8fa';c.fillRect(bx,by+16,210*p.armor/100,8);
   c.font='10px sans-serif';c.fillStyle='#ccc';c.fillText('HEALTH',bx,by+38);c.fillText('ARMOR',bx+60,by+38);
   /* vehicle */
-  if(p.veh){const v=p.veh,V=VT[v.t];const vx=x0+w/2;c.fillStyle='rgba(10,10,14,.75)';rr(c,vx-150,y0+h-62,300,48,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='bold 14px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.fillText(V.n+'   '+Math.round(Math.abs(v.spd)*G.KMH)+' furlongs/h',vx,y0+h-42);
+  if(p.veh&&G.touchUI&&!G.two){/* phones: over the weapon panel, clear of the map and the buttons */const v=p.veh,V=VT[v.t],px=x0+10,py=y0+h-146,pw=Math.min(226,w*.56);c.fillStyle='rgba(20,13,7,.9)';rr(c,px,py,pw,44,8);c.fill();c.textAlign='left';c.fillStyle='#f8eed6';c.font='bold 12px "Palatino Linotype",Georgia,serif';let nm=V.n;const sp=Math.round(Math.abs(v.spd)*G.KMH)+' f/h';while(nm.length>4&&c.measureText(nm).width>pw-62)nm=nm.slice(0,-1);c.fillText(nm===V.n?nm:nm+'…',px+8,py+15);c.textAlign='right';c.fillText(sp,px+pw-8,py+15);c.fillStyle='#333';c.fillRect(px+8,py+21,pw-16,6);c.fillStyle=v.hp/v.maxhp>.35?'#ffd60a':'#ff453a';c.fillRect(px+8,py+21,(pw-16)*Math.max(0,v.hp)/v.maxhp,6)}
+  else if(p.veh){const v=p.veh,V=VT[v.t];const vx=x0+w/2;c.fillStyle='rgba(10,10,14,.75)';rr(c,vx-150,y0+h-62,300,48,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='bold 14px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.fillText(V.n+'   '+Math.round(Math.abs(v.spd)*G.KMH)+' furlongs/h',vx,y0+h-42);
     c.fillStyle='#333';c.fillRect(vx-120,y0+h-34,240,7);c.fillStyle=v.hp/v.maxhp>.35?'#ffd60a':'#ff453a';c.fillRect(vx-120,y0+h-34,240*Math.max(0,v.hp)/v.maxhp,7);
     if(G.radioOn!==false&&G.radio&&G.radio.line&&!V.water&&!V.air){c.font='12px sans-serif';c.fillStyle='#5ac8fa';const st=G.station();c.fillText('📻 '+st.n+'  -  '+G.radio.line.slice(0,90),vx,y0+h-74)}}
   /* objective */
@@ -1610,14 +1611,16 @@ ui.help=()=>{ui.dismissable=1;ui.open(`<h2>How to play</h2><div class="list">
  ${[['Move / drive','WASD or arrow keys'],['Steal / enter / exit car, doors, payphones','E (or Enter)'],['Shoot on foot','Space, F or Ctrl'],['Handbrake','Space'],['Vehicle action (nitro, siren, cannon, water, hop...)','F'],['Switch weapon','Q next · Shift+Q previous · 1-9 pick a slot · hold Q = weapon wheel'],['Mission Journal','O (or the 📖 button)'],['Message Log','N (or the 🧾 button)'],['Pause','Esc or P'],['Touch','Stick = walk, or point where to steer · ⚔️ attack / 🛑 rein in · ✋ use · ★ ride action · tap the prompt to do it'],['Satchel (body, outfit, weapons, items, ride)','I or Tab (or the 🎒 button)'],['Gadgets: pop Gum Drops, drop spikes from a car','X'],['Long Hauler: drop / re-hitch the trailer','F'],['Start vehicle job or gig (taxi, tow, garbage, mixer, dump, bulldozer, ice cream, heli, drone, sweeper...) / race','J'],['Horn','H'],['Radio station','R'],['What can I do?','Tab or ☰'],['Pause','Esc or P'],['Camera','Hold left mouse + drag = rotate · Wheel / + − = zoom · Right-drag = pan · C = recenter'],['Touch','One-finger drag = rotate · Pinch = zoom · Two-finger drag = pan'],['2-Player','P1: WASD, F/Space shoot, E enter, Q weapon · P2: arrows, / shoot, . action, Enter enter, , weapon']].map(([a,b])=>`<div class="it"><span>${a}</span><small>${b}</small></div>`).join('')}</div>
  <p>Score points to clear each city (target at the top). Missions raise your multiplier; dying resets it. Ringing payphones give gang jobs; the hideout has your garage, workbench, heist board and bed (save).</p><div class="row"><button class="b p" id="ok">Got it</button></div>`);bind('#ok',()=>ui.close())};
 ui.settings=()=>{const s=G.set;ui.dismissable=1;ui.open(`<h2>Settings</h2>
- <label class="set">Volume <input type="range" min="0" max="1" step=".05" value="${s.vol}" id="sV"></label>
+ <label class="set">🎵 Music <input type="range" min="0" max="1" step=".05" value="${s.mus==null?.5:s.mus}" id="sM"></label>
+ <label class="set">🔔 Sound effects <input type="range" min="0" max="1" step=".05" value="${s.vol}" id="sV"></label>
+ <label class="set">🔇 Mute everything <input type="checkbox" id="sX" ${s.mute?'checked':''}></label>
  <label class="set">Difficulty <select id="sD"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label>
  <label class="set">Traffic <select id="sT"><option value="18">Light</option><option value="30">Normal</option><option value="44">Heavy</option></select></label>
  <label class="set">Camera follows car heading <input type="checkbox" id="sF" ${s.follow?'checked':''}></label>
  <label class="set">Auto-save after missions <input type="checkbox" id="sA" ${s.autosave?'checked':''}></label>
  <label class="set">Tips and button prompts <input type="checkbox" id="sH" ${s.hints?'checked':''}></label>
  <div class="row"><button class="b p" id="ok">Done</button></div>`);$('sD').value=s.diff;$('sT').value=s.traffic;
-  bind('#ok',()=>{s.vol=+$('sV').value;s.diff=+$('sD').value;s.traffic=+$('sT').value;s.follow=$('sF').checked?1:0;s.autosave=$('sA').checked?1:0;s.hints=$('sH').checked?1:0;G.saveSettings();ui.close()})};
+  bind('#ok',()=>{s.vol=+$('sV').value;s.mus=+$('sM').value;s.mute=$('sX').checked?1:0;s.diff=+$('sD').value;s.traffic=+$('sT').value;s.follow=$('sF').checked?1:0;s.autosave=$('sA').checked?1:0;s.hints=$('sH').checked?1:0;G.saveSettings();ui.close()})};
 ui.pause=()=>{ui.dismissable=1;ui.open(`<h2>Paused</h2><div class="grid">
  <button class="tile" id="pR"><span class="t">Resume</span><span class="d">Back to the streets</span></button>
  <button class="tile" id="pS"><span class="t">Save game</span><span class="d">Also: sleep in your hideout bed</span></button>
@@ -1654,7 +1657,7 @@ ui.drawer=(page)=>{const S=G.S,p=G.P[0],C=D.CITIES[S.city];ui.dismissable=1;let 
     const ring=G.M.phones.filter((ph,i)=>G.ringing(i)).length;T2('Payphones',ring+' ringing in '+C.n,'Gang missions',()=>ui.drawer('phones'));
     T2('Vehicle jobs','Taxi, ambulance, firefighter, vigilante','Steady cash',()=>ui.drawer('jobs'));T2('Activities','Races, derby, smuggling, heist, rampages, armored trucks','Side hustles',()=>ui.drawer('acts'));
     T2('Services','Respray, car wash, crusher, hideout, guns, diner, hospital','Where things are',()=>ui.drawer('places'));T2('Travel','Train, plane, ferry or highway to other cities',S.unlocked.length+'/5 cities open',()=>ui.drawer('travel'));
-    T2('Progress',fmt(S.pts[S.city])+' / '+fmt(C.target)+' pts · x'+S.mult+' · '+S.lives+' lives','Stats, respect, collectibles',()=>ui.drawer('progress'));T2('Controls','Keys, camera, touch','Help',()=>ui.help())}
+    T2('Progress',fmt(S.pts[S.city])+' / '+fmt(C.target)+' pts · x'+S.mult+' · '+S.lives+' lives','Your lands, gang standing, collectibles',()=>ui.drawer('progress'));T2('Controls','Keys, camera, touch','Help',()=>ui.help())}
   if(page==='phones'){title='Payphones';G.M.phones.forEach((ph,i)=>{const g=G.phoneGang(i),gi=D.GANGS[g],n=S.mis[g]||0,ch=G.chain(g);const r=G.ringing(i);T2(gi.n,r?'RINGING - '+gi.boss+' · job '+(n+1)+'/'+ch.length+': '+ch[n].title:(n>=ch.length?'All jobs done':'Silent (finish your current job)'),dist(ph)+' m',()=>setGps(ph,gi.n+' payphone'),!r)})}
   if(page==='jobs'){title='Vehicle jobs';[['taxi','Taxi','taxi','Pick up fares, drop them fast'],['amb','Ambulance','ambulance','Rush patients to hospital'],['fire','Firefighter','fire','Put out car fires with the water cannon'],['vig','Vigilante','police','Wreck fleeing criminals (police car or SWAT van)']].forEach(([k,n,vt,d])=>{const inV=p.veh&&G.jobFor(p.veh)===k;const v=nearestV(k==='vig'?['police','swat']:[vt]);
       T2(n,d+(S.jobs&&G.job&&G.job.k===k?' · ON SHIFT':''),inV?'Tap to start the shift (or press J)':v?'Nearest '+VT[v.t].n+': '+dist(v)+' m - tap for GPS':'None nearby - try the '+(k==='fire'?'fire dept':k==='amb'?'hospital':k==='vig'?'police station':'streets'),()=>{if(inV){ui.close();G.startJob(p,k)}else if(v)setGps(v,VT[v.t].n);else{const pl=G.placeOf(k==='fire'?'fire':k==='amb'?'hospital':'police');pl&&setGps(pl.out,pl.label)}})})}
@@ -1757,7 +1760,7 @@ let briefKeys=null;
 ui.brief=(o,accept,decline)=>{ui.dismissable=0;G.sfx.ring();const def=o.def;
   const steps=def?def.steps.map(s=>`<li>${esc(s.txt)}${s.t&&s.k!=='wait'?`<small>⏱ ${s.t}s</small>`:''}</li>`).join(''):'';
   ui.open(`<div style="border-left:6px solid ${o.col};padding-left:14px"><div class="sub" style="color:${o.col};font-weight:800">${esc(o.icon||'📞')} ${esc(o.kicker||'INCOMING CALL')}  ·  ${esc(o.step)}</div><h2>${esc(o.title)}</h2><p>"${esc(o.text)}"</p>
-   <div class="bfacts"><div><small>WHO</small>${esc(o.from)}</div><div><small>WHERE</small>${esc(o.where||(def?whereOf(def):''))}</div><div><small>REWARD</small><b style="color:var(--acc)">${typeof o.pts==='number'?fmt(o.pts)+' pts':esc(o.pts)}</b> ${typeof o.pts==='number'?'× x'+G.mult():''}</div><div><small>TIME LIMIT</small>${esc(o.time||(def?timeOf(def):'None'))}</div></div>
+   <div class="bfacts"><div><small>WHO</small>${esc(o.from)}</div><div><small>WHERE</small>${esc(o.where||(def?whereOf(def):''))}</div><div><small>REWARD</small><b style="color:var(--acc)">${typeof o.pts==='number'?fmt(o.pts)+' pts':esc(o.pts)}</b> ${typeof o.pts==='number'?'× x'+G.mult():''}</div>${G.whyOf&&G.whyOf(o)?`<div style="grid-column:1/-1"><small>WHY DO IT</small>${esc(G.whyOf(o))}</div>`:''}<div><small>TIME LIMIT</small>${esc(o.time||(def?timeOf(def):'None'))}</div></div>
    ${steps||o.stepsHtml?`<div class="sub" style="font-weight:800;letter-spacing:.08em">WHAT YOU DO</div><ol class="steps">${steps||o.stepsHtml}</ol>`:''}</div>
    <div class="row"><button class="b p" id="ok">✔ Accept <span class="keyhint" style="color:#333">Y</span></button><button class="b" id="no">✖ Decline <span class="keyhint">N</span></button></div>`);
   const yes=()=>{briefKeys=null;ui.close();accept()},no=()=>{briefKeys=null;ui.close();decline&&decline()};briefKeys={yes,no};bindC('#ok',yes);bindC('#no',no)};
@@ -1782,8 +1785,8 @@ const _complete=G.completeMission;G.completeMission=()=>{const m=G.mission;if(!m
 const FAILTXT={'Out of time':'You ran out of time','The car is wrecked':'The car was wrecked','No boats here':'There was no boat nearby','BOOM. Too slow.':'You drove too slowly and the bomb went off'};
 let failCard=null;
 const _fail=G.failMission;G.failMission=why=>{const m=G.mission;if(!m)return;let w=FAILTXT[why]||why||'Something went wrong';_fail(w);G.big('MISSION FAILED',w,'#ff453a',3.5);logIt(m.def.title,'Failed: '+w,0);
-  clearTimeout(failCard);failCard=setTimeout(()=>{if(G.mode!=='play'||ui.isOpen()||G.mission)return;ui.dismissable=1;ui.open(`<h2 style="color:var(--hot)">Mission failed</h2><p><b>${esc(m.def.title)}</b>: ${esc(w)}.</p><p class="sub">No penalty except the lost time. You can try it again right now or come back later from the same payphone.</p><div class="row"><button class="b p" id="rt">↻ Retry now</button><button class="b" id="ok">OK</button></div>`);
-    bindC('#rt',()=>{ui.close();if(!G.mission)G.startMission(m.def,m.g)});bindC('#ok',()=>ui.close())},1900)};
+  clearTimeout(failCard);failCard=setTimeout(()=>{if(G.mode!=='play'||ui.isOpen()||G.mission)return;G.whenCalm(()=>{if(G.mission||ui.isOpen())return;ui.dismissable=1;ui.open(`<h2 style="color:var(--hot)">Mission failed</h2><p><b>${esc(m.def.title)}</b>: ${esc(w)}.</p><p class="sub">No penalty except the lost time. You can try it again right now or come back later from the same payphone.</p><div class="row"><button class="b p" id="rt">↻ Retry now</button><button class="b" id="ok">OK</button></div>`);
+    bindC('#rt',()=>{ui.close();if(!G.mission)G.startMission(m.def,m.g)});bindC('#ok',()=>ui.close())},'fail')},1900)};
 const _die=G.die;G.die=(p,kind)=>{const was=p.dead;_die(p,kind);if(!was&&p.dead&&p.id===0&&G.mission)G.failMission('You were knocked out')};
 
 /* ---------- objective info (mission, job, gig, activity, or idle suggestion) ---------- */
@@ -1805,18 +1808,18 @@ G.objInfo=p=>{p=p||G.P[0];if(!p)return null;const g=G.gpsTarget();const d=g?hyp(
     return{head:T[0],txt:T[1],d,g,col:'#ff9f0a',timer:a.t>0?a.t:0,t0:a.t0||(a.t0=a.t>0?a.t:0)}}
   /* idle: always suggest the next best thing */
   const S=G.S,C=D.CITIES[S.city];const ph=nearestRinging(p);
-  if(ph){const dd=hyp(ph.x-p.x,ph.y-p.y);return{head:'NEXT',txt:'📞 A payphone is ringing '+M(dd)+' m '+compass(ph.x-p.x,ph.y-p.y)+' - walk up and press E to answer',d:null,g:ph,col:'#5ac8fa',idle:1}}
-  const h=D.HEISTS[C.id];if(!S.heists[C.id]&&(S.doneCity[S.city]||0)>=2){const pl=G.placeOf('garage');return{head:'NEXT',txt:'💰 Heist unlocked: go to your hideout heist board ('+M(hyp(pl.out.x-p.x,pl.out.y-p.y))+' m '+compass(pl.out.x-p.x,pl.out.y-p.y)+')',g:pl.out,col:'#5ac8fa',idle:1}}
-  const left=C.target-S.pts[S.city],nx=[2,3,4].find(k=>!S.unlocked.includes(k));
-  if(left>0)return{head:'GOAL',txt:'Earn '+fmt(left)+' more points to clear '+C.n+(nx!=null?' and unlock '+D.CITIES[nx].n:'')+'. Try a vehicle job: hop in a taxi or ambulance and press J',col:'#5ac8fa',idle:1};
-  return{head:'GOAL',txt:C.n+' cleared! Travel to another city (☰ → Travel)',col:'#30d158',idle:1}};
+  if(ph){const dd=hyp(ph.x-p.x,ph.y-p.y);return{head:'NEXT',txt:'🗿 Gang mission (big pay, raises your multiplier): yellow stone '+M(dd)+' m '+compass(ph.x-p.x,ph.y-p.y)+'. Press E there',d:null,g:ph,col:'#5ac8fa',idle:1}}
+  const h=D.HEISTS[C.id];if(!S.heists[C.id]&&(S.doneCity[S.city]||0)>=2){const pl=G.placeOf('garage');return{head:'NEXT',txt:'💰 Heist unlocked (the biggest single payday here): heist board in your hideout ('+M(hyp(pl.out.x-p.x,pl.out.y-p.y))+' m '+compass(pl.out.x-p.x,pl.out.y-p.y)+')',g:pl.out,col:'#5ac8fa',idle:1}}
+  const left=C.target-(G.repOf?G.repOf():S.pts[S.city]),nx=[2,3,4].find(k=>!S.unlocked.includes(k));
+  if(left>0)return{head:'GOAL',txt:'Earn '+fmt(left)+' more gold here to fill the Land Rep bar and free '+C.n+'. A work shift is steady: ride a service wagon and press J',col:'#5ac8fa',idle:1};
+  return{head:'GOAL',txt:C.n+' is free! Go on to the next land (☰, Travel)',col:'#30d158',idle:1}};
 const _jn=G.jobNext;G.jobNext=()=>{_jn();if(G.job)G.job.t0=G.job.t};
 const _gn=G.gigNext;G.gigNext=()=>{const j=G.job,l=j&&j.lvl;_gn();if(G.job&&G.job===j){j.t0=j.t;if(j.lvl>l)G.big('ROUND '+j.lvl+' COMPLETE','Next round: new targets marked','#30d158',2.6)}};
 
 /* ---------- drawing: objective bar, big GPS arrow, car health label ---------- */
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 G.drawObjective=(c,vp,x0,y0,w,h,p)=>{const t=G.time,o=G.objInfo(p);
-  if(o&&!(G.two&&p.id&&o.idle)){const pw=Math.min(w-24,660),px=x0+w/2-pw/2,py=y0+Math.max(w>700?106:62,G.two?0:(G.hudB||0)+6);c.save();c.font=(o.idle?'600 14px':'bold 16px')+' system-ui,sans-serif';c.font='bold 12px serif';const hw0=c.measureText(o.head).width+16;c.font=(o.idle?'600 14px':'bold 16px')+' system-ui,sans-serif';const nl=G.wrapText?G.wrapText(c,o.txt,pw-hw0-24-(o.g&&!o.idle?86:0),3).length:1;c.restore();const ph=(o.idle?36:46)+(nl-1)*(o.idle?16:18);G.objB=py+ph+(o.timer>0?28:0);c.save();c.globalAlpha=o.idle?.88:1;c.fillStyle='rgba(10,11,16,.9)';rr(c,px,py,pw,ph,10);c.fill();c.strokeStyle=o.col;c.lineWidth=o.idle?1:2;c.stroke();
+  if(o&&!(G.two&&p.id&&o.idle)){const pw=Math.min(w-24,660),px=x0+w/2-pw/2,py=y0+(G.two||!G.hudB?(w>700?106:62):G.hudB+6);c.save();c.font=(o.idle?'600 14px':'bold 16px')+' system-ui,sans-serif';c.font='bold 12px serif';const hw0=c.measureText(o.head).width+16;c.font=(o.idle?'600 14px':'bold 16px')+' system-ui,sans-serif';const nl=G.wrapText?G.wrapText(c,o.txt,pw-hw0-24-(o.g&&!o.idle?86:0),3).length:1;c.restore();const ph=(o.idle?36:46)+(nl-1)*(o.idle?16:18);G.objB=py+ph+(o.timer>0?28:0);c.save();c.globalAlpha=o.idle?.88:1;c.fillStyle='rgba(10,11,16,.9)';rr(c,px,py,pw,ph,10);c.fill();c.strokeStyle=o.col;c.lineWidth=o.idle?1:2;c.stroke();
     c.font='bold 12px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';const hw=c.measureText(o.head).width+16;c.fillStyle=o.col;rr(c,px+6,py+6,hw,ph-12,7);c.fill();c.fillStyle='#000';c.textAlign='center';c.textBaseline='middle';c.fillText(o.head,px+6+hw/2,py+ph/2+1);
     let rw=0;if(o.g&&!o.idle){rw=86;const dd=hyp(o.g.x-p.x,o.g.y-p.y),a=Math.atan2(o.g.y-p.y,o.g.x-p.x)+p.cam.rot;c.save();c.translate(px+pw-rw+16,py+ph/2);c.rotate(a);c.fillStyle=o.col;c.beginPath();c.moveTo(11,0);c.lineTo(-7,-8);c.lineTo(-3,0);c.lineTo(-7,8);c.closePath();c.fill();c.restore();
       c.font='bold 15px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.fillStyle='#fff';c.textAlign='left';c.fillText(dd<60?'HERE':M(dd)+' m',px+pw-rw+32,py+ph/2+1)}
@@ -1829,7 +1832,7 @@ G.drawObjective=(c,vp,x0,y0,w,h,p)=>{const t=G.time,o=G.objInfo(p);
       c.save();c.translate(sx+Math.cos(a)*r,sy+Math.sin(a)*r);c.rotate(a);c.scale(pul,pul);c.shadowColor=g.col;c.shadowBlur=12;c.fillStyle=g.col;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.moveTo(26,0);c.lineTo(-12,-18);c.lineTo(-4,0);c.lineTo(-12,18);c.closePath();c.fill();c.shadowBlur=0;c.stroke();c.restore();
       const lx=sx+Math.cos(a)*(r+40),ly=sy+Math.sin(a)*(r+40);c.font='bold 13px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#000';c.strokeText(M(d)+' m',lx,ly);c.fillStyle='#fff';c.fillText(M(d)+' m',lx,ly)}}
   /* car health label under the speed bar */
-  if(p.veh&&G.carStage){const v=p.veh,f=Math.max(0,v.hp)/v.maxhp,cs=G.carStage(v);c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=f>.6?'#30d158':f>.3?'#ffd60a':'#ff453a';c.fillText('RIDE HEALTH '+Math.round(f*100)+'%'+(cs?'  ·  '+cs:''),x0+w/2,y0+h-17);c.restore()}
+  if(p.veh&&G.carStage){const v=p.veh,f=Math.max(0,v.hp)/v.maxhp,cs=G.carStage(v);c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=f>.6?'#30d158':f>.3?'#ffd60a':'#ff453a';(G.touchUI&&!G.two?t=>{t=G.fantasyText(t);while(t.length>8&&c.measureText(t).width>210)t=t.slice(0,-1);c.fillText(t,123,y0+h-107)}:t=>c.fillText(t,x0+w/2,y0+h-17))('RIDE HEALTH '+Math.round(f*100)+'%'+(cs?'  ·  '+cs:''),G.touchUI&&!G.two?123:x0+w/2,G.touchUI&&!G.two?y0+h-107:y0+h-17);c.restore()}
   c.textBaseline='alphabetic'};
 
 /* ---------- vehicle job briefings ---------- */
@@ -1859,9 +1862,9 @@ ui.log=()=>{ui.dismissable=1;const L=LOG();const o=G.objInfo();ui.open(`<h2>Past
 const HOW=[['🏆','The goal','Earn gold (one purse for every land) and Land Rep. Rep fills the bar at the top; a full bar frees the land. Freeing a land opens the road to the next one.'],
   ['🗿','Speaking stones: yellow and teal','YELLOW speaking stones give gang missions. TEAL ones give quick townsfolk missions. Walk up, press E (touch: ✋), read the scroll, Accept. You can take many at once.'],
   ['🧭','Mission Journal (O, 📖)','Every mission you accept is listed here. Track one and the big arrow follows it. The others wait. The bar at the top always says what to do next, how far it is, and the time left. '],
-  ['🐎','J = work shift','In a hire carriage, healers\' wagon, bucket-brigade wagon, Watch wagon or work cart, press J for a shift. Steady gold. The multiplier (x2, x3...) multiplies what you are paid: it grows with each mission.'],
+  ['🐎','J = work shift','In a hire carriage, healers\' wagon, bucket-brigade wagon, Watch wagon or work cart, press J for a shift. Steady gold. The multiplier (x2, x3...) multiplies what you are paid: gang missions add 1, townsfolk missions add a quarter.'],
   ['🛡','The Watch','Top of the screen: 6 stars, a heat bar (how close the next star is) and a LOSING THEM countdown once the Watch lose sight. Hearts are your lives: you lose one when you are knocked out, and gain one when you free a land. Hide, or steer into a paint shed for fresh colours.'],
-  ['👊','Punch + rob','On foot with fists: Space punches (knocks folk dizzy, they drop gold). G = rob someone up close: they pay up, run, call the Watch, or (tough ones) punch back.'],
+  ['👊','Punch + rob','On foot with fists: Space punches (knocks folk dizzy, they drop gold). G = rob someone up close: gold, and sometimes a gang clue. They pay up, run, call the Watch, or (tough ones) punch back.'],
   ['🏰','Hideout + your stable','Steer into your hideout to keep the ride (any wagon, beast or boat you steer). Workbench = upgrades. The bed saves. The heist board opens after 2 gang jobs.'],
   ['🔧','Ride damage','Every crash hurts your ride: smoke, broken wheels, then it gives up. A paint shed or wagon wash repairs it. Jump off (E) if it catches fire!'],
   ['🕵','Clue book (B)','Every gang hides what it really wants, and strangers from the sky are up to something. Collect clues from jobs, gossip, searches and questioning. Solve a motive in the clue book to unlock counter-moves.'],
@@ -2836,7 +2839,7 @@ const _ans=G.answerPhone;G.answerPhone=(p,ph)=>{const i=G.M.phones.indexOf(ph);i
   if(!G.teal[i]){G.msg('Dial tone. Try a ringing phone (yellow = gang mission, teal = townsfolk mission).','#aaa',2);return true}
   const def=G.makeSide(ph,(G.S.sideDone||0)/5|0);G.ui.brief({def,icon:'☎️',kicker:'SIDE JOB',title:def.title,from:def.who,col:TEAL,text:def.intro,pts:def.pts,step:'side job'},()=>{delete G.teal[i];G.startMission(def,'side')});return true};
 const _cm=G.completeMission;G.completeMission=()=>{const m=G.mission;if(!m||m.g!=='side')return _cm();G.mission=null;const S=G.S;S.sideDone=(S.sideDone||0)+1;const pts=G.award(m.def.pts,null);
-  if(m.def.sideG)G.respect(m.def.sideG,-6);G.big('SIDE JOB DONE','+'+pts.toLocaleString()+'  ·  '+S.sideDone+' side jobs so far','#2ee6d6',3.5);G.sfx.good();
+  if(m.def.sideG)G.respect(m.def.sideG,-6);const fk=!G.typeOf||G.typeOf(m.def,'side')==='folk';if(fk&&S.mult<10)S.mult=Math.min(10,Math.round((S.mult+.25)*4)/4);G.big(G.typeOf&&!fk?(G.typeOf(m.def,'side')==='shop'?'SHOP MISSION DONE':'GANG MISSION DONE'):'TOWNSFOLK MISSION DONE','+'+pts.toLocaleString()+' gold'+(fk?'  ·  multiplier +0.25, now x'+S.mult:''),'#2ee6d6',3.5);G.sfx.good();
   (S.log=S.log||[]).unshift({title:m.def.title,res:'Complete (side job)',ok:1,pts,city:D.CITIES[S.city].n});if(S.log.length>30)S.log.length=30;for(const v of G.vehs){if(v.mark)v.mark=0}if(G.set.autosave)G.save(true)};
 /* ---------- the ESCORT step ---------- */
 const _ns=G.nextStep;G.nextStep=()=>{_ns();const m=G.mission;if(!m||!m.step||m.step.k!=='escort')return;const p=G.P[0],s=m.step;const sp=G.nearestRoad(p.x,p.y,140,320);
@@ -2861,8 +2864,8 @@ const _pr=G.drawProps;G.drawProps=(c,vis,t)=>{_pr&&_pr(c,vis,t);if(!G.M)return;c
 const _mx=G.miniExtra;G.miniExtra=(c,dot,t,sc,p)=>{_mx&&_mx(c,dot,t,sc,p);if(!G.M)return;G.M.phones.forEach((ph,i)=>{if(i>=3&&tealRinging(i))dot(ph,TEAL,4);if(i<3&&G.ringing(i)){c.strokeStyle=GOLD;c.lineWidth=1.5/(sc/2);c.beginPath();c.arc(ph.x/TS*2,ph.y/TS*2,6/(sc/2),0,7);c.stroke()}})};
 const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi();for(const ic of L)if(ic.cat==='story'){ic.label='★ '+ic.label+' (gold: story)';ic.col=GOLD}
   if(G.M)G.M.phones.forEach((ph,i)=>{if(i>=3&&tealRinging(i))L.push({cat:'story',x:ph.x,y:ph.y,ic:'☎️',label:'Side job payphone (teal)'+(ph.island?' · island':''),desc:'Quick paid job: courier, repo, sprint, smash gang rides or escort. Walk up, press E.',col:TEAL,imp:1})});return L};
-const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p);if(!o||!o.idle||/payphone/.test(o.txt)||G.mission)return o;p=p||G.P[0];let b=null,bd=1e9;for(const i in G.teal){const q=G.M.phones[i];if(!q)continue;const d=hyp(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}
-  if(b)return Object.assign({},o,{head:'NEXT',txt:'☎️ A teal payphone has a side job '+Math.round(bd/TS*5)+' m away - walk up and press E',g:b,col:TEAL});return o};
+const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p);if(!o||!o.idle||/payphone|stone/.test(o.txt)||G.mission)return o;p=p||G.P[0];let b=null,bd=1e9;for(const i in G.teal){const q=G.M.phones[i];if(!q)continue;const d=hyp(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}
+  if(b)return Object.assign({},o,{head:'NEXT',txt:'🗿 Townsfolk mission (gold, upsets no gang): teal stone, '+Math.round(bd/TS*5)+' m. Press E there',g:b,col:TEAL});return o};
 const _uh=G.ui.hud;G.ui.hud=()=>{_uh();const p=G.P[0],pr=document.getElementById('prompt');if(!p||p.dead||p.veh||p.room||!G.M)return;const i=G.M.phones.findIndex(ph=>hyp(p.x-ph.x,p.y-ph.y)<30);if(i<3)return;const t='<b>E</b> '+(tealRinging(i)?'answer: side job':'payphone (silent)');if(pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 })();
 
@@ -3054,7 +3057,7 @@ for(const k in G.maps){TC.dropChunks(G.maps[k])}G.maps={};/* the title screen re
 /* ---------- district banner (2 s when you cross into a new zone) ---------- */
 const ban=document.createElement('div');ban.id='distBanner';ban.style.cssText='position:fixed;left:50%;top:150px;transform:translate(-50%,-12px);z-index:6;pointer-events:none;background:rgba(14,16,22,.9);border:1px solid #2a2f3a;border-left:6px solid #ffd60a;border-radius:10px;padding:6px 14px;opacity:0;transition:opacity .35s,transform .35s;text-align:center;max-width:calc(100vw - 32px)';
 document.body.appendChild(ban);let lastZ=-1,banT=0,zT=0;
-const showBanner=d=>{ban.innerHTML=`<div style="font-family:Georgia,Georgia,serif;font-size:16px;letter-spacing:.5px">${d.n}</div><div style="font-size:11px;color:#9aa0ab">${d.tag}</div>`;ban.style.borderLeftColor=d.col;ban.style.opacity='1';ban.style.transform='translate(-50%,0)';banT=2.2};
+const showBanner=d=>{if(G.toastPush){const o=G.ownerOf&&G.worldOf&&G.city?G.ownerOf(G.city.id,G.zoneAt(G.P[0].x,G.P[0].y)):null,F=o&&(G.FACTIONS||{})[o];G.msg('📍 '+d.n+(F&&o!=='none'?' · run by '+F.n:''),'#f6e7b8',2.2);return}ban.innerHTML=`<div style="font-family:Georgia,Georgia,serif;font-size:16px;letter-spacing:.5px">${d.n}</div><div style="font-size:11px;color:#9aa0ab">${d.tag}</div>`;ban.style.borderLeftColor=d.col;ban.style.opacity='1';ban.style.transform='translate(-50%,0)';banT=2.2};
 const _up=G.update;G.update=dt=>{_up(dt);const p=G.P[0];if(!p||p.room)return;zT-=dt;if(zT<=0){zT=.4;if(p.x>=0&&p.y>=0&&p.x<W&&p.y<W){const z=G.zoneAt(p.x,p.y);if(z!==lastZ){const d=G.districtAt(p.x,p.y);if(d&&lastZ>=0)showBanner(d);lastZ=z;G.zone=z}}}
   if(banT>0){banT-=dt;if(banT<=0){ban.style.opacity='0';ban.style.transform='translate(-50%,-12px)'}}};
 const _ec=G.enterCity;G.enterCity=(...a)=>{_ec(...a);lastZ=-1;banT=0;ban.style.opacity='0'};
@@ -4625,7 +4628,7 @@ const carValue=v=>Math.round(VT[v.t].m*300+(VT[v.t].top>300?800:0)+(v.wreck?0:20
 G.revealT=0;
 /* ---------- the action list (label, sub, run) ---------- */
 const A={
- favor:{l:s=>'Do a favor for the '+D.GANGS[s.gang].n,sub:s=>{const r=(S().respect||{})[s.gang]||0;return'Respect '+Math.round(r)+' · helping them angers their rivals'},run:(p,s)=>G.gangFavor&&G.gangFavor(p,s)},
+ favor:{l:s=>'Do a favor for the '+D.GANGS[s.gang].n,sub:s=>{const r=(S().respect||{})[s.gang]||0;return'Gang standing '+Math.round(r)+' · helping them angers their rivals'},run:(p,s)=>G.gangFavor&&G.gangFavor(p,s)},
  word:{l:()=>'Ask what they think of you',sub:()=>'Respect, turf and any bounty',run:(p,s)=>G.gangWord&&G.gangWord(s.gang)},
  pawnCase:{l:()=>'Browse the glass case',sub:()=>'A used weapon, 20% under the gun shop',run:(p,s)=>{const L=['bat','crowbar','pistol','taser','revolver','shotgun'].filter(k=>D.WEAP[k]);const k=L[((S().playT/120)|0)%L.length],Wd=D.WEAP[k],cost=Math.round((Wd.cost||400)*.8);
    ui.menu('Pawn & Pray · glass case',[{label:Wd.ic+' '+Wd.n,sub:'$'+fmt(cost)+(Wd.ammo?' · '+Wd.ammo+' ammo':''),fn:()=>{if(!pay(cost,Wd.n))return;p.w[k]=(p.w[k]||0)+(Wd.ammo||1);p.cur=k;G.msg('Bought '+Wd.n+'. No receipt, no questions.','#30d158',2.5);ui.close()}}])}},
@@ -4812,7 +4815,7 @@ const _od=G.onPedDown;G.onPedDown=(q,by)=>{_od&&_od(q,by);onDown(q,by)};
 const _oa=G.onActorDown;G.onActorDown=(a,by)=>{_oa&&_oa(a,by);onDown(a,by)};
 /* ---------- favors at a stronghold ---------- */
 G.gangFavor=(p,s)=>{const g=s.gang,Gg=D.GANGS[g],r=resp(g),S=G.S;
-  if(r<=-30){const cost=1000*Math.ceil((-r-20)/20);ui.menu(Gg.n+' · the door stays shut',[{label:'Offer a peace payment',sub:'$'+fmt(cost)+' · respect back up to WARY'+(S.bounty&&S.bounty[g]?' (the bounty stays until you pay it off)':''),fn:()=>{if(S.pts[S.city]<cost){G.msg('Not enough cash for a peace payment','#ff453a');return}S.pts[S.city]-=cost;quiet++;try{G.respect(g,-25-resp(g))}finally{quiet--}ui.close();G.msg(Gg.boss+' takes the envelope. "We\'re square. For now."','#ffd60a',3)}},{label:'Leave',sub:'Before they notice you',fn:()=>ui.close()}]);return}
+  if(r<=-30){const cost=1000*Math.ceil((-r-20)/20);ui.menu(Gg.n+' · the door stays shut',[{label:'Offer a peace payment',sub:'$'+fmt(cost)+' · gang standing back up to WARY'+(S.bounty&&S.bounty[g]?' (the bounty stays until you pay it off)':''),fn:()=>{if(S.pts[S.city]<cost){G.msg('Not enough cash for a peace payment','#ff453a');return}S.pts[S.city]-=cost;quiet++;try{G.respect(g,-25-resp(g))}finally{quiet--}ui.close();G.msg(Gg.boss+' takes the envelope. "We\'re square. For now."','#ffd60a',3)}},{label:'Leave',sub:'Before they notice you',fn:()=>ui.close()}]);return}
   const others=G.city.gangs.filter(o=>o!==g),riv=(Gg.rival&&others.includes(Gg.rival))?Gg.rival:others[0],k=pick(['clear','wheels','drop']),bonus=r>=60?1.25:1;let d;
   if(k==='clear')d={title:pick(['Send a Message','Clean Sweep','Wrong Corner']),intro:`${Gg.boss}: Some ${D.GANGS[riv].n} are hanging around like they own the place. They don't. Knock three of them dizzy and we're good.`,steps:[{k:'kill',n:3,gang:riv,txt:'Knock out the 3 '+D.GANGS[riv].n}],pts:2600};
   else if(k==='wheels'){const vt=pick(['muscle','super','hopper','convertible','ratrod'].filter(t=>VT[t]));d={title:pick(['Wheels for the Crew','Borrowed Ride','Showroom Special']),intro:`${Gg.boss}: Crew needs a ${VT[vt].n.toLowerCase()}. Find the marked one and park it at our door. No scratches.`,steps:[{k:'steal',vt,txt:'Steal the marked '+VT[vt].n},{k:'deliver',to:{x:s.door.x,y:s.door.y+40},txt:'Bring it to the '+s.n}],pts:2400}}
@@ -4820,7 +4823,7 @@ G.gangFavor=(p,s)=>{const g=s.gang,Gg=D.GANGS[g],r=resp(g),S=G.S;
   d.pts=Math.round(d.pts*bonus/100)*100;d.who=Gg.boss+' ('+Gg.n+')';d.side=1;d.favorG=g;d.favorZ=s.z;
   ui.brief({def:d,icon:'🤝',kicker:'FAVOR · '+Gg.n.toUpperCase(),title:d.title,from:d.who,col:Gg.col,text:d.intro+' (Helping them makes their rivals angrier.)',pts:d.pts,step:'favor'},()=>G.startMission(d,'side'))};
 G.gangWord=g=>{const Gg=D.GANGS[g],t=G.gangTier(g),b=(G.S.bounty||{})[g];ui.dismissable=1;ui.open(`<div style="border-left:6px solid ${Gg.col};padding-left:14px"><h2>${esc(Gg.n)}</h2><p class="sub">Boss: ${esc(Gg.boss)} · sworn rival: ${esc((D.GANGS[Gg.rival]||{}).n||'none')}</p>
-  <p>They see you as <b style="color:${t[2]}">${t[1]}</b> (respect ${Math.round(resp(g))}). ${esc(t[3])}</p>${b?`<p style="color:#ff453a">There is a <b>$${fmt(b)}</b> bounty on your head.</p>`:''}<p class="sub">Turf here: ${G.gangTurf(g).map(z=>esc(G.city.districts[z].n)).join(', ')||'none in this city'}.</p></div><div class="row"><button class="b p" id="gwOk">OK</button><button class="b" id="gwP">🤝 Gangs panel</button></div>`);$('gwOk').onclick=()=>ui.close();$('gwP').onclick=()=>{ui.close();G.gangsPanel()}};
+  <p>They see you as <b style="color:${t[2]}">${t[1]}</b> (gang standing ${Math.round(resp(g))}). ${esc(t[3])}</p>${b?`<p style="color:#ff453a">There is a <b>$${fmt(b)}</b> bounty on your head.</p>`:''}<p class="sub">Turf here: ${G.gangTurf(g).map(z=>esc(G.city.districts[z].n)).join(', ')||'none in this city'}.</p></div><div class="row"><button class="b p" id="gwOk">OK</button><button class="b" id="gwP">🤝 Gangs panel</button></div>`);$('gwOk').onclick=()=>ui.close();$('gwP').onclick=()=>{ui.close();G.gangsPanel()}};
 /* ---------- side jobs, favors and story jobs raise district control ---------- */
 const _cm=G.completeMission;G.completeMission=()=>{const m=G.mission,z=zoneNow();_cm();if(!m)return;const def=m.def||{};
   if(def.favorG){quiet=0;G.respect(def.favorG,14);G.S.favors[def.favorG]=(G.S.favors[def.favorG]||0)+1;G.ctrlAdd(def.favorZ,6);G.msg(D.GANGS[def.favorG].n+' owe you one. Their rivals heard about it.','#ffd60a',3.2)}
@@ -4885,7 +4888,7 @@ G.gangsPanel=()=>{if(G.mode!=='play')return;const S=G.S;ui.dismissable=1;const c
       ${b?`<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#ff453a">BOUNTY $${fmt(b)}</b>${here?`<button class="b r" data-pay="${g}" style="padding:4px 10px;font-size:12px">Pay it off ($${fmt(b)})</button>`:''}</div>`:''}</div>`}).join('');
     const w=G.worldOf(C.id);const dist=C.districts?C.districts.map((d,z)=>{const o=w.own[z],F=G.FACTIONS[o]||G.FACTIONS.none,ct=Math.round(w.ctrl[z]||0);return`<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0"><span style="flex:1;min-width:120px;color:${d.col}">${esc(d.n)}</span><span style="min-width:110px;color:${F.col}">${o==='crew'?'YOURS':esc(F.n.replace('Nobody (police patrolled)','no gang'))}</span><span style="width:80px;height:6px;background:#2a2f3a;border-radius:3px;overflow:hidden;display:inline-block"><i style="display:block;height:100%;width:${ct}%;background:#ffd60a"></i></span><span style="width:34px;text-align:right">${ct}%</span></div>`}).join(''):'';
     return`<h3 style="margin:14px 0 4px">${esc(C.n)}${here?' <small style="color:var(--acc)">· you are here</small>':''}</h3>${rows}<details${here?' open':''} style="margin:6px 0 0"><summary style="cursor:pointer;font-size:12px;color:var(--dim)">District control</summary>${dist}</details>`};
-  ui.open(`<h2>🤝 Gangs</h2><p class="sub" style="margin:0 0 6px">Helping a gang raises its respect and lowers every other gang's, its sworn rival most. Angry gangs attack on sight in their turf, furious ones set ambushes, gangs at war put a bounty on you. Peace payments at a stronghold or paying a bounty calm them down. District control rises with jobs done in a district; at 100% it is yours.</p>${order.map(sec).join('')}<div class="row"><button class="b p" id="gpC">Close (K)</button></div>`,()=>{open=false});open=true;
+  ui.open(`<h2>🤝 Gangs</h2><p class="sub" style="margin:0 0 6px">Helping a gang raises your gang standing with it and lowers every other gang's, its sworn rival most. Angry gangs attack on sight in their turf, furious ones set ambushes, gangs at war put a bounty on you. Peace payments at a stronghold or paying a bounty calm them down. District control rises with jobs done in a district; at 100% it is yours.</p>${order.map(sec).join('')}<div class="row"><button class="b p" id="gpC">Close (K)</button></div>`,()=>{open=false});open=true;
   $('gpC').onclick=()=>ui.close();document.querySelectorAll('#mcard [data-pay]').forEach(el=>el.onclick=e=>{e.stopPropagation();const g=el.dataset.pay,b=S.bounty[g];if(S.pts[S.city]<b){G.msg('Not enough cash to pay the bounty','#ff453a');return}S.pts[S.city]-=b;delete S.bounty[g];quiet++;try{if(resp(g)<-55)G.respect(g,-55-resp(g))}finally{quiet--}G.msg('Bounty paid. The '+D.GANGS[g].n+' call off the hunters (still FURIOUS).','#ffd60a',3);G.gangsPanel()})};
 let open=false;
 const _ok=G.onKey;G.onKey=(k,e)=>{if(k==='KeyK'&&G.mode==='play'){if(open){ui.close();return}if(!ui.isOpen()&&G.P[0]&&!G.P[0].room){G.gangsPanel();return}}_ok&&_ok(k,e)};
@@ -6730,9 +6733,9 @@ const finish=q=>{q.done=1;const g=topGang(q);const id=q.reward||(G.vaultPick&&G.
   $('qNew').onclick=()=>{ui.close();setTimeout(offerQuests,300)};$('qLater').onclick=()=>ui.close();G.sfx.good&&G.sfx.good();if(G.set.autosave)G.save(true)};
 /* ---------- tick: beacon trigger, quest offer ---------- */
 let offT=3,asked=0;const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play')return;const p=G.P[0];if(!p||p.dead)return;const s=S();
-  if(!s.quest&&!G.two){if(asked)return;offT-=dt;if(offT<=0){offT=6;if(!G.mission&&!p.room&&!ui.isOpen()&&(s.tut||s.done||G.time>12)){asked=1;offerQuests();setTimeout(()=>{if(!S().quest)G.msg('No quest yet: open the Mission Journal (O), then Quest book.','#bf5af2',4)},1500)}}return}
+  if(!s.quest&&!G.two){if(asked)return;offT-=dt;if(offT<=0){offT=1;if(!G.mission&&!p.room&&!ui.isOpen()&&(s.tut||s.done)&&!(G.lesson&&G.lesson())&&(G.calm()||(G.playT||0)>90)){asked=1;offerQuests();setTimeout(()=>{if(!S().quest)G.msg('No quest yet: open the Mission Journal (O), then Quest book.','#bf5af2',4)},1500)}}return}
   const q=Q();if(!q||q.done)return;if(here()){if(!B||B.city!==s.city)beacon();}else B=null;
-  if(B&&!G.jnHas('quest')&&!(G.mission&&(G.mission.timer>0||!G.mission.jid))&&!p.room&&!ui.isOpen()&&declined<=0){const o=p.veh||p;if(hyp(o.x-B.x,o.y-B.y)<70){if(q.part===3){choice(q);declined=6}else{const d=partDef(q,q.part);if(d){ui.brief({def:d,icon:'🜂',kicker:d.kicker,title:d.title,from:d.who,col:'#bf5af2',text:d.intro,pts:d.pts,step:'part '+(q.part+1)+'/5 · city '+(q.ci+1)+'/5'},()=>G.startMission(d,'quest'));declined=6}}}}
+  if(B&&!G.jnHas('quest')&&!(G.mission&&(G.mission.timer>0||!G.mission.jid))&&!p.room&&!ui.isOpen()&&declined<=0&&G.calm()){const o=p.veh||p;if(hyp(o.x-B.x,o.y-B.y)<70){if(q.part===3){choice(q);declined=6}else{const d=partDef(q,q.part);if(d){ui.brief({def:d,icon:'🜂',kicker:d.kicker,title:d.title,from:d.who,col:'#bf5af2',text:d.intro,pts:d.pts,step:'part '+(q.part+1)+'/5 · city '+(q.ci+1)+'/5'},()=>G.startMission(d,'quest'));declined=6}}}}
   declined-=dt};
 G.questReset=()=>{S().quest=null;B=null};
 /* GPS: when nothing else is going on, the beacon */
@@ -7015,7 +7018,7 @@ const pay=(n,w)=>{if(S().cash<n){G.msg((w||'That')+' costs '+fmt(n)+' gold. Not 
 const S_=(id,n,ic,sign,at,o)=>Object.assign({id,n,ic,sign,at,sz:[4,3],kind:'special',myth:1},o);
 const ADD={bay:{2:S_('hoard','The Sunken Hoard','🐉','SUNKEN HOARD','sea',{sz:[5,3],roof:'#b7791f',wall:'#2c5282',neon:'#f6e05e',top:'dome',acts:['hoardSell','hoardBet']}),0:S_('repel','Monster Repellent Hardware','🧄','MONSTER REPELLENT','e',{sz:[4,3],roof:'#2f855a',wall:'#e2e8f0',neon:'#68d391',top:'sign',acts:['mythShop']}),1:S_('oracle','The Fog Oracle Booth','🔮','FOG ORACLE','e',{sz:[3,3],roof:'#553c9a',wall:'#b794f4',neon:'#bf5af2',top:'tower',acts:['oracle']})},
  sun:{5:S_('lagoon','Mermaid Lagoon Pier','🧜','LAGOON PIER','sea',{sz:[5,2],roof:'#0bc5ea',wall:'#e6fffa',neon:'#76e4f7',ground:'DOCK',top:'mast',acts:['dive']}),2:S_('scales','Scale & Sunscreen','🦎','SCALE & SUNSCREEN','e',{sz:[4,3],roof:'#38a169',wall:'#fefcbf',neon:'#68d391',top:'sign',acts:['mythShop']}),1:S_('sphinxk','Sphinx Crossword Kiosk','🦁','SPHINX KIOSK','e',{sz:[3,2],roof:'#d69e2e',wall:'#fefcbf',neon:'#f6e05e',acts:['riddle']})},
- iron:{3:S_('golemf','The Golem Foundry','🗿','GOLEM FOUNDRY','e',{sz:[6,4],kind:'warehouse',roof:'#4a5568',wall:'#718096',neon:'#ff9f0a',top:'stacks',acts:['mythShop','golem']}),2:S_('trolltoll','Troll Toll Bridge','🧌','TROLL TOLL','river',{sz:[4,2],roof:'#553c9a',wall:'#805ad5',neon:'#b794f4',acts:['toll']}),1:S_('gargoyle','Gargoyle Lookout','🦇','GARGOYLE LOOKOUT','n',{sz:[3,3],kind:'tower',roof:'#4a5568',wall:'#a0aec0',top:'tower',hgt:.2,acts:['lookout']})}};
+ iron:{3:S_('golemf','The Golem Foundry','⚒️','GOLEM FOUNDRY','e',{sz:[6,4],kind:'warehouse',roof:'#4a5568',wall:'#718096',neon:'#ff9f0a',top:'stacks',acts:['mythShop','golem']}),2:S_('trolltoll','Troll Toll Bridge','🧌','TROLL TOLL','river',{sz:[4,2],roof:'#553c9a',wall:'#805ad5',neon:'#b794f4',acts:['toll']}),1:S_('gargoyle','Gargoyle Lookout','🦇','GARGOYLE LOOKOUT','n',{sz:[3,3],kind:'tower',roof:'#4a5568',wall:'#a0aec0',top:'tower',hgt:.2,acts:['lookout']})}};
 for(const c in ADD)for(const z in ADD[c]){const d=D.DIST3[c]&&D.DIST3[c][z];const s=ADD[c][z];if(d&&!d.sites.some(q=>q.id===s.id))d.sites.push(s)}
 for(const C of D.CITIES){const L=D.DIST3[C.id];if(!L||!C.districts)continue;L.forEach((d,z)=>{C.districts[z].sites=d.sites})}
 /* ---------- the actions ---------- */
@@ -7048,7 +7051,7 @@ let lastI=-1;const radioTick=()=>{const r=G.radio;if(!r||!G.radioOn||r.i===lastI
 /* ---------- turf looks: banners, wash, tags ---------- */
 const _dd=G.drawDecor;G.drawDecor=(c,t,night)=>{_dd&&_dd(c,t,night);const M=G.M;if(!M||!G.city||!G.city.districts||!M.ints)return;const vw=G.vw||null;if(!vw)return;const cam=G.P[0]&&G.P[0].cam;const PER=TC.PER;
   let n=0;for(const[ix,iy]of M.ints){const x=(ix*PER+1)*TS,y=(iy*PER+1)*TS;if(x<vw.x0-60||x>vw.x1+60||y<vw.y0-60||y>vw.y1+60)continue;if((ix+iy)%2)continue;const z=G.zoneAt(x,y),o=G.ownerOf(G.city.id,z);const F=G.FACTIONS[o];if(!F||o==='none')continue;if(++n>40)break;
-    const col=o==='crew'?'#ffd60a':F.col,ic=o==='crew'?'★':((G.GANGLIB&&G.GANGLIB[o])?G.GANGLIB[o].ic:'⚑');const bx=x-TS*.9,by=y-TS*.9;
+    const col=o==='crew'?'#ffd60a':F.col,ic=o==='crew'?'👑':((G.GANGLIB&&G.GANGLIB[o])?G.GANGLIB[o].ic:'⚑');const bx=x-TS*.9,by=y-TS*.9;
     c.save();c.globalAlpha=.1;c.fillStyle=col;c.beginPath();c.arc(x,y,TS*1.15,0,7);c.fill();c.globalAlpha=1;c.strokeStyle='#333';c.lineWidth=2;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by-22);c.stroke();c.fillStyle=col;c.beginPath();c.moveTo(bx,by-22);c.lineTo(bx+18,by-17);c.lineTo(bx,by-12);c.fill();
     c.translate(bx+8,by-28);if(cam)c.rotate(-cam.rot);c.font='11px sans-serif';c.textAlign='center';c.fillText(ic,0,0);c.restore()}};
 /* hint in help */
@@ -7387,7 +7390,7 @@ G.dexDebug={rematch,styleOf};
    - Every WEAPON gets a fantasy counterpart (flintlocks, rune-pistols, repeating crossbows, dragonfire bellows,
      alchemist bombs, a siege bolt-thrower, a frost sprayer, a goblin junk-gun, a net cannon...). Same stats.
    - RADIO becomes town criers, bards and minstrels (ads are crier notices, news is the crier's news).
-   - Shops: the car dealer is a Stable & Wagonwright, the chop shop a Strip Yard, the impound lot the Guard Pound,
+   - Shops: the car dealer is a Stable & Wagonwright, the chop shop a Strip Yard, the impound lot the Watch Pound,
      the gun shop an Armory, the hospital the Healers' House, the fire station the Bucket Brigade...
    Rules kept: original names, no gore, no witchcraft (the "frost sprayer" is an alchemist's cold-mist pump, the
    flying carpet is a woven glider with a fan). ===== */
@@ -7426,7 +7429,7 @@ const ROOM={'Iron Sights Gun Shop':'The Armory','Night Owl Diner':'The Night Owl
 const _mr=G.mkRoom;G.mkRoom=(k,pl)=>{const r=_mr(k,pl);if(r&&ROOM[r.title])r.title=ROOM[r.title];return r};
 /* site renames: dealer, chop shop, impound lot */
 const prefix=c=>(LAND[c]?LAND[c].n:'').replace(/^(The |Dunes of )/,'').split(' ')[0];
-for(const c in D.DIST3)D.DIST3[c].forEach(d=>d.sites.forEach(s=>{if(s.id==='dealer'){s.n=prefix(c)+' Stable & Wagonwright';s.sign='STABLE & WAGONS';s.ic='🐎'}if(s.id==='chop'){s.n=prefix(c)+' Strip Yard';s.sign='STRIP YARD'}if(s.id==='impound'){s.n=prefix(c)+' Guard Pound';s.sign='GUARD POUND';s.ic='🛡'}}));
+for(const c in D.DIST3)D.DIST3[c].forEach(d=>d.sites.forEach(s=>{if(s.id==='dealer'){s.n=prefix(c)+' Stable & Wagonwright';s.sign='STABLE & WAGONS';s.ic='🐎'}if(s.id==='chop'){s.n=prefix(c)+' Strip Yard';s.sign='STRIP YARD'}if(s.id==='impound'){s.n=prefix(c)+' Watch Pound';s.sign='WATCH POUND';s.ic='🛡'}}));
 /* ---------- vehicles: fantasy counterparts (same stats) ---------- */
 const VN={car:'Steam-Wagon',taxi:'Hire Carriage',sports:'Elfin Racer',kart:'Goblin Junk-Racer',moto:'War-Boar',scooter:'Courier Goat-Cart',van:'Merchant Wagon',truck:'Freight Wagon',bus:'Omnibus Coach',ice:'Frost-Treat Cart',fire:'Bucket Brigade Wagon',police:'Watch Wagon',ambulance:'Healers\' Wagon',tow:'Ox-Tow Wagon',garbage:'Scrap Collector',sweeper:'Broom-Cart',mixer:'Mortar Mixer',dump:'Rubble Hauler',tractor:'Siege Ram',monster:'Giant-Wheel Crusher',boat:'Rune Skiff',heli:'Griffin',drone:'Messenger Owl-Kite',hover:'Hover-Skiff',jetski:'Dolphin Sled',plane:'Wyvern',jetpack:'Clockwork Wings',gold:'Golden Chariot',helper:'Watch Captain\'s Coach',muscle:'Iron Charger',super:'Dragon-Scale Racer',swat:'Guard Battering Wagon',armored:'Strongbox Wagon',tank:'Armored Rhino',jeep:'Guard War-Cart',limo:'Noble\'s Carriage',pickup:'Farmer\'s Wagon',polboat:'Watch Longboat',bulldog:'Iron Ram Wagon',siege:'Siege Engine',hauler:'Land-Ship Hauler',trailer:'Land-Ship Barge',trawler:'Net Galley',yacht:'Royal Barge',hopper:'Hopping Beetle-Cart',oldsedan:'Old Coach',convertible:'Open Phaeton',execsedan:'Guildmaster\'s Coach',cabletram:'Rope Tram',fishvan:'Fishmonger\'s Cart',forklift:'Crate Lifter',straddle:'Dock Strider',buggy:'Dune Beetle',golfcart:'Pony Trap',roadster:'Duke\'s Roadster',classic:'Gilded Phaeton',partybus:'Feast Wagon',bagtug:'Porter Cart',flatbed:'Timber Wagon',dozer:'Earth Mover',hirail:'Rail Wagon',switcher:'Mine Engine',ratrod:'Goblin Rattletrap',racerboat:'Rune Racer',bargetug:'River Tug',skiff:'Reed Skiff',tug:'Harbor Tug-Galley',seaplane:'Sea Wyvern',freighter:'Merchant Carrack',cutter:'Harbor Guard Galley',ferryboat:'Wagon Ferry',blimp:'Sky Whale',skycar:'Flying Carpet',gyro:'Gyro-Dragonfly',tacotruck:'Roast-Spit Wagon',couch:'Throne on Wheels',rocketcart:'Goblin Rocket Barrow',trike:'Pedal Velocipede',hearse:'Night Coach',tubboat:'Bathtub Boat',stretch6:'Six-Horse Coach'};
 const VCOL={car:['#6b4a2a','#8a5a30','#4a5a3a','#7a3a2a'],taxi:['#d69e2e'],sports:['#2f855a','#c6a052'],van:['#8a6a40','#6a5a40'],truck:['#7a5a3a','#5a4a3a'],bus:['#7a3a2a','#2f4a35'],pickup:['#8a6a40','#6b4a2a'],muscle:['#4a4a50','#7a3a2a'],super:['#c53030','#d69e2e','#2f855a'],police:['#2c3e50'],limo:['#2d2040','#5a1a2a']};
@@ -7443,7 +7446,7 @@ const R3=G.R3;if(R3&&R3.MODELS){const M=R3.MODELS;const box=(w,h,d,c,x=0,y=0,z=0
   M.heli=V=>[sph(14,'#b7791f',0,30,0,1.8,.8,.8),sph(9,'#f6e05e',V.len*.32,34,0),box(V.len*.6,1.5,V.wid*.9,'#d69e2e',-2,34,0),box(6,6,4,'#b7791f',-V.len*.35,32,0)];
   M.plane=V=>[sph(10,'P',0,30,0,2.4,.7,.7),box(V.len*.4,1.2,V.wid,'P',-2,32,0),box(V.len*.3,1,4,'P',-V.len*.45,31,0),sph(6,'P',V.len*.42,32,0)]}
 /* ---------- weapons ---------- */
-const WN={fist:['Fists','👊'],pistol:['Flintlock Pistol','🔫'],smg:['Repeating Crossbow','🏹'],rocket:['Siege Bolt-Thrower','🎯'],flame:['Dragonfire Bellows','🔥'],grenade:['Alchemist Bombs','💣'],baton:['Watchman\'s Cudgel','🪵'],shotgun:['Blunderbuss','💥'],rifle:['Longbow of Long Distance','🪶'],net:['Net Cannon','🕸'],bat:['The Persuader (oak club)','🏏'],crowbar:['The Can Opener (pry-bar)','🪛'],taser:['Rune-Pistol (stun bolt)','⚡'],revolver:['Six-Chamber Wheellock','🎡'],drum:['Goblin Junk-Gun','⚙️'],spikes:['Caltrops','📌'],smoke:['Smoke Pots','💨'],emp:['Frost Sprayer (cold-mist pump)','❄️'],gum:['Sticky Powder Kegs','🧨'],armor:['Padded Gambeson','🛡']};
+const WN={fist:['Fists','👊'],pistol:['Flintlock Pistol','🔫'],smg:['Repeating Crossbow','🏹'],rocket:['Siege Bolt-Thrower','🎯'],flame:['Dragonfire Bellows','🔥'],grenade:['Alchemist Bombs','💣'],baton:['Watchman\'s Cudgel','🪵'],shotgun:['Blunderbuss','💥'],rifle:['Longbow of Long Distance','🪶'],net:['Net Cannon','🕸'],bat:['The Persuader (oak club)','🏏'],crowbar:['The Can Opener (pry-bar)','🪛'],taser:['Rune-Pistol (stun bolt)','⚡'],revolver:['Six-Chamber Wheellock','🎡'],drum:['Goblin Junk-Cannon','⚙️'],spikes:['Caltrops','📌'],smoke:['Smoke Pots','💨'],emp:['Frost Sprayer (cold-mist pump)','❄️'],gum:['Sticky Powder Kegs','🧨'],armor:['Padded Gambeson','🛡']};
 for(const k in WN)if(D.WEAP[k]){D.WEAP[k].n=WN[k][0];D.WEAP[k].ic=WN[k][1]}
 /* ---------- radio: criers, bards and minstrels ---------- */
 const RN={wave:['The Wavecrest Minstrels','Lola the Lute'],kbay:['Old Ballads Hall','Rusty the Bard'],talk:['The Town Crier','Crier Bart'],sunfm:['Corsair Shanties','Sunny the Songbird'],rust:['Anvil Chorus','Grinder the Drummer'],north:['Saga Hall','Astrid the Skald'],swamp:['Swamp Fiddlers','Gator Gus'],static:['The Humming Rocks','Commander Crackle'],wind:['Tower Bells','Skye the Bellringer'],ghost:['The Phantom Choir','Lord Whisper'],lava:['Drums of Cinderhold','Blaze the Drummer']};
@@ -7453,11 +7456,22 @@ let lastLine='';const _up=G.update;G.update=dt=>{_up(dt);const r=G.radio;if(r&&r
 /* ---------- words: the Watch instead of the police ---------- */
 const W=[[/\bBay City\b/g,'Gloomharbor'],[/\bSun Coast\b/g,'Corsair Coast'],[/\bIron Hills\b/g,'Deepforge Hold'],[/\bDesert Strip\b/g,'Dunes of Khem-Ra'],[/\bSnow Port\b/g,'Frostfjord'],[/\bBayou Hollow\b/g,'Mirewood Hollow'],[/\bCrater Falls\b/g,'Starfall Crater'],[/\bEmber City\b/g,'Cinderhold Ruins'],
 [/\bneighborhood watch\b/gi,'street wardens'],[/\bWatch the (foam|sky)/g,'Look out for the $1'],[/\bpound guards?\b/gi,'pound keepers'],
-[/\bPATROL CARS\b/g,'PATROL WAGONS'],[/\bpatrol cars\b/gi,'patrol wagons'],[/\bpayphones?\b/g,'speaking stone'],[/\bPayphones?\b/g,'Speaking stone'],[/\bspeeding ticket\b/g,'wagon-racing fine'],[/\bparking permit\b/g,'hitching permit'],[/\b(\d[\d,]*) pts\b/g,'$1 gold'],[/\bpolice cars?\b/gi,'Watch wagons'],[/\bcop cars?\b/gi,'Watch wagons'],[/\bcops\b/g,'the Watch'],[/\bCops\b/g,'The Watch'],[/\bcop\b/g,'watchman'],[/\bpolice\b/g,'the Watch'],[/\bPolice\b/g,'The Watch'],[/\bCUFFED\b/g,'CLAPPED IN IRONS'],[/\bradio\b/g,'crier'],[/\bcar wash\b/gi,'wagon wash'],[/\btaxi\b/g,'hire carriage'],[/\bTaxi\b/g,'Hire carriage'],[/\bcabbie\b/g,'coachman'],[/\bcab\b/g,'carriage'],[/\bcars\b/g,'rides'],[/\bcar\b/g,'ride']];
+[/\bPATROL CARS\b/g,'PATROL WAGONS'],[/\bpatrol cars\b/gi,'patrol wagons'],[/\bpayphones?\b/g,'speaking stone'],[/\bPayphones?\b/g,'Speaking stone'],[/\bspeeding ticket\b/g,'wagon-racing fine'],[/\bparking permit\b/g,'hitching permit'],[/\b(\d[\d,]*) pts\b/g,'$1 gold'],[/\bpolice cars\b/gi,'Watch wagons'],[/\bcop cars\b/gi,'Watch wagons'],[/\b(police|cop) car\b/gi,'Watch wagon'],[/\bfull tank\b/gi,'full feed sack'],[/\bfill tanks\b/gi,'fill feed sacks'],[/\byard engine\b/gi,'mine engine'],[/\bjet skis?\b/gi,'wave sleds'],[/\bsiege engine\b/gi,m=>m.replace(/engine/i,x=>x==='ENGINE'?'RAM':x[0]==='E'?'Ram':'ram')],[/\bOld downtown\b/g,'Old town'],[/\bcops\b/g,'the Watch'],[/\bCops\b/g,'The Watch'],[/\bcop\b/g,'watchman'],[/\bpolice\b/g,'the Watch'],[/\bPolice\b/g,'The Watch'],[/\bCUFFED\b/g,'CLAPPED IN IRONS'],[/\bradio\b/g,'crier'],[/\bcar wash\b/gi,'wagon wash'],[/\btaxi\b/g,'hire carriage'],[/\bTaxi\b/g,'Hire carriage'],[/\bcabbie\b/g,'coachman'],[/\bcab\b/g,'carriage'],[/\bcars\b/g,'rides'],[/\bcar\b/g,'ride']];
 const W2=[[/\bAD: /g,'Notice: '],[/\bspeaker\b/g,'crier'],[/\bDispatch radio\b/g,'Watch horn'],[/\bDispatch\b/g,'Watch horn'],[/\bSWAT\b/g,'Watch'],[/\bCity Rep\b/g,'Land Rep'],[/\bcity line\b/gi,'coach line'],[/\bcities\b/g,'lands'],[/\bCities\b/g,'Lands'],[/\bcity\b/g,'land'],[/\bCity\b/g,'Land'],[/\bCITY\b/g,'LAND'],
   [/\bcash\b/g,'gold'],[/\bCash\b/g,'Gold'],[/\$(\d[\d,.]*k?)/g,'$1 gold'],[/\bfire trucks?\b/gi,'bucket wagon'],[/\bambulances?\b/gi,'healers\' wagon'],[/\btrucks\b/g,'wagons'],[/\btruck\b/g,'wagon'],[/\bTruck\b/g,'Wagon'],[/\bhighway\b/g,'King\'s Road'],[/\bHighway\b/g,'King\'s Road'],
-  [/\bHospital\b/g,'Healers\' House'],[/\bhospital\b/g,'healers\' house'],[/\bairport\b/gi,'wyvern roost'],[/\bsubway\b/gi,'coach line'],[/\bgas station\b/gi,'trading post'],[/\bphones\b/g,'stones'],[/\bphone\b/g,'stone'],[/\bbuses\b/g,'coaches'],[/\bbus\b/g,'coach'],[/\bgarage\b/g,'stable'],[/\bGarage\b/g,'Stable'],[/\bCARJACK\b/g,'RIDE-JACK'],[/\bcarjack/g,'ride-jack'],[/\bdriver\b/g,'rider'],[/\bdrive\b/g,'steer'],[/\bDrive\b/g,'Steer'],[/\bdriving\b/g,'steering'],[/\bengine\b/g,'running gear'],[/\btires\b/g,'wheels'],[/\bcops\b/gi,'the Watch'],[/\bpts\b/g,'gold']];
-const fx1=t=>{for(const[a,b]of W)t=t.replace(a,b);for(const[a,b]of W2)t=t.replace(a,b);return t};
+  [/\bHospital\b/g,'Healers\' House'],[/\bhospital\b/g,'healers\' house'],[/\bairport\b/gi,'wyvern roost'],[/\bsubway\b/gi,'coach line'],[/\bgas station\b/gi,'trading post'],[/\bphones\b/g,'stones'],[/\bphone\b/g,'stone'],[/\bbuses\b/g,'coaches'],[/\bbus\b/g,'coach'],[/\bgarage\b/g,'stable'],[/\bGarage\b/g,'Stable'],[/\bCARJACK\b/g,'RIDE-JACK'],[/\bcarjack/g,'ride-jack'],[/\bdriver\b/g,'rider'],[/\bdrive\b/g,'steer'],[/\bDrive\b/g,'Steer'],[/\bdriving\b/g,'steering'],[/(?<!mine )\bengine\b/g,'running gear'],[/\btires\b/g,'wheels'],[/\bcops\b/gi,'the Watch'],[/\bpts\b/g,'gold']];
+/* everything the two lists above miss, in any case (Van, VAN, van): one word per thing, see docs/glossary.md */
+const M3={'smg':'repeater','flatlined':'knocked out','side jobs':'townsfolk missions','side job':'townsfolk mission','gang jobs':'gang missions','gang job':'gang mission','story missions':'gang missions','story mission':'gang mission','vehicle jobs':'work shifts','vehicle job':'work shift','gigs':'work shifts','gig':'work shift','mission log':'mission journal','inventory':'satchel','respect meters?':'gang standing','neon sharks':'reef sharks','neon nell':'lantern nell',"nell's neon":"nell's lanterns",'neon signs?':'glowing sign','neon lights?':'lantern light','neon':'lantern','street races?':'road race','supercars?':'racer','police stations?':'watch house','police':'the watch','garage sales?':'yard sale','garages?':'stable','payphones?':'speaking stone','phones?':'speaking stone',
+ 'gps to':'arrow to','gps':'arrow','vehicles':'rides','vehicle':'ride','cars':'rides','car':'ride','vans':'covered wagons','van':'covered wagon','limos?':"noble's carriage",'limousine':"noble's carriage",'sedans?':'wagon','trucks':'wagons','truck':'wagon','taxis':'hire carriages','taxi':'hire carriage','cabs':'carriages','cabbie':'coachman','cab':'carriage','buses':'coaches','bus':'coach','drivers':'riders','driver':'rider','drive':'steer','driving':'steering',
+ '(?<!mine )engines?':'running gear','nitro':'rune-boost','tires?':'wheels','gas':'oats','turbo':'speed rune','handbrake':'reins','respray(?:ed)? shop':'paint shed','resprays?':'repaint','parking lots?':'hitching yard','parking':'hitching','trunk':'strongbox','speeding':'galloping',
+ 'guns':'weapons','gun':'weapon','pistols?':'flintlock','shoot':'attack','shooting':'attacking','rockets?':'siege bolt','tanks':'armored rhinos','tank':'armored rhino','lasers?':'rune beam',
+ 'banks':'counting houses','bank':'counting house','wallet':'purse','points':'gold','pts':'gold','credits?':'gold','cash':'gold','dollars?':'gold',
+ 'diners?':'tavern','motels?':'inn','hotels?':'inn','arcades?':'game hall','pizzas?':'pie','cinemas?':'playhouse','movies?':'plays','downtown':'old town','elevators?':'lift','electric':'rune-lit','batter(?:y|ies)':'rune cell',
+ 'helicopters?':'griffin','choppers?':'griffin','planes?':'wyvern','jets?':'wyvern','flights?':'wyvern flight','airports?':'wyvern roost','radios?':'crier','djs?':'bard','cameras?':'view','photos?':'sketch','tv':'crier','computers?':'ledger','laptops?':'ledger','hotline':'crier post','videos?':'puppet show','robots?':'golem','satellites?':'signal stone',
+ 'firefighters?':'bucket brigade','paramedics?':'healer','hospitals?':"healers' house",'ambulances?':"healers' wagon",'highways?':"king's road",'subways?':'coach line','trolleys?':'coach line','swat':'watch','army':'war camp','city':'land','cities':'lands'};
+const RX3=new RegExp('\\b('+Object.keys(M3).join('|')+')\\b','gi'),KEYS3=Object.keys(M3).map(k=>[new RegExp('^(?:'+k+')$','i'),M3[k]]);
+const cs=(o,n)=>o.length>1&&o===o.toUpperCase()&&/[A-Z]{2}/.test(o)?n.toUpperCase():/^[A-Z]/.test(o)?n[0].toUpperCase()+n.slice(1):n;
+const fx1=t=>{for(const[a,b]of W)t=t.replace(a,b);for(const[a,b]of W2)t=t.replace(a,b);return t.replace(RX3,m=>{for(const[r,n]of KEYS3)if(r.test(m))return cs(m,n);return m}).replace(/\b(the) the (watch)/gi,'$1 $2').replace(/\b([Aa]) (?=elfin|old |inn\b|arrow|armored)/g,'$1n ').replace(/\b([Aa])n (?=lift\b|ride\b|healers|running|wagon|carriage|covered)/g,'$1 ')};
 const fx=t=>{if(typeof t!=='string')return t;if(t.indexOf('<')<0)return fx1(t);return t.split(/(<[^>]*>)/).map(x=>x[0]==='<'?x:fx1(x)).join('')};G.fantasyText=fx;
 const _msg=G.msg;G.msg=(t,c,d)=>_msg(fx(t),c,d);if(G.text){const _tx=G.text;G.text=(v,t,...r)=>_tx(v,fx(t),...r)}if(G.label){const _lb=G.label;G.label=(t,...r)=>_lb(fx(t),...r)}const _big=G.big;G.big=(a,b,c,d)=>_big(fx(a),fx(b),c,d);const _op=ui.open;ui.open=h=>_op(fx(h));
 /* the wanted meter title */
@@ -7468,7 +7482,7 @@ const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list'
 /* Marge: shop actions say what the fantasy shop actually does */
 const A=G.SITE_ACTS||{};const relabel=(k,l,sub)=>{if(A[k]){A[k].l=()=>l;if(sub)A[k].sub=()=>sub}};
 relabel('dealer','Browse the wagon market','Buy a ride: wagons, beasts, racers');relabel('chop','Strip the ride parked out front','The strip yard pays by the part');relabel('chopList','Read today\'s wanted list','3 kinds pay double today');
-relabel('impoundPay','Pay the fine at the Guard Pound window','No trouble with the Watch');relabel('impoundSneak','Sneak into the pound at night','Lanterns sweep, a guard walks his round');relabel('impoundBust','Storm the Guard Pound','Knock out 4 pound keepers, take your ride, lose the Watch');
+relabel('impoundPay','Pay the fine at the Watch Pound window','No trouble with the Watch');relabel('impoundSneak','Sneak into the pound at night','Lanterns sweep, a guard walks his round');relabel('impoundBust','Storm the Watch Pound','Knock out 4 pound keepers, take your ride, lose the Watch');
 G.LANDS=LAND;
 })();
 /* bug fix (review pass): Watch response tiers still used modern names in the HUD */
@@ -8089,6 +8103,168 @@ if(G.mode==='title')ui.title();
 
 </script>
 <script>
+/* Shelf kit: Coach, a guided tutorial that is played, not read. No game code inside; see README.md.
+ * ShelfCoach.create({ lessons, state(), playing(), isOpen(), top(), busy(), aim(target), onFinish(ch, skipped, first),
+ *                     onLater(), canOffer(ch), sound(), practiceSecs, exists(el) }) -> coach
+ * lessons: [{ n: name, d: one line, end: recap, steps: [{ t: () => text, el: selector or () => element, target: () => place,
+ *            in: m => {}, ok: m => bool, tap: 1 }] }]    (m is a fresh memory object for each step)
+ * state() returns an object that is saved with the game; the coach keeps { ch, step, done: [] } in it. */
+(function (root) {
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CSS = `
+#coach{position:fixed;left:0;right:0;margin:0 auto;width:min(620px,calc(100vw - 16px));z-index:26;display:none;background:rgba(28,19,11,.97);border:2px solid #f3d27a;border-radius:12px;color:#fff6df;padding:6px 10px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.6);box-sizing:border-box}
+#coach .h{display:flex;align-items:center;gap:4px;font-size:12px;color:#f3d27a;font-weight:800}#coach .h span{flex:1}
+#coach button{min-width:44px;height:34px;border-radius:9px;border:1px solid #8a6a3a;background:#4a3420;color:#f3e2b0;font:700 13px system-ui,sans-serif;cursor:pointer;padding:0 9px;position:relative}
+#coach button::after{content:"";position:absolute;inset:-5px 0}
+#coach .nx{background:linear-gradient(#d4ad3a,#8a6a1a);color:#2a1a08}
+#coachRing{position:fixed;z-index:25;pointer-events:none;display:none;border:3px solid #ffe27a;border-radius:14px;animation:cr 1s infinite alternate}@keyframes cr{from{box-shadow:0 0 0 3px rgba(255,226,122,.25),0 0 12px #ffe27a}to{box-shadow:0 0 0 9px rgba(255,226,122,.1),0 0 26px #ffe27a}}
+@media (max-height:500px){#coach{font-size:14px;padding:4px 9px}#coach button{height:30px}}`;
+  function create(o) {
+    const L = o.lessons, st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    const C = document.createElement('div'); C.id = 'coach'; C.setAttribute('role', 'status'); document.body.appendChild(C);
+    const R = document.createElement('div'); R.id = 'coachRing'; document.body.appendChild(R);
+    let run = null, m = {}, all = 0, tStep = 0, okT = 0, said = '', skipT = 0, hit = false, offer = null, offered = {}, last = performance.now();
+    const S = () => { const s = o.state(); if (!s.done) { s.done = []; s.ch = -1; s.step = 0; } return s; };
+    const cur = () => L[run.ch].steps[run.step];
+    const api = { bottom: 0, running: () => run, offering: () => !!offer,
+      practice: () => !!run && !run.again && all < (o.practiceSecs || 360),
+      start(ch, step) { const s = S(); offer = null; run = { ch, step: step || 0, again: s.done.includes(ch) }; s.ch = ch; all = 0; enter(); },
+      stop, reset() { stop(); offer = null; offered = {}; }, resume() { const s = S(); if (s.ch >= 0 && L[s.ch] && !s.done.includes(s.ch)) api.start(s.ch, Math.min(s.step || 0, L[s.ch].steps.length - 1)); } };
+    function hide() { C.style.display = R.style.display = 'none'; api.bottom = 0; document.body.classList.remove('coachOn'); }
+    function stop() { run = null; hide(); }
+    function aim() { const s = cur(); if (s.target && o.aim) { let g = null; try { g = s.target(); } catch (e) { /* place is gone */ } if (g) o.aim(g); } }
+    function enter() { m = {}; tStep = okT = 0; hit = false; said = ''; S().step = run.step; if (o.aim) o.aim(null); try { cur().in && cur().in(m); } catch (e) { /* the step still shows */ } aim(); }
+    function finish(skipped) { const ch = run.ch, s = S(), first = !s.done.includes(ch); stop(); if (o.aim) o.aim(null); if (first) s.done.push(ch); s.ch = -1; o.onFinish && o.onFinish(ch, skipped, first); }
+    function next(d) { const n = run.step + d; if (n < 0) return; if (n >= L[run.ch].steps.length) return finish(false); run.step = n; enter(); }
+    C.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; e.stopPropagation(); const c = b.dataset.c;
+      if (c === 'n') next(1); else if (c === 'b') next(-1); else if (c === 'l') { stop(); if (o.aim) o.aim(null); o.onLater && o.onLater(); }
+      else if (c === 's') { if (skipT > 0) { skipT = 0; finish(true); } else { skipT = 4; said = ''; } }
+      else if (c === 'go') api.start(offer.ch); else if (c === 'no') { offer = null; hide(); } });
+    function paint() { const l = L[run.ch], s = cur(), late = s.tap || tStep > 20, key = [run.ch, run.step, late, skipT > 0, api.practice()].join(); if (key === said) return; said = key;
+      C.innerHTML = `<div class="h"><span>🎓 ${esc(l.n)} ${run.step + 1}/${l.steps.length}${api.practice() ? ' · practice' : ''}</span>${run.step ? '<button data-c="b" aria-label="Back one step">◀</button>' : ''}<button data-c="s">${skipT > 0 ? 'Tap again' : 'Skip'}</button><button data-c="l">Later</button>${late ? `<button class="nx" data-c="n">${s.tap ? 'Got it' : 'Next'}</button>` : ''}</div><div>${esc(s.t())}</div>`; }
+    function ring() { const s = cur(), el = s.el && (typeof s.el === 'function' ? s.el() : document.querySelector(s.el)), r = el && !o.isOpen() ? el.getBoundingClientRect() : null;
+      if (!r || !r.width) { R.style.display = 'none'; return; } Object.assign(R.style, { display: 'block', left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 6 + 'px', height: r.height + 6 + 'px' }); }
+    function place() { C.style.top = Math.round(o.isOpen() ? 6 : o.top() + 6) + 'px'; C.style.display = 'block'; const b = C.getBoundingClientRect().bottom; api.bottom = b; document.body.classList.toggle('coachOn', !!run); document.body.style.setProperty('--ct', Math.round(b + 6) + 'px'); }
+    setInterval(() => { const now = performance.now(), dt = Math.min(.5, (now - last) / 1000); last = now;
+      if (!o.playing()) { if (run) stop(); else if (api.bottom) hide(); return; }
+      if (skipT > 0) { skipT -= dt; if (skipT <= 0) said = ''; }
+      if (!run) {
+        if (offer) { offer.t -= dt; if (offer.t <= 0 || o.isOpen()) { offer = null; hide(); } else place(); return; }
+        const s = S(); if (!s.done.length) return; const ch = L.findIndex((l, i) => !s.done.includes(i)); if (ch < 0 || offered[ch] || !o.canOffer(ch)) return;
+        offered[ch] = 1; offer = { ch, t: 20 }; C.innerHTML = `<div class="h"><span>🎓 Lesson ${ch + 1} of ${L.length}: ${esc(L[ch].n)}</span><button class="nx" data-c="go">Start</button><button data-c="no">Later</button></div><div>${esc(L[ch].d)}. About 2 minutes.</div>`; place(); return; }
+      if (o.busy && o.busy()) { hide(); return; }
+      all += dt; tStep += dt; let ok = false; const s = cur(); try { ok = s.ok && s.ok(m); } catch (e) { /* not yet */ }
+      if (ok) hit = true; /* a quick action (one swing) counts, even if it is over by the next look */
+      if (hit && tStep > .5) { okT += dt; if (okT > .25) { o.sound && o.sound(); next(1); if (!run) return; } } 
+      paint(); place(); ring(); if (tStep % 3 < dt) aim(); }, 100);
+    return api;
+  }
+  root.ShelfCoach = { create };
+})(window);
+
+</script>
+<script>
+/* Shelf kit: a ❓ on every card and panel. No game code inside; see README.md.
+ * const help = ShelfHelp.create({ card: element, table: [[key, /heading pattern/, 'What it shows', 'Why use it'], ...],
+ *                                 keyOf: () => key or null (optional, for cards without a heading), format: text => text });
+ * Call help.attach() after each card is drawn. help.key() names the card on screen; help.entry() is its table row. */
+(function (root) {
+  'use strict';
+  const CSS = `.hlpHost{position:relative}.hlpHost h2{padding-right:46px}
+#hlpQ{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid #c9a227;background:#4a3420;color:#f3e2b0;font-size:19px;cursor:pointer;z-index:4;padding:0}
+#hlpP{background:#1c120a;border:2px solid #c9a227;border-radius:12px;padding:10px 14px;margin:2px 46px 12px 0;color:#f8eed6;font-size:15px;line-height:1.4}#hlpP b{color:#f3d27a}`;
+  function create(o) {
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); o.card.classList.add('hlpHost');
+    const fmt = o.format || (t => t);
+    const key = () => { const k = o.keyOf && o.keyOf(); if (k) return k; const h = o.card.querySelector('h2'), t = h ? h.textContent.trim() : ''; const r = o.table.find(q => q[1] && q[1].test(t)); return r ? r[0] : null; };
+    const entry = () => o.table.find(q => q[0] === key()) || null;
+    return { key, entry, attach() {
+      const old = o.card.querySelector('#hlpQ'); if (old) old.remove(); const b = document.createElement('button'); b.id = 'hlpQ'; b.type = 'button'; b.textContent = '❓'; b.setAttribute('aria-label', 'What is this card?'); o.card.insertBefore(b, o.card.firstChild);
+      b.onclick = e => { e.stopPropagation(); const p = o.card.querySelector('#hlpP'); if (p) { p.remove(); return; } const r = entry(); if (!r) return; const d = document.createElement('div'); d.id = 'hlpP';
+        for (const [n, t] of [['What it shows: ', r[2]], ['Why use it: ', r[3]]]) { const l = document.createElement('div'), s = document.createElement('b'); s.textContent = n; l.append(s, fmt(t)); d.appendChild(l); }
+        b.insertAdjacentElement('afterend', d); o.card.scrollTop = 0; }; } };
+  }
+  root.ShelfHelp = { create };
+})(window);
+
+</script>
+<script>
+/* Shelf kit: popups that wait their turn, and a Message Log that keeps every line. No game code inside; see README.md.
+ * const log = ShelfLog.create({ lines: () => array saved with the game (or null), playing: () => bool, isOpen: () => a card is open,
+ *   top: () => y in px that popups must stay under, types: { tip: ['💡', 'Tips'], ... }, kindOf: text => type, format: text => text,
+ *   clock: () => in-game time text, quiet: kind => true to keep it out of sight (it is still logged), max: 300 });
+ * log.push(text, { color, secs, kind }) small popup; log.banner(title, sub, { color, secs, kind }) big title;
+ * All three take ref: an id that turns the line into a button (data-ref) your game can act on.
+ * log.note(text, kind) log only; log.html(filter) the screen's rows and filter buttons (data-f); log.now(), log.waiting(), log.clear(). */
+(function (root) {
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const strip = s => String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(), two = n => String(n).padStart(2, '0');
+  const CSS = `
+#tlToast,#tlBanner{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;z-index:8;display:none;cursor:pointer;touch-action:manipulation;box-sizing:border-box}
+#tlToast{top:120px;max-width:min(560px,calc(100vw - 24px));padding:8px 12px;border-radius:12px;background:rgba(26,17,9,.95);border:2px solid #c9a227;color:#f8eed6;font:700 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+#tlToast .k{margin-right:6px}#tlToast .more{margin-left:8px;font-size:11px;color:#e8d8b0;background:#4a3420;border-radius:8px;padding:1px 6px}#tlToast .more:empty{display:none}#tlToast .x{float:right;margin-left:10px;font-size:11px;color:#d8c49c}
+#tlBanner{max-width:calc(100vw - 20px);text-align:center;padding:6px 14px;border-radius:14px;background:rgba(20,12,5,.62)}
+#tlBanner .t{font:700 clamp(24px,7vw,56px)/1.05 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;text-shadow:0 3px 0 #000;overflow-wrap:anywhere}
+#tlBanner .s{font:700 clamp(14px,3.8vw,18px)/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 2px 3px #000;margin-top:4px}
+@media (max-height:500px){#tlBanner .t{font-size:28px}#tlBanner .s{font-size:14px;margin-top:1px}}
+.mlog .ref{flex:1;text-align:left;background:none;border:0;border-bottom:1px dashed #c9a227;color:#ffe9b0;font:inherit;cursor:pointer;padding:10px 0;min-height:44px}.mlog .when{white-space:nowrap;font-size:12px;min-width:70px}.mlog .flt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.mlog .flt .on{outline:2px solid #f3d27a}`;
+  function create(o) {
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    const box = id => { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); return d; }, toast = box('tlToast'), ban = box('tlBanner'); toast.setAttribute('role', 'status');
+    const Q = [], BQ = [], T = o.types, fmt = o.format || (t => t), max = o.max || 300; let cur = null, left = 0, big = null, bigLeft = 0, shown = 0, last = performance.now();
+    const secs = (t, d) => Math.max(d || 0, Math.min(11, Math.max(3, 3 + t.split(/\s+/).length * .33)));
+    const note = (t, k, col, ref) => { const L = o.lines(); t = fmt(strip(t)); if (!L || !t) return; const now = Date.now(), p = L[L.length - 1]; if (p && p.t === t && now - p.at < 6000) return; L.push({ t, k: k || o.kindOf(t), at: now, gt: o.clock ? o.clock() : '', c: col || null, ...(ref ? { ref } : {}) }); if (L.length > max) L.splice(0, L.length - max); api.onLine && api.onLine(); };
+    const more = () => { const m = toast.querySelector('.more'); if (m) m.textContent = Q.length ? '+' + Q.length + ' more' : ''; };
+    const next = () => { cur = Q.shift() || null; if (!cur) { toast.style.display = 'none'; return; } left = cur.d; toast.innerHTML = `<span class="x">tap ✕</span><span class="k">${(T[cur.k] || [''])[0]}</span><span style="color:${esc(cur.c || '#f8eed6')}">${esc(cur.t)}</span><span class="more"></span>`; toast.style.borderColor = cur.c || '#c9a227'; more(); };
+    const drawBig = b => { big = b; bigLeft = secs(b.t + ' ' + b.s, b.d); shown = 0; ban.innerHTML = `<div class="t" style="color:${esc(b.c || '#ffd60a')}">${esc(b.t)}</div>${b.s ? `<div class="s">${esc(b.s)}</div>` : ''}`; };
+    toast.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); left = 0; }); ban.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); bigLeft = 0; });
+    const api = {
+      push(t, q) { q = q || {}; t = fmt(strip(t)); if (!t) return; const k = q.kind || o.kindOf(t); note(t, k, q.color, q.ref); if (o.quiet && o.quiet(k)) return; if (cur && cur.t === t) { left = Math.max(left, Math.min(cur.d, 2)); return; } if (Q.some(m => m.t === t)) return; Q.push({ t, k, c: q.color, d: secs(t, q.secs) }); if (Q.length > 6) { const i = Q.findIndex(m => m.k === 'tip'); Q.splice(i < 0 ? 0 : i, 1); } if (cur) more(); },
+      banner(t, s, q) { q = q || {}; t = fmt(strip(t)); s = fmt(strip(s)); note(t + (s ? ' · ' + s : ''), q.kind, q.color, q.ref); const b = { t, s, c: q.color, d: q.secs }; if (big) { BQ.push(b); if (BQ.length > 3) BQ.shift(); } else drawBig(b); },
+      note, now: () => cur && cur.t, waiting: () => (cur ? [cur] : []).concat(Q), clear() { Q.length = BQ.length = 0; cur = big = null; toast.style.display = ban.style.display = 'none'; },
+      html(f) { const L = o.lines() || [], n = k => k === 'all' ? L.length : L.filter(m => m.k === k).length, rows = L.filter(m => f === 'all' || m.k === f).slice(-150).reverse();
+        return `<div class="flt">${[['all', 'All']].concat(Object.keys(T).map(k => [k, T[k].join(' ')])).map(([k, l]) => `<button class="b${f === k ? ' on p' : ''}" data-f="${k}">${l} (${n(k)})</button>`).join('')}</div><div class="list">${rows.length ? rows.map(m => { const d = new Date(m.at); return `<div class="it"><span class="when">${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}${m.gt ? '<br><small>in game ' + esc(m.gt) + '</small>' : ''}</span>${m.ref ? `<button class="ref" data-ref="${esc(m.ref)}">${(T[m.k] || [''])[0]} ${esc(m.t)} ›</button>` : `<span style="flex:1">${(T[m.k] || [''])[0]} ${esc(m.t)}</span>`}</div>`; }).join('') : '<div class="it"><span>Nothing here yet.</span></div>'}</div>`; } };
+    (function tick() { const now = performance.now(), dt = Math.min(.25, (now - last) / 1000); last = now; const on = o.playing() && !o.isOpen();
+      if (on && !big && BQ.length) drawBig(BQ.shift()); if (on && !big && !cur && Q.length) next();
+      if (on && big) { bigLeft -= dt; shown += dt; if (BQ.length && shown > 2) bigLeft = 0; if (bigLeft <= 0) big = null; } else if (on && cur) { left -= dt; if (left <= 0) next(); }
+      const y = o.top() + 8; ban.style.display = on && big ? 'block' : 'none'; toast.style.display = on && !big && cur ? 'block' : 'none'; if (on) { ban.style.top = Math.round(Math.max(innerHeight * .22, y)) + 'px'; toast.style.top = Math.round(Math.max(50, y)) + 'px'; }
+      requestAnimationFrame(tick); })();
+    return api;
+  }
+  root.ShelfLog = { create };
+})(window);
+
+</script>
+<script>
+/* Shelf kit: the Game Shelf hookup for a real-time game (GAME-CONTRACT.md). No game code inside; see README.md.
+ * ShelfHook.init({ id: 'folder-name', canSave: () => bool, save: () => ok, autosaveOn: () => bool, payload: () => small object,
+ *   label: () => ({ label, detail }), resume: payload => {}, onReturn: () => open your pause screen, linkInto: () => element on the title screen })
+ * Returns { name(), touch(), link(), result({ won, score, rounds, matchId, name }), onShelf }.
+ *   touch(): refresh the Continue card after a save. link(): call after the title is drawn. Load config.js, then save.js, before this. */
+(function (root) {
+  'use strict';
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, GS = root.GameSave;
+  root.ShelfHook = { init(o) {
+    const onShelf = /\/games\//.test(location.pathname || ''), ok = () => o.canSave() && o.autosaveOn();
+    const api = { onShelf, name: () => { const p = read('arcade:profile'); return p && p.name ? String(p.name).slice(0, 24) : ''; },
+      touch() { if (GS) try { GS.saveLocal(o.payload(), o.label()); } catch (e) { /* the card is a nicety */ } },
+      link() { const m = o.linkInto(); if (!onShelf || !m || document.getElementById('shelfBack')) return; const a = document.createElement('a'); a.id = 'shelfBack'; a.href = '../../index.html'; a.textContent = '← Back to the Game Shelf'; a.style.cssText = 'display:block;text-align:center;margin-top:12px;padding:10px;color:#f3d27a;font-weight:800'; m.appendChild(a); },
+      result(r) { let cid = 'local'; try { cid = localStorage.getItem('arcade:cid') || cid; } catch (e) { /* storage blocked */ }
+        const detail = { type: 'arcade:result', v: 1, game: o.id, matchId: 'local-' + r.matchId, mode: 'bots', rounds: r.rounds || 0, players: [{ name: r.name || api.name() || 'Player', cid, bot: false, local: true, place: 1, won: !!r.won, score: Math.round(r.score || 0) }] };
+        try { if (root.parent !== root) root.parent.postMessage(detail, '*'); } catch (e) { /* not framed */ } try { root.dispatchEvent(new CustomEvent('arcade:result', { detail })); } catch (e) { /* old browser */ } } };
+    if (GS) { GS.whoMoves = () => []; GS.autosave(() => ok() && o.save() ? o.payload() : null, o.label, 10000); } else setInterval(() => { if (ok() && !document.hidden) o.save(); }, 10000);
+    const leave = () => { if (ok()) try { o.save(); } catch (e) { /* storage blocked */ } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else o.onReturn(); }); addEventListener('pagehide', leave);
+    let go = /[?&]resume=1/.test(location.search || ''); try { if (sessionStorage.getItem('shelf.resume')) { go = true; sessionStorage.removeItem('shelf.resume'); } } catch (e) { /* blocked */ }
+    if (go && GS) addEventListener('load', () => setTimeout(() => { const s = GS.loadLocal(); if (s && s.payload) o.resume(s.payload); }, 300));
+    api.link(); return api;
+  } };
+})(window);
+
+</script>
+<script>
 /* ===== Tales of the Ten Lands: phones and touch (Andy's shelf review, item 1).
    - Touch controls on phones and tablets: a stick (walk, or point where your ride should go), ⚔️ attack (🛑 rein in
      while riding), ✋ use (the E key), ★ ride action (F) and 📜 work shift (J). A second finger never cancels the
@@ -8146,20 +8322,25 @@ G.hudB=0;setInterval(()=>{const h=$('hud');if(!h||h.style.display==='none'){G.hu
 /* wrap canvas text into lines that fit (max lines; the last one gets …) */
 G.wrapText=(c,t,w,max)=>{const words=String(t||'').split(' '),L=[];let cur='';for(const wd of words){const nx=cur?cur+' '+wd:wd;if(c.measureText(nx).width<=w||!cur)cur=nx;else{L.push(cur);cur=wd}}if(cur)L.push(cur);
   if(L.length>max){L.length=max;let s=L[max-1];while(s.length>3&&c.measureText(s+'…').width>w)s=s.slice(0,-1);L[max-1]=s+'…'}return L};
+/* the prompt pill speaks the same words as everything else */
+{const _h=ui.hud,pr=$('prompt');ui.hud=()=>{_h();if(pr&&pr._t&&G.fantasyText){const f=G.fantasyText(pr._t);if(f!==pr._t){pr._t=f;pr.innerHTML=f}}}}
+/* everything drawn on the game picture uses the same words too (cached: each text is worked out once) */
+{const c=G.c,memo=new Map(),say=t=>{if(typeof t!=='string'||t.length<3||!/[A-Za-z📞☎]/u.test(t))return t;let r=memo.get(t);if(r==null){if(memo.size>4000)memo.clear();r=(G.fantasyText?G.fantasyText(t):t).replace(/📞|☎️?/gu,'🗿');if(G.keysToTouch)r=G.keysToTouch(r);memo.set(t,r)}return r};
+ if(c)for(const f of['fillText','strokeText','measureText']){const o=c[f].bind(c);c[f]=(t,...a)=>o(say(t),...a)}}
 if(!touch)return;
 G.touchUI=1;
 /* words on screen name the touch button, not the key */
-G.keysToTouch=t=>typeof t!=='string'?t:t.replace(/\b[Pp]ress E\b/g,'tap ✋').replace(/\(E\)/g,'(✋)').replace(/\b[Pp]ress F\b/g,'tap ★').replace(/\(F\)/g,'(★)').replace(/\b[Pp]ress J\b/g,'tap 📜').replace(/\(J\)/g,'(📜)');
+G.keysToTouch=t=>typeof t!=='string'?t:t.replace(/\b[Pp]ress E\b/g,'tap ✋').replace(/\(E\)/g,'(✋)').replace(/\b[Pp]ress F\b/g,'tap ★').replace(/\(F\)/g,'(★)').replace(/\b[Pp]ress J\b/g,'tap 📜').replace(/\(J\)/g,'(📜)').replace(/\bF: /g,'★ ').replace(/· E\b/g,'· ✋').replace(/^E: /,'✋ ');
 if(G.objInfo){const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p);if(o&&o.txt)o.txt=G.keysToTouch(o.txt);return o}}
 const st=document.createElement('style');st.textContent=`
 #tc{position:fixed;inset:0;pointer-events:none;z-index:7;display:none}
-#tcStick{position:absolute;left:16px;bottom:138px;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,rgba(60,44,28,.35),rgba(30,22,14,.6));border:2px solid rgba(232,184,74,.6);pointer-events:auto;touch-action:none}
+#tcStick{position:absolute;left:16px;bottom:154px;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,rgba(60,44,28,.35),rgba(30,22,14,.6));border:2px solid rgba(232,184,74,.6);pointer-events:auto;touch-action:none}
 #tcKnob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6dc8a,#b8782a);border:2px solid #3a2410;box-shadow:0 3px 8px rgba(0,0,0,.5);pointer-events:none}
 .tcb{position:absolute;width:60px;height:60px;border-radius:50%;pointer-events:auto;touch-action:none;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,rgba(90,66,40,.94),rgba(34,25,17,.94));border:2px solid rgba(232,184,74,.75);color:#f6eedc;box-shadow:0 3px 10px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tcb small{position:absolute;bottom:-15px;font:800 10px system-ui,sans-serif;color:#f6e7b8;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
 .tcb.on{filter:brightness(1.5);transform:scale(.94)}
 #tcA{right:14px;bottom:122px;width:68px;height:68px;font-size:28px}#tcE{right:94px;bottom:104px}#tcF{right:22px;bottom:214px;width:52px;height:52px;font-size:22px}#tcJ{right:96px;bottom:186px;width:48px;height:48px;font-size:19px}
-@media (orientation:landscape) and (max-height:500px){#tcStick{bottom:12px;left:252px;width:118px;height:118px}#tcKnob{left:34px;top:34px}#tcA{bottom:24px;right:166px}#tcE{bottom:18px;right:244px}#tcF{bottom:106px;right:174px}#tcJ{bottom:100px;right:250px}}
+@media (orientation:landscape) and (max-height:500px){#tcStick{bottom:10px;left:252px;width:118px;height:118px}#tcKnob{left:34px;top:34px}#tcA{bottom:24px;right:166px}#tcE{bottom:18px;right:244px}#tcF{bottom:106px;right:174px}#tcJ{bottom:100px;right:250px}}
 .prompt.tap{pointer-events:auto;cursor:pointer}
 `;document.head.appendChild(st);
 const tc=document.createElement('div');tc.id='tc';
@@ -8176,7 +8357,8 @@ const off=e=>{if(e.pointerId!==sid)return;sid=null;setStick(0,0);V.stick=0;V.lf=
 const RESET=[()=>{sid=null;setStick(0,0);V.stick=0;V.lf=V.rt=V.up=V.dn=0}];
 const btn=(id,down,up)=>{const b=$(id);let pid=null;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pid!=null)return;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(_){}G.audio&&G.audio();b.classList.add('on');down()});
   const u=e=>{if(e.pointerId!==pid)return;pid=null;b.classList.remove('on');up&&up()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('lostpointercapture',u);RESET.push(()=>{if(pid!=null){pid=null;b.classList.remove('on');up&&up()}});b.addEventListener('contextmenu',e=>e.preventDefault())};
-btn('tcA',()=>{const p=G.P[0];if(p&&p.veh)V.hb=1;else V.fire=1},()=>{V.fire=0;V.hb=0});
+/* a quick tap still lasts long enough for one swing (it used to end before the game looked) */
+let aT=0;btn('tcA',()=>{aT=performance.now();const p=G.P[0];if(p&&p.veh)V.hb=1;else V.fire=1},()=>{const off=()=>{V.fire=0;V.hb=0},w=140-(performance.now()-aT);w>0?setTimeout(off,w):off()});
 btn('tcE',()=>{V.use=1});btn('tcF',()=>{V.act=1});btn('tcJ',()=>G.pressKey('KeyJ'));
 /* riding with the stick: point where you want to go (the ride turns toward it and goes); point back to reverse */
 const _inp=G.inp;G.inp=pid=>{const I=_inp(pid);if(pid!==0||!V.stick||G.two)return I;const p=G.P[0];if(!p||!p.veh)return I;const v=p.veh;
@@ -8202,93 +8384,32 @@ const _uh=ui.hud;ui.hud=()=>{_uh();if(!pr||G.two)return;const h=pr.innerHTML;con
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: popups and the Message Log (Justin's addition 9).
-   - Every popup (G.msg), banner (G.big), tip, dialogue line (job offers, story cards, criers) and notice goes into
-     queues and is shown one at a time (banner first, then cards) in a wrapping card, so nothing runs off the sides or stacks.
-   - Time on screen depends on length (about 3 s + 0.33 s per word, 3-11 s). Tap a popup to dismiss it early.
-     If more are waiting, a small "+N" shows; nothing is ever dropped: everything is in the Message Log.
-   - Message Log: the 🧾 button or the N key. Every line with its time (clock + in-game time), filter by type
-     (Tips, Talk, Missions, Notices). Saved with the game (G.S.mlog, last 300 lines).
-   - Repeats (the same line again within 6 s) only extend the one showing. ===== */
+/* ===== Tales of the Ten Lands: popups and the Message Log (Justin's addition 9). The machine is js/kit/msglog.js; this file
+   feeds it: G.msg and G.big, mission offers and story lines. 🧾 button or N opens the log. Saved as G.S.mlog. ===== */
 (()=>{
 const G=window.G,ui=G.ui,$=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const strip=s=>String(s==null?'':s).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
-const TYPES={tip:['💡','Tips'],talk:['💬','Talk'],mission:['📜','Missions'],notice:['📣','Notices']};
-const kindOf=(t,k)=>{if(k)return k;if(/^(Tip|💡|Long walk|No quest yet)/i.test(t))return'tip';if(/^["“]|^📞|^🗣|Crier|crier's|notice:/i.test(t))return'talk';if(/^(Quest|Mission|STEP|Now tracking|Added to your)/i.test(t))return'mission';return'notice'};
-const MAXLOG=300;
-const S=()=>G.S;
-const log=(t,k,col)=>{const s=S();if(!s)return;const L=s.mlog=s.mlog||[];const now=Date.now();const last=L[L.length-1];if(last&&last.t===t&&now-last.at<6000)return;
-  const tod=s.tod!=null?String(Math.floor(s.tod)).padStart(2,'0')+':'+String(Math.floor((s.tod%1)*60)).padStart(2,'0'):'';
-  L.push({t,k,at:now,gt:tod,c:col||null});if(L.length>MAXLOG)L.splice(0,L.length-MAXLOG);if(logOpen)drawLog()};
-const fxl=t=>G.fantasyText?G.fantasyText(t):t;G.logLine=(t,k,col)=>log(strip(t),k||kindOf(strip(t)),col);
-/* ---------- the popup card ---------- */
-const css=document.createElement('style');css.textContent=`
-#tlToast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:120px;z-index:8;max-width:min(560px,calc(100vw - 24px));padding:9px 14px 9px 12px;border-radius:12px;background:rgba(26,17,9,.95);border:2px solid #c9a227;color:#f8eed6;font:700 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none;cursor:pointer;text-align:left;pointer-events:auto;touch-action:manipulation}
-#tlToast .k{margin-right:6px}#tlToast .more{display:inline-block;margin-left:8px;font-size:11px;color:#e8d8b0;background:#4a3420;border-radius:8px;padding:1px 6px;vertical-align:middle}
-#tlToast .x{float:right;margin-left:10px;font-size:11px;color:#c4ae88;font-weight:600}
-#tlBanner{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:30%;z-index:8;max-width:calc(100vw - 20px);text-align:center;pointer-events:auto;cursor:pointer;display:none;padding:6px 14px;border-radius:14px;background:rgba(20,12,5,.55)}
-#tlBanner .t{font:700 clamp(26px,7vw,60px)/1.05 "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;letter-spacing:.03em;text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.8);overflow-wrap:anywhere}
-#tlBanner .s{font:700 clamp(14px,3.8vw,18px)/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 2px 3px #000;margin-top:4px}
-.mlog .it{align-items:flex-start!important}.mlog .when{white-space:nowrap;color:#e6d6b0;font-size:12px;min-width:70px}
-.mlog .flt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.mlog .flt .b{padding:8px 12px;font-size:14px}.mlog .flt .b.on{outline:2px solid #f3d27a}
-.mlog .list{max-height:56vh;overflow:auto}
-`;document.head.appendChild(css);
-const toast=document.createElement('div');toast.id='tlToast';toast.setAttribute('role','status');document.body.appendChild(toast);
-const banner=document.createElement('div');banner.id='tlBanner';document.body.appendChild(banner);
-const Q=[];let cur=null,curT=0,bannerT=0,curBan=null,banShown=0;const BQ=[];
-const durFor=(t,d)=>{const w=String(t).split(/\s+/).length;return Math.max(d||0,Math.min(11,Math.max(3,3+w*.33)))};
-const place=()=>{const top=Math.max(G.objB||0,G.hudB||0)+8;toast.style.top=Math.round(Math.max(56,top))+'px';
-  /* phones: keep the card above the touch controls and the rider */};
-const show=()=>{cur=Q.shift();if(!cur){toast.style.display='none';return}curT=cur.d;fill();toast.style.display='block'};
-const fill=()=>{const ic=TYPES[cur.k]?TYPES[cur.k][0]:'';
-  toast.innerHTML=`<span class="x">tap ✕</span><span class="k">${ic}</span><span style="color:${esc(cur.c||'#f8eed6')}">${esc(cur.t)}</span>${Q.length?`<span class="more">+${Q.length} more</span>`:''}`;
-  toast.style.borderColor=cur.c&&cur.c!=='#fff'?cur.c:'#c9a227';place()};
-toast.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();curT=0});
-banner.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bannerT=0});
-G.toastNow=()=>cur&&cur.t;
-const push=(t,col,d,k)=>{t=strip(t);if(G.keysToTouch)t=G.keysToTouch(t);if(!t)return;k=kindOf(t,k);log(t,k,col);
-  if(cur&&cur.t===t){curT=Math.max(curT,Math.min(cur.d,2));return}const q=Q.find(m=>m.t===t);if(q)return;
-  /* tips wait their turn behind real news; a long line of waiting tips is trimmed (they are in the log) */
-  Q.push({t,c:col,d:durFor(t,d),k});if(Q.length>6){const i=Q.findIndex(m=>m.k==='tip');Q.splice(i>=0?i:0,1)}if(!cur){if(curBan)cur=Q.shift(),curT=cur.d,fill();else show()}else{const m=toast.querySelector('.more');if(m)m.textContent='+'+Q.length+' more';else toast.insertAdjacentHTML('beforeend',`<span class="more">+${Q.length} more</span>`)}};
-G.toastPush=push;
-/* G.msgs is now a doorway: whatever the old code pushes lands in the queue; the canvas no longer draws messages */
-class Sink extends Array{push(...ms){for(const m of ms)if(m&&m.t!=null)push(m.t,m.col,m.life,m.k);return this.length}}
-Object.defineProperty(G,'msgs',{configurable:true,get(){const a=new Sink();if(cur)a[0]={t:cur.t,col:cur.c,life:curT};Q.forEach(m=>a[a.length]={t:m.t,col:m.c,life:m.d});return a},set(v){/* old code clears or filters: ignore (the queue owns the lines) */}});
-/* big banners: shown in the card style, wrapped, logged */
-let bigObj=null;
-Object.defineProperty(G,'bigT',{configurable:true,get(){return bigObj},set(v){bigObj=v;if(v)setTimeout(()=>{if(bigObj===v)showBig(v)},0)}});
-const showBig=b=>{if(!b)return;const t=strip(b.t),s=strip(b.sub);log(t+(s?' · '+s:''),'mission',b.col);if(curBan){BQ.push(b);if(BQ.length>3)BQ.shift();return}drawBig(b)};
-const drawBig=b=>{const t=strip(b.t),s=strip(b.sub);curBan=b;banShown=0;bannerT=durFor(t+' '+s,b.life);
-  banner.innerHTML=`<div class="t" style="color:${esc(b.col||'#ffd60a')}">${esc(t)}</div>${s?`<div class="s">${esc(s)}</div>`:''}`;banner.style.display='block'};
+const fx=t=>{t=G.fantasyText?G.fantasyText(t):t;return G.keysToTouch?G.keysToTouch(t):t};
+const log=window.ShelfLog.create({quiet:k=>k==='tip'&&!!(G.lesson&&G.lesson()),lines:()=>G.S?(G.S.mlog=G.S.mlog||[]):null,playing:()=>G.mode==='play',isOpen:()=>ui.isOpen(),
+ top:()=>Math.max(G.objB||0,G.hudB||0,G.coachB||0),format:fx,clock:()=>G.S&&G.S.tod!=null?String(Math.floor(G.S.tod)).padStart(2,'0')+':'+String(Math.floor((G.S.tod%1)*60)).padStart(2,'0'):'',
+ types:{tip:['💡','Tips'],talk:['💬','Talk'],mission:['📜','Missions'],notice:['📣','Notices']},
+ kindOf:t=>/^(Tip|💡|Long walk|No quest yet)/i.test(t)?'tip':/^["“]|^📞|^🗣|crier|notice:/i.test(t)?'talk':/^(Quest|Mission|STEP|Now tracking|Added to your)/i.test(t)?'mission':'notice'});
+G.toastNow=log.now;G.toastPush=(t,c,d,k)=>log.push(t,{color:c,secs:d,kind:k});G.logLine=log.note;
+/* old code pushes into G.msgs and sets G.bigT: both now lead here, and the canvas draws neither */
+class Sink extends Array{push(...ms){for(const m of ms)if(m&&m.t!=null)log.push(m.t,{color:m.col,secs:m.life,ref:G.logRef});return this.length}}
+Object.defineProperty(G,'msgs',{configurable:true,get(){const a=new Sink();log.waiting().forEach((m,i)=>{a[i]={t:m.t,col:m.c,life:m.d}});return a},set(){}});
+let big=null;Object.defineProperty(G,'bigT',{configurable:true,get:()=>big,set(v){big=v;if(v)v.ref=G.logRef||(/STEP|Back to|Next:/.test((v.t||'')+(v.sub||''))&&G.mission&&G.mission.jid)||null;if(v)setTimeout(()=>{if(big===v)log.banner(v.t,v.sub,{color:v.col,secs:v.life,kind:'mission',ref:v.ref});else log.note(v.t+(v.sub?' · '+v.sub:''),'mission',v.col,v.ref)},0)}});
 G.drawMsgs=()=>{};
-/* ---------- the clock: real time, also while menus are open (popups wait while a card is open) ---------- */
-let lastT=performance.now();
-const tick=()=>{const now=performance.now(),dt=Math.min(.25,(now-lastT)/1000);lastT=now;
-  const playing=G.mode==='play',open=ui.isOpen&&ui.isOpen();
-  if(!playing){toast.style.display='none';banner.style.display='none';requestAnimationFrame(tick);return}
-  if(cur&&!curBan){if(!open){curT-=dt;toast.style.display='block';place()}else toast.style.display='none';if(curT<=0)show()}else if(curBan)toast.style.display='none';else if(Q.length&&!open)show();
-  if(curBan){if(!open){bannerT-=dt;banShown+=dt;if(BQ.length&&banShown>2)bannerT=Math.min(bannerT,0);banner.style.display='block'}else banner.style.display='none';if(bannerT<=0){curBan=null;banner.style.display='none';if(BQ.length)drawBig(BQ.shift())}}
-  requestAnimationFrame(tick)};requestAnimationFrame(tick);
-/* a fresh start or a load clears what is on screen (the log stays with the save) */
-const _ec=G.enterCity;G.enterCity=(...a)=>{const r=_ec(...a);if(G.mode!=='play'){Q.length=0;BQ.length=0;cur=null;curBan=null;toast.style.display='none';banner.style.display='none'}return r};
-/* ---------- talk goes in the log too: job offers, story cards ---------- */
-const _brief=ui.brief;ui.brief=(o,accept)=>{try{log(fxl(strip((o.from?o.from+': ':'')+'"'+(o.text||'')+'"')),'talk')}catch(e){}return _brief(o,accept)};
-const _story=ui.story;ui.story=t=>{log(fxl(strip(t)),'talk');return _story(t)};
-/* ---------- the Message Log screen ---------- */
-let logOpen=false,flt='all';
-const fmtAt=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')};
-const drawLog=()=>{const L=(S()&&S().mlog)||[];const rows=L.filter(m=>flt==='all'||m.k===flt).slice(-150).reverse();ui.dismissable=1;
-  ui.open(`<div class="mlog"><h2>🧾 Message Log</h2><p class="sub">Every popup, tip, talk line and notice, newest first. Saved with your game. (N)</p>
-   <div class="flt">${[['all','All']].concat(Object.keys(TYPES).map(k=>[k,TYPES[k][0]+' '+TYPES[k][1]])).map(([k,n])=>`<button class="b${flt===k?' on p':''}" data-f="${k}">${n} (${k==='all'?L.length:L.filter(m=>m.k===k).length})</button>`).join('')}</div>
-   <div class="list">${rows.length?rows.map(m=>`<div class="it"><span class="when">${fmtAt(m.at)}<br><small>${esc(m.gt?'in game '+m.gt:'')}</small></span><span style="flex:1">${TYPES[m.k]?TYPES[m.k][0]+' ':''}${esc(m.t)}</span></div>`).join(''):'<div class="it"><span>Nothing here yet.</span></div>'}</div>
-   <div class="row"><button class="b p" id="mlC">Close</button></div></div>`,()=>{logOpen=false});
-  logOpen=true;document.querySelectorAll('#mcard [data-f]').forEach(b=>b.onclick=e=>{e.stopPropagation();flt=b.dataset.f;drawLog()});const c=$('mlC');if(c)c.onclick=e=>{e.stopPropagation();ui.close()}};
-G.openLog=()=>{if(G.mode!=='play'||!S())return;if(logOpen&&ui.isOpen()){ui.close();return}if(ui.isOpen())ui.close();drawLog()};
-const _ok=G.onKey;G.onKey=(k,e)=>{if(k==='KeyN'&&G.mode==='play'&&!(e&&e.repeat)){if(ui.isOpen()&&!logOpen)return _ok&&_ok(k,e);G.openLog();return}return _ok&&_ok(k,e)};
-/* the 🧾 button in the HUD */
-const addBtn=()=>{const bs=document.querySelector('#hud .btns');if(!bs||$('bLog'))return;const b=document.createElement('button');b.className='btn';b.id='bLog';b.textContent='🧾';b.dataset.tip='Message Log (N): every popup, tip and talk line, with its time.';b.setAttribute('aria-label','Message Log');b.onclick=()=>{G.audio&&G.audio();G.openLog()};const m=$('bMenu');bs.insertBefore(b,m||null)};
-addBtn();setInterval(addBtn,1000);
+const _ec=G.enterCity;G.enterCity=(...a)=>{const r=_ec(...a);if(G.mode!=='play')log.clear();return r};
+const _brief=ui.brief;ui.brief=(o,...r)=>{log.note((o.from?o.from+': ':'')+'"'+(o.text||'')+'"','talk');return _brief(o,...r)};
+const _story=ui.story;ui.story=t=>{log.note(t,'talk');return _story(t)};
+/* ---------- the screen ---------- */
+let open=false,flt='all';
+const draw=()=>{ui.dismissable=1;ui.open(`<div class="mlog"><h2>🧾 Message Log</h2><p class="sub">Every popup, tip, talk line and notice, newest first. Tap a mission line to open it in your Journal.</p>${log.html(flt)}<div class="row"><button class="b p" id="mlC">Close</button></div></div>`,()=>{open=false});open=true;
+  document.querySelectorAll('#mcard [data-f]').forEach(b=>b.onclick=e=>{e.stopPropagation();flt=b.dataset.f;draw()});$('mlC').onclick=e=>{e.stopPropagation();ui.close()}};
+G.openLog=()=>{if(G.mode!=='play'||!G.S)return;if(open&&ui.isOpen()){ui.close();return}if(ui.isOpen())ui.close();draw()};
+const _ok=G.onKey;G.onKey=(k,e)=>{if(k==='KeyN'&&G.mode==='play'&&!(e&&e.repeat)){if(ui.isOpen()&&!open)return _ok&&_ok(k,e);G.openLog();return}return _ok&&_ok(k,e)};
+const add=()=>{const bs=document.querySelector('#hud .btns');if(!bs||$('bLog'))return;const b=document.createElement('button');b.className='btn';b.id='bLog';b.textContent='🧾';b.dataset.tip='Message Log (N): every popup, tip and talk line, with its time.';b.setAttribute('aria-label','Message Log');b.onclick=()=>{G.audio&&G.audio();G.openLog()};bs.insertBefore(b,$('bMenu')||null)};
+add();setInterval(add,1000);
 })();
 
 </script>
@@ -8303,14 +8424,14 @@ addBtn();setInterval(addBtn,1000);
 (()=>{
 const G=window.G,TC=G.TC,D=G.D,ui=G.ui,{VT}=TC,$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TYPES={quest:['🜂','Main Quest'],gang:['🚩','Gang missions'],shop:['🪧','Shop missions'],folk:['🧑‍🌾','Townsfolk missions']};
+const TYPES={quest:['🜂','Main Quest','#d9a6ff'],gang:['🚩','Gang missions','#ffd60a'],shop:['🪧','Shop missions','#ffa04d'],folk:['🧑‍🌾','Townsfolk missions','#2ee6d6']};G.MTYPES=TYPES;
 const MAX=12;let nid=1,wait=0,force=0;
 const live={};/* id -> the marked ride, kept only while this land is loaded */
 const J=()=>{const s=G.S;if(!s.jn||!Array.isArray(s.jn.list))s.jn={list:[],tracked:null};return s.jn};
 const byId=id=>J().list.find(e=>e.id===id);
 G.jnHas=(g,city)=>!!(G.S&&G.S.jn&&G.S.jn.list.some(e=>e.g===g&&(city==null||e.city===city)))||!!(G.mission&&G.mission.g===g);
 const typeOf=(def,g)=>g==='quest'||def.quest?'quest':g==='heist'||def.gangJob||def.favorG||def.rematch||D.GANGS[g]?'gang':def.help||def.jshop?'shop':'folk';
-const _brief=ui.brief;ui.brief=(o,...r)=>{if(o&&o.def&&/HELP WANTED/.test(o.kicker||''))o.def.jshop=1;return _brief(o,...r)};
+G.typeOf=typeOf;const _brief=ui.brief;ui.brief=(o,...r)=>{if(o&&o.def&&/HELP WANTED/.test(o.kicker||''))o.def.jshop=1;return _brief(o,...r)};
 /* what a mission leaves in the streets when it stops running */
 const sweep=()=>{for(const v of G.vehs)if(v.mark)v.mark=0;for(const a of G.actors)if(a.role==='target'||a.role==='ambush')a.role='gang';G.pickups=G.pickups.filter(k=>!k.mk)};
 /* where to pick a waiting mission up: if a later step needs a ride or loot we no longer have, go back to where you got it */
@@ -8329,42 +8450,468 @@ G.startMission=(def,g)=>{if(g==='tutorial'||!G.S)return _start(def,g);
   if(j.list.some(e=>e.def.title===def.title&&e.g===g&&e.city===city)){G.msg('"'+def.title+'" is already in your Mission Journal','#aaa',2);return}
   if(j.list.length>=MAX){G.msg('Your Mission Journal is full ('+MAX+'). Finish or abandon a mission first.','#ff9f0a',3);return}
   let copy;try{copy=JSON.parse(JSON.stringify(def))}catch(err){if(G.mission){G.msg('Finish the tracked mission first','#aaa',2);return}return _start(def,g)}
-  const e={id:'m'+Date.now().toString(36)+(nid++),type:typeOf(def,g),g,def:copy,si:0,city,at:Date.now()};j.list.push(e);
+  const e={id:'m'+Date.now().toString(36)+(nid++),type:typeOf(def,g),g,def:copy,si:0,city,at:Date.now()};{const s0=copy.steps[0],to=s0&&s0.to;if(to&&to.x)Object.assign(e,{px:Math.round(to.x),py:Math.round(to.y)})}j.list.push(e);G.logRef=e.id;setTimeout(()=>{G.logRef=null},0);
   if(G.mission){G.msg('Added to your Mission Journal: "'+def.title+'". Still tracking "'+G.mission.def.title+'". Open the Journal (O) to switch.','#8fc3dc',5);if(G.set.autosave)G.save(true);return}
   run(e)};
-const drop=id=>{const j=J();j.list=j.list.filter(e=>e.id!==id);delete live[id];if(j.tracked===id)j.tracked=null};
-const _cm=G.completeMission;G.completeMission=()=>{const m=G.mission,id=m&&m.jid;if(id)drop(id);wait=4;_cm()};
-const _fm=G.failMission;G.failMission=why=>{const m=G.mission,id=m&&m.jid;if(id)drop(id);wait=4;_fm(why)};
+/* what became of a mission, so an old log line can say so */
+const drop=(id,how)=>{const j=J(),e0=byId(id);if(e0){j.past=j.past||{};j.past[id]=[e0.def.title,how];const K=Object.keys(j.past);if(K.length>80)delete j.past[K[0]]}G.logRef=id;setTimeout(()=>{G.logRef=null},0);j.list=j.list.filter(e=>e.id!==id);delete live[id];if(j.tracked===id)j.tracked=null};
+const _cm=G.completeMission;G.completeMission=()=>{const m=G.mission,id=m&&m.jid;if(id)drop(id,'finished');wait=4;_cm()};
+const _fm=G.failMission;G.failMission=why=>{const m=G.mission,id=m&&m.jid;if(id)drop(id,'failed');wait=4;_fm(why)};
 G.trackMission=id=>{const e=byId(id);if(!e)return false;if(e.city!==G.S.city){G.msg('That mission is in '+D.CITIES[e.city].n+'. Travel there to track it.','#ff9f0a',3);return false}
   if(G.mission&&G.mission.jid===id)return true;if(G.mission&&!G.mission.jid){G.msg('Finish the lesson first','#aaa',2);return false}
   park();run(e);if(G.set.autosave)G.save(true);return true};
-G.abandonMission=id=>{const e=byId(id);if(!e)return;if(G.mission&&G.mission.jid===id){G.mission=null;sweep()}if(e.g==='quest'&&G.S.quest)G.S.quest.pending=null;drop(id);wait=2;(G.S.log=G.S.log||[]).unshift({title:e.def.title,res:'Abandoned',ok:0});G.msg('Abandoned: "'+e.def.title+'"','#aaa',3);if(G.set.autosave)G.save(true)};
+G.abandonMission=id=>{const e=byId(id);if(!e)return;if(G.mission&&G.mission.jid===id){G.mission=null;sweep()}if(e.g==='quest'&&G.S.quest)G.S.quest.pending=null;drop(id,'abandoned');wait=2;(G.S.log=G.S.log||[]).unshift({title:e.def.title,res:'Abandoned',ok:0});G.msg('Abandoned: "'+e.def.title+'"','#aaa',3);if(G.set.autosave)G.save(true)};
 /* leaving a land: the running mission waits in the journal */
 const _ec=G.enterCity;G.enterCity=(i,how,...r)=>{if(G.mode==='play'&&how!=='new')park();for(const k in live)delete live[k];wait=how==='new'?1:3;return _ec(i,how,...r)};
 /* pick a mission up again: after a load, on arrival, or when the tracked one ends */
-const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play'||!G.S)return;const m=G.mission;if(m){if(m.jid){const e=byId(m.jid);if(e){e.si=m.si;e.fired=m.fired||0}}return}
+const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play'||!G.S)return;const m=G.mission;if(m){if(m.jid){const e=byId(m.jid);if(e){e.si=m.si;e.fired=m.fired||0;if(m.at){e.px=Math.round(m.at.x);e.py=Math.round(m.at.y)}}}return}
   if(!G.S.jn||!G.S.jn.list.length)return;const p=G.P[0];if(!p||p.dead||p.room||p.cut||p.ride||G.act||G.job||G.tow||G.inJail&&G.inJail()||ui.isOpen())return;
   wait-=dt;if(wait>0)return;const j=J(),here=j.list.filter(e=>e.city===G.S.city),e=here.find(q=>q.id===j.tracked)||here[0];wait=3;if(e)run(e)};
+/* why take it: one line on every offer, from what the mission really gives (docs/purpose-map.md) */
+G.whyOf=o=>{const d=o.def,gn=g=>(D.GANGS[g]||{}).n||'the gang';if(!d)return/VEHICLE JOB|GIG/.test(o.kicker||'')?'Steady gold, and the same amount of Land Rep. No gang gets angry.':'';if(d.quest)return'The next step to a Legacy Vault reward that you keep in every new game.';if(d.gangJob||d.favorG)return'Raises your standing with '+gn(d.gangJob||d.favorG)+': cheaper gear, safer streets. Their rival will mind.';
+  if(d.rematch)return'Humbles a rival and lifts your name with their enemies.';if(d.jshop||d.help)return'5 missions for one shop gives you +15% pay in this district for good.';if(d.side)return'Gold and Land Rep, +0.25 to your pay multiplier, more control of this district. Upsets no gang.';if(o.kicker==='HEIST BOARD')return'The biggest single payday in this land.';return'Big gold and Land Rep, +1 to your pay multiplier, and standing with this gang. Rivals will mind.'};
+/* the Main Quest comes first: the hint and the arrow say the same thing */
+const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p);if(!o||!o.idle||!G.questBeacon)return o;const b=G.questBeacon();p=p||G.P[0];if(!b||!p||G.jnHas('quest'))return o;return Object.assign({},o,{head:'NEXT',txt:'🜂 Main Quest: ride to the purple light ('+Math.round(Math.hypot(b.x-p.x,b.y-p.y)/TC.TS*5)+' m) and stop in it',g:b,col:'#d79bf5'})};
 /* ---------- the Journal screen ---------- */
 let open=false;
 const stepHtml=(e,on)=>`<ol class="steps">${e.def.steps.map((s,i)=>`<li class="${i<e.si?'done':i===e.si?'now':''}">${esc(s.txt||'')}${s.t&&s.k!=='wait'?`<small>⏱ ${s.t}s</small>`:''}</li>`).join('')}</ol>`;
-const draw=()=>{const j=J(),tr=G.mission&&G.mission.jid;ui.dismissable=1;
-  const sec=k=>{const L=j.list.filter(e=>e.type===k),q=G.S.quest;return`<h3 style="margin:14px 0 4px;color:#f3d27a">${TYPES[k][0]} ${TYPES[k][1]} (${L.length})</h3>`+
-    (L.length?L.map(e=>{const on=e.id===tr,far=e.city!==G.S.city;return`<div class="actv" style="border-color:${on?'var(--acc)':'var(--line)'}"><div class="lbl">${on?'➤ TRACKED · ':far?'WAITS IN '+esc(D.CITIES[e.city].n).toUpperCase()+' · ':'WAITING · '}STEP ${e.si+1} OF ${e.def.steps.length}</div><b style="font-size:17px">${esc(e.def.title)}</b> <span class="sub">· ${esc(e.def.who||'')}${e.def.pts?' · '+Math.round(e.def.pts).toLocaleString()+' gold':''}</span>${stepHtml(e,on)}
+const draw=focus=>{const j=J(),tr=G.mission&&G.mission.jid;ui.dismissable=1;
+  const sec=k=>{const L=j.list.filter(e=>e.type===k),q=G.S.quest;return`<h3 style="margin:14px 0 4px;color:${TYPES[k][2]}">${TYPES[k][0]} ${TYPES[k][1]} (${L.length})</h3>`+
+    (L.length?L.map(e=>{const on=e.id===tr,far=e.city!==G.S.city;return`<div class="actv" data-mid="${e.id}" style="border-color:${on?'var(--acc)':'var(--line)'};border-left:6px solid ${TYPES[k][2]}"><div class="lbl">${on?'➤ TRACKED · ':far?'WAITS IN '+esc(D.CITIES[e.city].n).toUpperCase()+' · ':'WAITING · '}STEP ${e.si+1} OF ${e.def.steps.length}</div><b style="font-size:17px">${esc(e.def.title)}</b> <span class="sub">· ${esc(e.def.who||'')}${e.def.pts?' · '+Math.round(e.def.pts).toLocaleString()+' gold':''}</span>${stepHtml(e,on)}
       <div class="row">${on?'<button class="b p" data-go="1">Follow the arrow</button>':far?'':`<button class="b p" data-tr="${e.id}">➤ Track this</button>`}<button class="b r" data-ab="${e.id}">Abandon (tap twice)</button></div></div>`}).join(''):`<p class="sub" style="margin:0">${{quest:q&&!q.done?'Go to the purple beacon to get the next part.':'No quest chosen yet.',gang:'Yellow speaking stones, envoys and gang strongholds have these.',shop:'Look for Help Wanted signs in shops.',folk:'Teal speaking stones and people with a “!” have these.'}[k]}</p>`)
     +(k==='quest'?'<div class="row" style="margin-top:6px"><button class="b" id="jQ">🜂 Quest book</button></div>':'')};
   const old=(G.S.log||[]).slice(0,8);
-  ui.open(`<h2>📖 Mission Journal</h2><p class="sub">Take on as many missions as you like (up to ${MAX}). The arrow follows the one you track. The others wait at their step, with their clocks stopped, until you track them.</p>
+  ui.open(`<h2>📖 Mission Journal</h2><p class="sub">Take on as many missions as you like (up to ${MAX}). The arrow follows the one you track. The others wait at their step, with their clocks stopped, until you track them.</p>${focus&&!byId(focus)?`<div class="jmiss">${(j.past||{})[focus]?'“'+esc(j.past[focus][0])+'” is '+j.past[focus][1]+'. It is no longer in your Journal.':'That mission is over.'}</div>`:''}
    ${['quest','gang','shop','folk'].map(sec).join('')}${old.length?`<h3 style="margin:14px 0 4px;color:#f3d27a">Finished lately</h3><div class="logl">${old.map(l=>`<div class="it"><span>${esc(l.title)}</span><span class="${l.ok?'ok':'bad'}">${esc(l.res)}</span></div>`).join('')}</div>`:''}
-   <div class="row"><button class="b" id="jC">Close</button></div>`,()=>{open=false});open=true;
+   <div class="row"><button class="b" id="jC">Close</button></div>`,()=>{open=false});open=true;if(focus){const f=document.querySelector('#mcard [data-mid="'+focus+'"]');if(f){f.classList.add('jfocus');f.scrollIntoView({block:'center'})}}
   const on=(s,f)=>document.querySelectorAll('#mcard '+s).forEach(b=>b.onclick=ev=>{ev.stopPropagation();G.audio&&G.audio();f(b)});
   on('[data-go]',()=>ui.close());on('#jC',()=>ui.close());on('#jQ',()=>{ui.close();G.questPanel()});
   on('[data-tr]',b=>{if(G.trackMission(b.dataset.tr))ui.close()});
   on('[data-ab]',b=>{const e=byId(b.dataset.ab);if(e&&confirm('Abandon "'+e.def.title+'"?')){G.abandonMission(e.id);draw()}})};
-G.openJournal=()=>{if(G.mode!=='play'||!G.S)return;if(open&&ui.isOpen()){ui.close();return}if(ui.isOpen()||G.P[0]&&G.P[0].room&&G.inJail&&G.inJail())return;draw()};
+G.openJournal=focus=>{if(G.mode!=='play'||!G.S)return;if(open&&ui.isOpen()){ui.close();return}if(ui.isOpen()||G.P[0]&&G.P[0].room&&G.inJail&&G.inJail())return;draw(typeof focus==='string'?focus:null)};
 const _ok=G.onKey;G.onKey=(k,e)=>{if(k==='KeyO'&&G.mode==='play'){if(e&&e.repeat)return;if(ui.isOpen()&&!open){ui.dismissable&&ui.close();return}G.openJournal();return}return _ok&&_ok(k,e)};
 const add=()=>{const bs=document.querySelector('#hud .btns');if(!bs||$('bJrn'))return;const b=document.createElement('button');b.className='btn';b.id='bJrn';b.textContent='📖';b.dataset.tip='Mission Journal (O): every mission you took. Pick the one the arrow follows.';b.setAttribute('aria-label','Mission Journal');b.onclick=()=>{G.audio&&G.audio();G.openJournal()};bs.insertBefore(b,$('bLog')||$('bMenu')||null)};
 add();setInterval(add,1000);
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: calm screens.
+   - Boxes the player did not ask for (quest picker, mission offers that come to you, story and result cards) wait until
+     the player has stood still for a second and nobody is chasing them, or one minute has passed. Boxes the player opens
+     (E, a tap, a key) open at once. G.whenCalm(fn, key) queues; the same key never queues twice.
+   - Land and district names, popups and the "saved" sign never cover the NEXT bar. ===== */
+(()=>{
+const G=window.G,ui=G.ui,$=id=>document.getElementById(id);
+let still=0,asked=0;const Q=[];
+const MOVE=/^(KeyW|KeyA|KeyS|KeyD|Arrow|Space|KeyF|ControlLeft|ShiftLeft)/;
+addEventListener('keydown',e=>{if(!MOVE.test(e.code))asked=performance.now()},true);
+document.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('button,.btn,.b,.tile,#prompt,#tcE,#tcJ,#mcard,#coach'))asked=performance.now()},true);
+G.userAsked=()=>performance.now()-asked<900;
+const isStill=()=>{const p=G.P&&G.P[0];if(!p||p.dead||p.cut||p.ride)return false;if(p.room)return true;return p.veh?Math.abs(p.veh.spd||0)<10:!p.moving};
+G.calm=()=>still>=1&&!(G.lesson&&G.lesson());
+G.whenCalm=(fn,key)=>{if(ui.isOpen&&!ui.isOpen()&&(G.userAsked()||G.calm())){fn();return}if(key&&Q.some(q=>q.key===key))return;Q.push({fn,key,t:0})};
+let last=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;
+  if(G.mode!=='play'){Q.length=0;still=0;return}if(ui.isOpen()){still=Math.min(still,.4);return}
+  still=isStill()&&G.heat<1&&!(G.mission&&G.mission.timer>0)?still+dt:0;for(const q of Q)q.t+=dt;
+  if(Q.length&&!(G.lesson&&G.lesson())&&(G.calm()||Q[0].t>60&&!(G.P[0]||{}).dead&&G.heat<1)){const q=Q.shift();still=0;q.fn()}},100);
+/* every offer, menu and story card goes through the gate */
+const _b=ui.brief;ui.brief=(o,...r)=>G.whenCalm(()=>_b(o,...r),'brief:'+(o&&o.title));
+const _m=ui.menu;ui.menu=(t,...r)=>G.whenCalm(()=>_m(t,...r),'menu:'+t);
+const _s=ui.story;ui.story=t=>G.whenCalm(()=>_s(t),'story');
+/* "saved" is a glow on the pause button, not a sign over the NEXT bar */
+if(window.GameSave)window.GameSave.tick=false;
+const css=document.createElement('style');css.textContent='#bPause.saved{border-color:#7cc35a!important;box-shadow:0 0 10px #7cc35a!important}#bPause.saved::after{content:"✓";position:absolute;margin:-22px 0 0 26px;color:#9be07a;font-size:13px}';document.head.appendChild(css);
+let sT=0;const _sv=G.save;G.save=q=>{const r=_sv(q);if(r){const b=$('bPause');if(b){b.classList.add('saved');clearTimeout(sT);sT=setTimeout(()=>b.classList.remove('saved'),1200)}}return r};
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: the ❓ on every card.
+   One table: [key, pattern on the card's heading, what it shows, why you would use it]. ui.open puts a ❓ in the corner;
+   a tap folds the help open inside the card (js/kit/help.js). tests/round2.py checks that every card type has an entry.
+   Also: tiles in the ☰ menu for the screens that only had a keyboard key, and a footer that stays in view. ===== */
+(()=>{
+const G=window.G,ui=G.ui,$=id=>document.getElementById(id),card=$('mcard');
+const H=G.HELP=[
+['journal',/Mission Journal/,'Every mission you accepted, with its steps. Each type has its own icon and colour, the same on the maps: 🜂 purple, 🚩 yellow, 🪧 orange, 🧑‍🌾 teal. The yellow frame is the one you track. Abandon takes two taps.','Track the one that helps your goal now. The big arrow and the NEXT bar follow it.'],
+['log',/Message Log/,'Every popup, tip and talk line, newest first. The buttons filter by kind. A line with › is a mission: tap it to see it in the Journal.','Look here when a popup went by too fast.'],
+['satchel',/Satchel/,'Your health by body part, padded vest, outfit, weapons, items and the ride you are in.','Tap a weapon to hold it. Use a snack when a part turns red: hurt legs make you slow.'],
+['map',/^Map ·/,'The whole land. Each icon is a place, person or mission. The buttons at the top hide or show kinds.','Tap an icon to point the arrow at it. Good for planning when you have several missions.'],
+['drawer',/What can I do/,'Everything you can do right now, sorted by kind.','Lost? Open this. Pick what you want (gold, Land Rep, a fight, a trip) and it points the arrow.'],
+['stones',/^Speaking stones?$/,'Stones where gangs offer missions here. Humming ones have work.','Gang missions pay the most Land Rep and raise that gang\'s standing with you.'],
+['stoneCall',/^☎|^🗿/,'A quiet stone still works: call a carriage, bribe the Watch, or save.','Pay a bribe when stars are up and you cannot shake the Watch.'],
+['shifts',/^Work shifts?$/,'Paid work in a service wagon: carry riders, heal people, put out fires, chase crooks.','Steady gold with no gang getting angry. Good when you are short of gold.'],
+['acts',/^Activities$/,'Races, derbies, smuggling, heists and stunt jumps.','Quick bigger prizes if you like the challenge. A heist needs 2 gang missions first.'],
+['services',/^Services$/,'Shops and helpers, with how far away they are.','Paint shed: lose the Watch and repair. Healers and tavern: heal. Armory: weapons.'],
+['travel',/^Travel$|pick a land/i,'Ways to other lands, and which lands are open.','Your Main Quest moves from land to land, so you will need this. The King\'s Road is free.'],
+['progress',/^Progress$/,'Land Rep in each land, your multiplier, lives, gang standing and collectibles.','Fill a land\'s bar to free it. That opens the next land and gives you a life.'],
+['questPick',/Choose your quest/,'Three Main Quests. Each goes through 5 lands with 5 parts in each.','Pick by the reward: it goes in your Legacy Vault and helps you in every new game.'],
+['questChoice',/A choice in/,'Three ways to go on. Each line says who will like it and who will not.','Help the gang whose reward style you want, or the people if you want the Lantern Order\'s.'],
+['questBook',/Quest book/,'Your Main Quest: the lands, the 5 parts, and the gangs in it.','See which gang you are closest to. That gang decides the style of your reward.'],
+['gangs',/🤝 Gangs|🤝/,'How each gang feels about you, their turf, and any price on your head.','High standing: cheaper gear and safe streets. Low standing: ambushes. Check before you pick a side.'],
+['envoy',/envoy/,'A gang\'s messenger: missions, gear and talk.','Work here to raise standing fast, then buy the gang\'s own weapon at a friendly price.'],
+['gear',/ gear ·/,'The gang\'s own weapon, ride and trick. Better standing opens more.','Buy these when you like how the gang fights. They work in every land.'],
+['clues',/Clue book/,'Each gang hides a motive. 3 clues let you name it. Clues come from missions, gossip, searching, and sometimes a robbed purse.','A solved motive gives you a new way to handle that gang, and gold.'],
+['guess',/really want|Sky Strangers doing/,'Pick the motive that fits your clues.','A right guess pays. A wrong guess costs time, so read the clues first.'],
+['vault',/Legacy Vault/,'Rare rewards from finished Main Quests.','They stay forever and start every new game with you. This is the reason to finish quests.'],
+['library',/Library/,'Every kind of ride, and which ones you have steered.','Star a ride you like and your hideout can bring it to you.'],
+['favorites',/Favorites board/,'Rides you starred in the library.','Have one brought to your hideout before a race or a long trip.'],
+['results',/Past results/,'Missions and shifts you finished or failed.','See what paid well and do more of that.'],
+['pause',/^Paused$/,'The game is stopped. Save, load, settings, lessons and How to Play are here.','Save and quit keeps your place. The game also saves itself every 10 seconds.'],
+['howto',/How to play|Welcome to/,'The main rules in short cards.','Come back any time from Pause, or replay a Lesson to practise.'],
+['settings',/^Settings$/,'Music, sound effects, mute, difficulty, traffic, camera, saving and hints.','Easy makes hits softer. Light traffic helps on a slow device.'],
+['saves',/Save your game|Load a game|Save slots|Save to a slot/,'Three named slots and the newest autosave.','Use a second slot to try another gang or quest without losing this game.'],
+['profiles',/Player profiles/,'Each player has their own saves, settings, vault and stable.','Make one for each person who plays on this device.'],
+['fail',/Mission failed/,'What went wrong. You lose only time.','Retry now while you are close, or do something else and come back.'],
+['over',/GAME OVER/,'You ran out of lives.','Try again keeps your missions and half of this land\'s gold. Free a land to earn a life.'],
+['questDone',/Quest complete/,'You finished all 25 parts. The reward is now in your vault.','Start a new quest to earn a different kind of reward.'],
+['story',/Plot twist/,'What happened because of your mission.','It is a hint about the next mission in the chain.'],
+['workbench',/Workbench/,'Upgrades and paint for rides in your stable, with prices.','Buy running gear for races, armor for chases. Upgrades stay on that ride.'],
+['decor',/Hideout exterior/,'Looks for the front of your hideout.','Just for show: make the place yours.'],
+['hideBuy',/FOR SALE/,'A hideout you can buy here, with its secret way in.','Gives you a bed to save in, a stable and a workbench in this land.'],
+['hideUp',/Hideout upgrades/,'Improvements for this hideout, with prices.','More bays, a safe and crew rooms each save you gold or trouble later.'],
+['stable',/Stable \(|^🚗/,'Rides you keep here.','Take out the right ride: fast for a race, tough for a fight.'],
+['safe',/Safe ·/,'Gold in the safe and in your purse.','Gold in the safe is not lost when the Watch catches you.'],
+['locker',/locker/i,'Weapons you keep at the hideout.','Leave spares here. The Watch takes what you carry.'],
+['courier',/Courier/,'Order weapons to your door for a bit more gold.','Use it when the Armory is far or the Watch is looking.'],
+['crew',/Crew quarters/,'Helpers you can hire, and what each one does.','A lookout keeps the stars down. A mechanic fixes rides. Hire for your weak spot.'],
+['wardrobe',/👔/,'Outfits and disguises.','A disguise makes the Watch or a gang slower to spot you.'],
+['strongbox',/🧳/,'Space in your ride for weapons and items.','Carry extra, but if the ride is lost, so is this.'],
+['dealer',/van ·|wagon ·|Keep it down|Yard sale|🏷/,'Goods for sale here, with prices.','Cheap tools like the Can Opener open locked boxes.'],
+['wagonMarket',/^🚘|^🐎 .*purse/,'Rides for sale, with prices.','Buy one you may keep without the Watch caring.'],
+['carriage',/carriage - where|carriage to /i,'Places a hired carriage can take you, with the fare.','Pay to skip a long walk, or skip the trip with E.'],
+['coach',/Line/,'Stops inside this land. Walk into a stop once to open it.','A cheap, quick way across the land when you have no ride.'],
+['pound',/🚧/,'Your rides that were towed, and the fine.','Pay to get upgrades back safely, or sneak in at night for free but with risk.'],
+['finale',/Every banner|Friends and foes|What you found out|The people remember|The road goes on/,'A look back at what you did to free the lands.','Skip it if you like. You can keep playing afterwards.'],
+['strip',/Strip Yard/,'Sells a ride for its parts. The wanted list pays double.','Good for a ride you stole and do not want to keep.'],
+['poundYard',/Pound$/,'Where the Watch keeps towed rides.','Pay the fine, sneak in at night, or storm it to get yours back.'],
+['jail',/Three strikes/,'You were caught three times.','Pay the lawyer or serve the time, then you are free.'],
+['deck',/^📋/,'All townsfolk missions in this district. ✓ means done once.','Do these for district control and gold without starting a gang fight.'],
+['helpWanted',/Help Wanted/,'Shop missions from this shop.','Do 5 and every townsfolk mission in this district pays 15% more.'],
+['contact',/^🗣/,'A local who knows this district.','Ask for work, news, or a way to help the people.'],
+['people',/morale/,'How safe people feel here, and ways to help.','High morale keeps shops open and brings the Lantern Order to your side.'],
+['vendor',/Street vendor/,'Snacks and ammo.','A quick heal when the tavern is far.'],
+['gate',/Gate inspection/,'The Watch wants to look at what you carry.','Bluff if you are calm, pay if you carry a lot.'],
+['riddle',/^🦁/,'Three answers, one is right.','A right answer pays gold.'],
+['hoard',/Sunken Hoard/,'Trade with a dragon: tithe, sell or bet.','A tithe lifts dragon standing. Bets are for luck, not for saving up.'],
+['money',/Exchange Hall|glass case/,'Prices that go up and down, or goods you can sell.','Buy low, sell high. Only use gold you can spare.'],
+['wash',/Suds/,'Wash your clothes or dye them.','A new colour helps the Watch forget you.'],
+['rides',/Showroom|Hangars/,'Boats and flyers for sale or rent.','You need a boat for islands and a flyer to skip roads.'],
+['lessons',/^🎓/,'Five short lessons you play, not read.','Start one when you meet something new. Practice mode keeps you safe.'],
+['brief',/^$/,'WHO asks, WHERE it is, the REWARD (times your multiplier), any TIME LIMIT, and each step.','Accept goes in your Mission Journal. Say no if it helps a gang you do not like.'],
+['shop',/./,'What this place offers. Prices and effects are on each button.','Pick what helps your next mission. Grey buttons say what is missing.']];
+const help=window.ShelfHelp.create({card,table:H,format:t=>G.keysToTouch?G.keysToTouch(t):t,keyOf:()=>{if(card.querySelector('.bfacts'))return'brief';const h=card.querySelector('h2'),t=h?h.textContent.trim():'';return/🜂/.test(t)&&!/Choose/.test(t)?'questBook':null}});G.helpKey=help.key;
+const css=document.createElement('style');css.textContent=`
+#mcard>.row:last-child,#mcard>.mlog>.row:last-child{position:sticky;bottom:-20px;margin:10px -20px -20px;padding:10px 20px 14px;background:linear-gradient(rgba(28,19,11,.9),#1c130b 40%);z-index:3}
+@media (max-width:700px){#mcard{padding:14px}#mcard h2{font-size:22px}#mcard>.row:last-child,#mcard>.mlog>.row:last-child{bottom:-14px;margin:10px -14px -14px;padding:8px 14px 12px}}
+#mcard .b{min-height:44px}`;document.head.appendChild(css);
+const _o=ui.open;ui.open=(h,...r)=>{const x=_o(h,...r);G.screen=help.key();help.attach();return x};
+/* ☰: every screen has a button, not just a key */
+const _d=ui.drawer;ui.drawer=page=>{_d(page);if(page)return;const g=card.querySelector('.grid');if(!g)return;
+  [['🜂 Quest book','Your Main Quest: route and gangs',()=>G.questPanel()],['🤝 Gangs','Gang standing, turf, bounties',()=>G.pressKey('KeyK')],['🕵 Clue book','What the gangs really want',()=>G.pressKey('KeyB')],['🏺 Legacy Vault','Rewards you keep forever',()=>G.pressKey('KeyU')],['📚 Ride Library','Every ride you have found',()=>G.pressKey('KeyL')],['🎓 Lessons','Learn by doing, step by step',()=>G.lessonsMenu&&G.lessonsMenu()]].forEach(([t,s,f])=>{const b=document.createElement('button');b.className='tile';b.innerHTML='<span class="t">'+t+'</span><span class="d">'+s+'</span>';b.onclick=e=>{e.stopPropagation();ui.close();setTimeout(f,30)};g.appendChild(b)})};
+/* HUD boxes explain themselves too (hover or long press) */
+const tip=(sel,t)=>{const e=document.querySelector(sel);if(e){e.removeAttribute('title');e.dataset.tip=t}};
+tip('#hWanted','The Watch. Stars show how badly they want you. The bar fills toward the next star. Hide or repaint your ride to lose them.');
+const sb=$('hPts')&&$('hPts').closest('.box');if(sb)sb.dataset.tip='Your gold. Rep is Land Rep: fill the bar to free this land. x is your pay multiplier. Hearts are lives.';
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: the lessons (guided tutorial). See docs/tutorial-map.md.
+   - Five short lessons, played, not read. A coach strip sits where the NEXT hint goes (it never covers it), a ring glows
+     round the button it talks about, the arrow points at places. Each step moves on when you DO it. After 20 s a
+     "Next" button appears, so no step can trap you.
+   - Practice mode: the first time through a lesson you cannot be hurt and the Watch leaves you be (6 minutes at most).
+   - ◀ back, ✕ later, Skip (tap twice), replay from ☰ → Lessons, or from How to Play. Progress is saved in G.S.tess.
+   - A new game shows ONE welcome card with three points and "Let's go" always in view. ===== */
+(()=>{
+const G=window.G,TC=G.TC,D=G.D,ui=G.ui,{VT}=TC,{hyp}=G,$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=G.isTouch,k=(key,touch)=>T?touch:key;
+const P=()=>G.P[0],open=s=>ui.isOpen()&&(!s||G.screen===s);
+const near=(L,f)=>{const p=P();let b=null,bd=1e9;for(const q of L){if(!f(q))continue;const d=hyp(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}return b};
+const stone=teal=>near(G.M.phones.filter((q,i)=>!q.island&&(teal?G.tealRinging(i):G.ringing(i))),()=>1);
+const ride=()=>near(G.vehs,v=>v.ai==='park'&&!v.wreck&&!VT[v.t].air&&!VT[v.t].water&&v.t!=='trailer');
+const place=ks=>{const L=(G.places||[]).filter(q=>ks.includes(q.k)).map(q=>({x:q.out.x,y:q.out.y}));return near(L,()=>1)};
+const jn=()=>(G.S.jn&&G.S.jn.list||[]).length;
+const at=(o,t)=>o?{x:o.x,y:o.y,label:t,col:'#f3d27a',v:o.t&&VT[o.t]?o:null}:null;
+const LES=[
+{n:'Get moving',d:'Walk, ride, attack, take a mission',steps:[
+ {t:()=>`This is you, in ${G.city.n}. Walk with ${k('W A S D or the arrow keys','the round stick')}.`,el:'#tcStick',in:m=>{m.x=P().x;m.y=P().y},ok:m=>P().veh||hyp(P().x-m.x,P().y-m.y)>50},
+ {t:()=>`Riding is faster than walking. Follow the arrow to a ride, then press ${k('E','✋')} to get on.`,el:'#tcE',target:()=>at(ride(),'A ride'),ok:m=>!!P().veh},
+ {t:()=>`Now steer! ${k('W goes, A and D turn, S backs up.','Push the stick toward where you want to go.')} Ride a little way.`,el:'#tcStick',in:m=>{m.d=0;m.x=P().x;m.y=P().y},ok:m=>{const p=P();m.d+=hyp(p.x-m.x,p.y-m.y);m.x=p.x;m.y=p.y;return m.d>500}},
+ {t:()=>`Rein in to stop: hold ${k('Space','🛑')}. Crashes hurt your ride. The bar near its name shows its health.`,el:'#tcA',ok:m=>!P().veh||Math.abs(P().veh.spd)<18},
+ {t:()=>`Get off with ${k('E','✋')}.`,el:'#tcE',ok:m=>!P().veh},
+ {t:()=>`Attack with ${k('Space','⚔️')}. Hits only make folk dizzy, but the Watch does not like it. Try a swing at the air.`,el:'#tcA',in:m=>{m.a=G.time},ok:m=>P().cd>0&&G.time>m.a+.3},
+ {t:()=>`Humming yellow stones give gang missions: gold, and Land Rep to free this land. Follow the arrow to one.`,target:()=>at(stone(),'Yellow stone'),ok:m=>jn()>0||open('brief')||stone()&&hyp(stone().x-P().x,stone().y-P().y)<34},
+ {t:()=>`Press ${k('E','✋')}, see who asks and what it pays, then Accept. The arrow will lead you.`,el:'#tcE',ok:m=>jn()>0}],
+ end:'You can walk, ride, attack and take missions. Follow the arrow and finish yours!'},
+{n:'Missions and map',d:'Journal, tracking, map, Message Log, menu',steps:[
+ {t:()=>`Open your Mission Journal: ${k('press O or click','tap')} 📖.`,el:'#bJrn',ok:m=>open('journal')},
+ {t:()=>`Each kind of mission has its own icon and colour, here and on the map. Your arrow follows the one marked TRACKED. Close this.`,ok:m=>!open()},
+ {t:()=>`Take a second one! Teal stones have quick townsfolk missions. They upset no gang. Follow the arrow.`,target:()=>at(stone(1),'Teal stone'),in:m=>{m.n=jn()},ok:m=>jn()>m.n||jn()>1},
+ {t:()=>`Open the Journal 📖 and press “Track this” on the other mission. The arrow switches. The first one waits.`,el:'#bJrn',in:m=>{m.t=G.S.jn&&G.S.jn.tracked},ok:m=>jn()<2||G.S.jn.tracked&&G.S.jn.tracked!==m.t},
+ {t:()=>`Open the map: ${k('M or','')} 🗺.`,el:'#bMap',ok:m=>open('map')},
+ {t:()=>`Tap any icon to read what it is and point the arrow there. The top buttons hide kinds you don't need. Then close it.`,ok:m=>!open()},
+ {t:()=>`Missed a popup? Open the Message Log 🧾${k(' (N)','')}. It keeps every line. Tap a mission line to find it.`,el:'#bLog',ok:m=>open('log')},
+ {t:()=>`Close it. The top box: gold, Land Rep (fill it to free the land), x = pay multiplier, hearts = lives.`,el:()=>$('hPts')&&$('hPts').closest('.box'),tap:1},
+ {t:()=>`Not sure what to do? Open ☰. It lists everything you can do now, and why.`,el:'#bMenu',ok:m=>open('drawer')}],
+ end:'You can juggle missions, use the map and find your next job.'},
+{n:'Gear, gold and shops',d:'Satchel, shops, shifts, hideout, carriages',steps:[
+ {t:()=>`Open your satchel 🎒${k(' (I)','')}: health, weapons, outfit and items.`,el:'#bInv',ok:m=>open('satchel')},
+ {t:()=>`Hurt legs make you slow and hurt arms spoil your aim, so eat a snack here when a part is red. Close it.`,ok:m=>!open()},
+ {t:()=>`This panel is the weapon in your hand. ${k('Q switches. Hold Q for the wheel.','Tap it to switch. Hold it for the wheel.')} You buy more at the Armory.`,el:'#bWpn',tap:1},
+ {t:()=>`Shops: open ☰, then Services.`,el:'#bMenu',ok:m=>open('services')},
+ {t:()=>`Pick one to set the arrow. Then walk in through the glowing door.`,target:()=>G.gps&&!ui.isOpen()?null:at(place(['pizza','news','hospital','police']),'A shop'),ok:m=>!!P().room},
+ {t:()=>`Inside, walk to a glowing ring and press ${k('E','✋')}. A tavern heals, the Armory arms. Leave by the door.`,ok:m=>!P().room},
+ {t:()=>`Short of gold? Service wagons (healers, hire carriage, bucket brigade) pay for shifts: ${k('J','📜')} while riding one. See ☰ → Work shifts.`,el:'#bMenu',ok:m=>open('shifts')},
+ {t:()=>`Far to go? 🐎 whistles for a hire carriage. Coach line stops are cheaper. A paint shed repairs your ride.`,el:'#bTaxi',tap:1},
+ {t:()=>`Your hideout has a bed (save), a stable, a workbench and a heist board. Follow the arrow when you want a home.`,target:()=>at(place(['garage']),'Your hideout'),tap:1}],
+ end:'You know where gold comes from and where to spend it.'},
+{n:'Trouble',d:'The Watch, stars, jail, gangs',steps:[
+ {t:()=>`This box is the Watch. More stars, more watchmen. The bar shows how close the next star is.`,el:'#hWanted',tap:1},
+ {t:()=>`Practice! One star. Ride out of sight until “LOSING THEM” runs out, or reach a paint shed.`,el:'#hWanted',target:()=>at(place(['paint']),'Paint shed'),in:m=>{G.heat=Math.max(G.heat,1.1);m.h=0},ok:m=>(m.h=m.h||G.heat>0)&&G.heat<=0},
+ {t:()=>`If they catch you: you lose the gold in your purse, wake in jail and must sneak out. Your ride goes to the pound.`,tap:1},
+ {t:()=>`Knocked out? You wake at the healers and lose a heart. Free a land to win one back.`,el:'#hLives',tap:1},
+ {t:()=>`Gangs watch you too. Open ☰, then Gangs.`,el:'#bMenu',ok:m=>open('gangs')},
+ {t:()=>`Helping one gang angers its rival. High standing: cheap gear, safe streets. Low: ambushes. Choose friends, then close this.`,ok:m=>!open()}],
+ end:'You know how to stay free and who to be friends with.'},
+{n:'The big story',d:'Main Quest, clues, vault, other lands, saving',steps:[
+ {t:()=>`The Main Quest is your big goal. Open ☰, then Quest book, and choose one.`,el:'#bMenu',ok:m=>!!G.S.quest},
+ {t:()=>`Open the Quest book again (☰). It shows 5 lands with 5 parts each, and the gangs in the story.`,el:'#bMenu',ok:m=>open('questBook')},
+ {t:()=>`A purple light marks the next part. Ride there and STOP in it. Finishing the quest wins a reward for every new game.`,target:()=>at(G.questBeacon&&G.questBeacon(),'Main Quest'),tap:1},
+ {t:()=>`Every gang hides a motive. Open ☰, then Clue book. Name a motive with 3 clues for a new way to handle that gang.`,el:'#bMenu',ok:m=>open('clues')},
+ {t:()=>`Open ☰, then Legacy Vault. Quest rewards live here forever.`,el:'#bMenu',ok:m=>open('vault')},
+ {t:()=>`Open ☰, then Ride Library. Star rides you like and your hideout can bring them.`,el:'#bMenu',ok:m=>open('library')},
+ {t:()=>`Open ☰, then Travel. Coaches, ships and wyverns go to other lands. The King's Road is free.`,el:'#bMenu',ok:m=>open('travel')},
+ {t:()=>`People matter too. Locals and envoys (icons over their heads) offer missions. Helping people raises morale and keeps shops open.`,tap:1},
+ {t:()=>`Last one: ❚❚ is Pause. Save, load, settings and How to Play are there. The game also saves itself.`,el:'#bPause',ok:m=>open('pause')}],
+ end:'That is everything! Free the lands, finish quests, fill your vault.'}];
+G.LESSONS=LES;
+/* ---------- the coach itself is js/kit/coach.js ---------- */
+const css=document.createElement('style');css.textContent=`
+body.coachOn .modal{align-items:flex-start;padding-top:var(--ct,120px)}body.coachOn #mcard{max-height:calc(100vh - var(--ct,120px) - 8px)}
+.wel{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:8px}.wel div{background:rgba(70,48,28,.55);border:1px solid #6a4c2a;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.35;color:#f3e8cc}.wel b{color:#f3d27a}`;document.head.appendChild(css);
+const st=()=>{const s=G.S;if(!s.tess)s.tess={ch:-1,step:0,done:[]};return s.tess};G.playT=0;
+const coach=G.coach=window.ShelfCoach.create({lessons:LES,state:st,practiceSecs:360,
+ playing:()=>G.mode==='play'&&!!G.S&&!!P()&&!G.two,isOpen:()=>ui.isOpen(),top:()=>Math.max(G.mission||G.job||G.act?G.objB||0:0,G.hudB||0),
+ busy:()=>{const p=P();return p.dead||p.cut||p.ride||!!(G.inJail&&G.inJail())},aim:g=>{if(!g)G.gps=null;else if(!G.mission)G.gps=g},sound:()=>G.sfx.coin(),
+ canOffer:ch=>G.playT>ch*150&&G.calm()&&!(G.toastNow&&G.toastNow())&&!(G.mission&&(G.mission.si>0||G.mission.timer>0)),
+ onLater:()=>{G.S.tut=1;G.msg('Lesson paused. ☰, Lessons picks it up again.','#8fc3dc',3)},
+ onFinish:(ch,skipped,first)=>{if(ch===0)G.S.tut=1;if(skipped)G.msg('Lesson skipped. Find it any time in ☰, Lessons.','#8fc3dc',4);else{if(first)G.award(ch===4?3000:1000,null);G.big('Lesson '+(ch+1)+' done',LES[ch].end,'#9be07a',4);G.sfx.good()}if(G.set.autosave)G.save(true)}});
+const start=(c,i)=>coach.start(c,i);G.lesson=()=>coach.running();G.lessonSafe=()=>coach.practice();
+Object.defineProperty(G,'coachB',{configurable:true,get:()=>coach.bottom});
+setInterval(()=>{if(G.mode==='play'&&!ui.isOpen())G.playT+=.5},500);
+/* practice also keeps your ride in one piece, so the riding steps can always be finished */
+{const _u=G.update;G.update=dt=>{_u(dt);if(!G.lessonSafe()||!G.S)return;const v=P()&&P().veh;if(v&&v.maxhp&&(v.hp<v.maxhp*.6||v.deadEng)){v.hp=Math.max(v.hp,v.maxhp*.6);v.deadEng=0;v.fire=0;v.blaze=0;v.out=0;v.flat=0;v.dmg=0}}}
+{const _dv=G.dmgVeh;if(_dv)G.dmgVeh=(v,...r)=>{if(G.lessonSafe()&&P()&&v===P().veh)return;return _dv(v,...r)}}
+/* practice: no harm, no stars (lesson 4's one star is put there by the lesson) */
+const _hp=G.hurtPlayer;G.hurtPlayer=(p,...a)=>{if(p&&p.id===0&&G.lessonSafe())return;return _hp(p,...a)};
+const _ah=G.addHeat;G.addHeat=h=>{if(G.lessonSafe()&&h>0)return;return _ah(h)};
+/* while a lesson talks, idle hints step aside: the coach strip is the NEXT hint */
+const _do=G.drawObjective;G.drawObjective=(c,vp,x,y,w,h,p)=>{const hide=(coach.running()||coach.offering())&&!G.mission&&!G.job&&!G.act;if(!hide)return _do(c,vp,x,y,w,h,p);const o=G.objInfo;G.objInfo=()=>null;G.objB=G.hudB;try{_do(c,vp,x,y,w,h,p)}finally{G.objInfo=o}};
+/* ---------- the welcome card (replaces the wall of cards) ---------- */
+const _how=ui.howto;
+G.offerTutorial=()=>{if(G.S.tess&&(G.S.tess.done.length||G.S.tess.told))return;st().told=1;ui.dismissable=0;ui.open(`<h2>Welcome to the Ten Lands</h2><p style="margin:4px 0">You are new here, with an empty purse and a big plan: <b>free the lands from the gangs</b> and bring home a treasure no one has seen.</p>
+  <div class="wel"><div><b>🧭 Follow the arrow.</b> The bar at the top always says what to do next, and why.</div><div><b>📜 Take missions.</b> They pay gold and Land Rep. A full Rep bar frees a land.</div><div><b>🛡 Stay free.</b> The Watch chases trouble. Hide, or change your ride's colours.</div></div>
+  <div class="row"><button class="b p" id="ok">Let's go</button><button class="b" id="noL">Play without lessons</button></div>`);
+  $('ok').onclick=e=>{e.stopPropagation();G.audio&&G.audio();ui.close();start(0)};$('noL').onclick=e=>{e.stopPropagation();ui.close();G.S.tut=1;st().done=[0,1,2,3,4];G.msg('Lessons are in ☰ if you want them.','#8fc3dc',3)}};
+/* ---------- the Lessons screen, and replay ---------- */
+G.lessonsMenu=()=>{if(G.mode!=='play'){try{sessionStorage.setItem('tl.lessons','1')}catch(e){}const b=$('tC')||$('tN');b&&b.click();return}const s=st();ui.dismissable=1;ui.open(`<h2>🎓 Lessons</h2><p class="sub">Learn by doing. Each takes about 2 minutes.</p><div class="grid">${LES.map((l,i)=>`<button class="tile" data-l="${i}"><span class="t">${s.done.includes(i)?'✓ ':''}${i+1}. ${esc(l.n)}</span><span class="d">${esc(l.d)}</span><span class="k">${s.ch===i&&!s.done.includes(i)&&s.step?'Go on from step '+(s.step+1):s.done.includes(i)?'Play again':'Start'}</span></button>`).join('')}</div><div class="row"><button class="b" id="lsC">Close</button></div>`);
+  document.querySelectorAll('#mcard [data-l]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.l;ui.close();start(i,s.ch===i&&!s.done.includes(i)?s.step:0)});$('lsC').onclick=()=>ui.close()};
+ui.howto=after=>{_how(after);const r=document.querySelector('#mcard .row:last-child');if(r){const b=document.createElement('button');b.className='b';b.id='hLes';b.textContent='🎓 Play the lessons';b.onclick=e=>{e.stopPropagation();ui.close();G.lessonsMenu()};r.appendChild(b)}};
+const _pa=ui.pause;ui.pause=()=>{_pa();const g=document.querySelector('#mcard .grid');if(!g)return;const b=document.createElement('button');b.className='tile';b.innerHTML='<span class="t">🎓 Lessons</span><span class="d">Learn by doing, step by step</span>';b.onclick=e=>{e.stopPropagation();ui.close();G.lessonsMenu()};g.appendChild(b)};
+/* a save made in the middle of a lesson picks it up; a request from the title opens the list */
+let seen=null;const _up=G.update;G.update=dt=>{_up(dt);if(G.S!==seen){seen=G.S;G.playT=0;coach.reset();let w=0;try{w=sessionStorage.getItem('tl.lessons');sessionStorage.removeItem('tl.lessons')}catch(e){}if(w&&!(G.S.tut===undefined&&!G.S.done)){setTimeout(()=>{if(G.mode==='play'&&!ui.isOpen())G.lessonsMenu()},600);return}
+  setTimeout(()=>{if(G.mode==='play'&&G.S.tess&&!coach.running())coach.resume()},800)}};
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: the five approved additions (2026-12-29).
+   1 a robbed purse sometimes holds a gang clue  2 townsfolk missions add 0.25 to the pay multiplier (24-payphones.js)
+   3 a closing scene when every land is free  4 one colour + icon per mission type (d3-journal.js TYPES), here on the maps and
+   the top line  5 a mission line in the Message Log opens the Journal at that mission. ===== */
+(()=>{
+const G=window.G,D=G.D,ui=G.ui,TC=G.TC,{TS}=TC,$=id=>document.getElementById(id),MT=G.MTYPES;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- 1. clues from robbing ---------- */
+const _rob=G.rob;G.rob=p=>{const out=_rob(p);if(out==='pay'&&Math.random()<.3&&G.addClue)G.addClue(null,'a note in a robbed purse');return out};
+const _hud=ui.hud;ui.hud=()=>{_hud();const pr=$('prompt');if(pr&&pr._t&&/ rob  ·/.test(pr._t)){const t=pr._t.replace(' rob  ·',' rob (gold, maybe a clue)  ·');pr._t=t;pr.innerHTML=t}};
+/* ---------- 3. the closing scene ---------- */
+const freed=()=>D.CITIES.every((c,i)=>(G.S.cleared||[]).includes(i));
+const facts=()=>{const S=G.S,gs=Object.keys(S.respect||{}).filter(g=>D.GANGS[g]&&S.respect[g]>=25).sort((a,b)=>S.respect[b]-S.respect[a]),foe=Object.keys(S.respect||{}).filter(g=>D.GANGS[g]&&S.respect[g]<=-25).length;
+  const mo=S.motives||{},cl=mo.clueN||0,sv=Object.values(mo.g||{}).filter(x=>x.sv).length,v=G.vault?G.vault().items.length:0;
+  return[['🏰','Every banner comes down','You came with an empty purse. Now all '+D.CITIES.length+' lands are free, from '+D.CITIES[0].n+' to '+D.CITIES[D.CITIES.length-1].n+'.'],
+   ['🚩','Friends and foes',(gs.length?'Closest friends: '+gs.slice(0,3).map(g=>D.GANGS[g].n).join(', ')+'.':'You never leaned on any gang.')+(foe?' '+foe+' gang'+(foe>1?'s':'')+' would still rather not meet you.':' No gang holds a deep grudge.')],
+   ['🕵','What you found out',cl+' clue'+(cl===1?'':'s')+' found, '+sv+' secret motive'+(sv===1?'':'s')+' named. '+v+' treasure'+(v===1?'':'s')+' in your Legacy Vault, and '+(S.questsDone||0)+' Main Quest'+(S.questsDone===1?'':'s')+' finished.'],
+   ['🧑‍🌾','The people remember','You finished '+(S.sideDone||0)+' missions for townsfolk and shops, and '+(S.done||0)+' bigger ones. The taverns already sing about it, a little out of tune.'],
+   ['🌅','The road goes on','The lands are free, and you are free to roam them. New quests still wait. Keep riding!']]};
+G.finale=()=>{const F=facts();let i=0;G.S.finale=Date.now();if(G.set.autosave)G.save(true);G.sfx.good();G.fireworks&&G.fireworks(8);G.music&&G.music.sting&&G.music.sting('win');
+  const draw=()=>{const f=F[i],lastOne=i===F.length-1;ui.dismissable=1;ui.open(`<div class="fin"><h2>${f[1]}</h2><div class="fic">${f[0]}</div><p>${esc(f[2])}</p><div class="fdots">${F.map((_,k)=>k===i?'●':'○').join(' ')}</div></div><div class="row"><button class="b p" id="fnN">${lastOne?'Keep playing':'Next'}</button>${lastOne?'':'<button class="b" id="fnS">Skip</button>'}</div>`);
+    $('fnN').onclick=e=>{e.stopPropagation();if(lastOne)ui.close();else{i++;draw()}};if($('fnS'))$('fnS').onclick=e=>{e.stopPropagation();ui.close()}};draw()};
+setInterval(()=>{if(G.mode==='play'&&G.S&&!G.S.finale&&freed()&&!ui.isOpen()&&!(G.lesson&&G.lesson()))G.whenCalm(()=>{if(!G.S.finale)G.finale()},'finale')},1000);
+/* ---------- 4. mission colours, always with the icon ---------- */
+const typeNow=()=>{const m=G.mission;return m&&m.g!=='tutorial'?MT[G.typeOf(m.def,m.g)]:null};
+const _gt=G.gpsTarget;G.gpsTarget=(...a)=>{const g=_gt(...a),t=typeNow();if(g&&t&&G.mission.at&&g.x===G.mission.at.x&&g.y===G.mission.at.y)g.col=t[2];return g};
+const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p),t=typeNow();if(o&&t&&/^STEP/.test(o.head||'')){o.col=t[2];o.head=t[0]+' '+o.head}else if(o&&o.idle){if(/Main Quest/.test(o.txt))o.col=MT.quest[2];else if(/Townsfolk mission/.test(o.txt))o.col=MT.folk[2];else if(/Gang mission/.test(o.txt))o.col=MT.gang[2]}return o};
+/* givers and waiting missions, as an icon in a coloured ring */
+const spots=()=>{const L=[];if(!G.M||!G.S)return L;G.M.phones.forEach((q,i)=>{if(i<3?G.ringing(i):G.tealRinging(i))L.push({x:q.x,y:q.y,t:i<3?'gang':'folk',n:(i<3?'Gang':'Townsfolk')+' mission offer'})});const b=G.questBeacon&&G.questBeacon();if(b&&!G.jnHas('quest'))L.push({x:b.x,y:b.y,t:'quest',n:'Main Quest: next part'});
+  for(const e of(G.S.jn&&G.S.jn.list)||[])if(e.city===G.S.city&&!(G.mission&&G.mission.jid===e.id)&&e.px)L.push({x:e.px,y:e.py,t:e.type,n:'Waiting: '+e.def.title,wait:1});return L};
+G.missionSpots=spots;
+const _mx=G.miniExtra;G.miniExtra=(c,dot,t,sc,p)=>{_mx&&_mx(c,dot,t,sc,p);p=p||G.P[0];const k=sc/2;for(const s of spots()){const T=MT[s.t];c.save();c.translate(s.x/TS*2,s.y/TS*2);c.rotate(-p.cam.rot);c.scale(1/k,1/k);c.fillStyle='#140d07';c.strokeStyle=T[2];c.lineWidth=2;if(s.wait)c.setLineDash([3,2]);c.beginPath();c.arc(0,0,8,0,7);c.fill();c.stroke();c.font='9px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(T[0],0,1);c.restore()}};
+const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi().filter(i=>i.cat!=='story'||!/stone|payphone|Quest:/i.test(i.label||''));for(const s of spots())L.push({cat:'story',x:s.x,y:s.y,ic:MT[s.t][0],label:s.n,desc:s.wait?'Waits in your Mission Journal. Track it there.':MT[s.t][1]+'. '+(s.t==='quest'?'Ride there and stop in the purple light.':'Walk up and use the stone.'),col:MT[s.t][2],imp:1});return L};
+/* ---------- 5. Message Log lines lead to the Journal ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mcard [data-ref]');if(!b)return;e.stopPropagation();const id=b.dataset.ref;ui.close();G.openJournal(id)});
+const css=document.createElement('style');css.textContent='.fin{text-align:center}.fin .fic{font-size:64px;line-height:1.3}.fin p{font-size:18px;min-height:3.2em}.fin .fdots{color:#f3d27a;letter-spacing:4px}.jfocus{outline:3px solid #fff6df;outline-offset:2px}.jmiss{background:rgba(70,48,28,.8);border-left:5px solid #c9a227;border-radius:8px;padding:9px 12px;margin:6px 0}';document.head.appendChild(css);
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: music and sound (docs/sound-plan.md). All made in code; nothing is loaded.
+   One small generator plays every land: each land is a row of numbers (scale, speed, instruments, drum pattern, air sounds).
+   It never loops a recording: a 2-bar idea is made for the land, then changed a little, answered, or left out.
+   Moods: menu, roam, night, chase (the Watch), fight; plus short stings. Settings: music, sound effects, mute (saved).
+   Starts after the first tap or key; fades out on Pause; stops when the tab is hidden. ===== */
+(()=>{
+const G=window.G,ui=G.ui;
+if(G.set.mus==null)G.set.mus=.5;
+/* root note, scale steps, beats a minute, lead [wave, octave, length], pluck chance, bass wave, chord steps, drums, air */
+const L={
+bay:{r:50,s:[0,2,3,5,7,8,10],b:70,lead:['triangle',1,1.6],p:.5,bass:'sine',ch:[0,5,3,4],dr:'x.....x.',air:'sea',bell:1},
+sun:{r:55,s:[0,2,4,5,7,9,10],b:116,lead:['square',1,.5],p:.75,bass:'triangle',ch:[0,3,4,0],dr:'x.kx.k',air:'surf',six:1},
+iron:{r:48,s:[0,2,3,5,7,9,10],b:86,lead:['sawtooth',0,.8],p:.5,bass:'sawtooth',ch:[0,0,3,4],dr:'x.c.x.cc',air:'forge'},
+desert:{r:52,s:[0,1,4,5,7,8,10],b:92,lead:['sawtooth',1,1.1],p:.6,bass:'triangle',ch:[0,1,0,6],dr:'x.kxx.k.',air:'dry'},
+snow:{r:57,s:[0,2,4,6,7,9,11],b:62,lead:['sine',2,2.4],p:.38,bass:'sine',ch:[0,4,1,4],dr:'........',air:'icy',bell:1},
+bayou:{r:45,s:[0,3,5,6,7,10],b:82,lead:['triangle',1,.7],p:.6,bass:'triangle',ch:[0,0,2,3],dr:'x..k.xk.',air:'swamp',swing:.16},
+crater:{r:53,s:[0,2,4,6,8,10],b:74,lead:['sine',2,1.8],p:.45,bass:'square',ch:[0,2,1,3],dr:'x...x...',air:'hum',wob:1},
+sky:{r:50,s:[0,2,4,7,9],b:98,lead:['sine',2,.9],p:.65,bass:'triangle',ch:[0,3,1,2],dr:'k..kk...',air:'high',bell:1},
+fog:{r:47,s:[0,2,3,5,7,8,11],b:58,lead:['square',0,2.2],p:.4,bass:'sine',ch:[0,3,4,0],dr:'........',air:'gas',organ:1,bell:1},
+ember:{r:49,s:[0,1,3,5,6,8,10],b:78,lead:['sawtooth',0,1.2],p:.42,bass:'sawtooth',ch:[0,1,0,4],dr:'xx..x.x.',air:'fire'}};
+G.SOUNDS=L;
+/* air: a filtered hiss that breathes [filter Hz, sharpness, loudness, breath seconds] and what you hear now and then */
+const AIR={sea:[420,.7,.05,7,'horn'],surf:[900,.5,.06,5,'gull'],forge:[260,1.2,.05,3,'anvil'],dry:[1200,1.5,.028,9,'rattle'],icy:[2100,3,.022,8,'chime'],swamp:[600,1,.02,6,'frog'],hum:[180,6,.06,4,'blip'],high:[1500,1,.035,6,'bird'],gas:[3200,2,.012,5,'toll'],fire:[340,.8,.06,2,'crack']};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+let ac=null,bus=null,musG,padF,layer={},air=null,noise=null,on=false,next=0,step=0,idea=null,idea2=null,land='bay',mood='menu',seed=1,voices=0;
+const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const vol=()=>G.set.mute?0:Math.max(0,Math.min(1,G.set.mus))*1.1;
+const build=()=>{ac=G.ac&&G.ac();if(!ac||bus)return!!bus;try{
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.connect(ac.destination);bus=comp;
+  G.sfxOut=ac.createGain();G.sfxOut.gain.value=1;G.sfxOut.connect(comp);
+  musG=ac.createGain();musG.gain.value=0;musG.connect(comp);padF=ac.createBiquadFilter();padF.type='lowpass';padF.frequency.value=2400;padF.connect(musG);
+  for(const k of['lead','bass','pad','drum','air']){const g=ac.createGain();g.gain.value=0;g.connect(k==='drum'||k==='air'?musG:padF);layer[k]=g}
+  const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;noise=b;return true}catch(e){bus=null;return false}};
+/* one note */
+const note=(k,wave,m,t,len,v,o)=>{if(voices>22)return;const osc=ac.createOscillator(),g=ac.createGain();osc.type=wave;osc.frequency.setValueAtTime(hz(m),t);if(o&&o.to)osc.frequency.exponentialRampToValueAtTime(hz(o.to),t+len);if(o&&o.wob){osc.frequency.setValueAtTime(hz(m)*.985,t);osc.frequency.linearRampToValueAtTime(hz(m)*1.015,t+len*.5);osc.frequency.linearRampToValueAtTime(hz(m)*.99,t+len)}
+  const loud=v*(wave==='sawtooth'||wave==='square'?.38:1);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(loud,t+Math.min(.03+(o&&o.slow||0),len*.4));g.gain.exponentialRampToValueAtTime(.0001,t+len);osc.connect(g);g.connect(layer[k]);voices++;osc.onended=()=>{voices--;g.disconnect()};osc.start(t);osc.stop(t+len+.03)};
+const hit=(k,f,q,t,len,v,type)=>{if(voices>22)return;const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(fl);fl.connect(g);g.connect(layer[k]);voices++;s.onended=()=>{voices--;g.disconnect()};s.start(t,Math.random()*1.5,len+.02)};
+const drum=(c,t,v)=>{if(c==='x')note('drum','sine',38,t,.22,.5*v,{to:26});else if(c==='k')hit('drum',1800,1.2,t,.06,.22*v);else if(c==='c'){hit('drum',4200,6,t,.09,.16*v);note('drum','triangle',86,t,.12,.06*v)}};
+/* a land's own little tune idea: steps on its scale, or a rest */
+const make=P=>{const n=P.six?12:16;let d=Math.floor(rnd()*4)+1;const a=[];for(let i=0;i<n;i++){if(rnd()<P.p*(i%2?.45:1)){d+=[-2,-1,-1,1,1,2,3][Math.floor(rnd()*7)];if(d>9)d-=5;if(d<-2)d+=4;a.push(d)}else a.push(null)}return a};
+const deg=(P,d,oct)=>{const n=P.s.length;return P.r+12*(oct+Math.floor(d/n))+P.s[((d%n)+n)%n]};
+const setLand=id=>{if(!L[id])id='bay';land=id;seed=0;for(const c of id)seed=seed*31+c.charCodeAt(0);seed=seed%2147483000+1;idea=make(L[id]);idea2=make(L[id]);step=0;
+  if(air){const a=air;a.g.gain.setTargetAtTime(0,ac.currentTime,.6);setTimeout(()=>{try{a.s.stop();a.l.stop()}catch(e){}},3500)}const A=AIR[L[id].air],s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=A[0];f.Q.value=A[1];g.gain.value=A[2];l.frequency.value=1/A[3];lg.gain.value=A[2]*.6;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(layer.air);s.start();l.start();air={s,g,l}};
+/* loudness of each layer in each mood */
+const MIX={menu:{lead:.8,bass:.5,pad:.9,drum:0,air:.7},roam:{lead:.75,bass:.6,pad:.6,drum:.5,air:1},night:{lead:.55,bass:.45,pad:.8,drum:.15,air:1.2},chase:{lead:.45,bass:1,pad:.25,drum:1.1,air:.4},fight:{lead:.2,bass:.95,pad:.5,drum:1.25,air:.4}};
+const setMood=m=>{if(m===mood&&on)return;mood=m;const x=MIX[m],t=ac.currentTime;for(const k in x)layer[k].gain.setTargetAtTime(x[k],t,.7);padF.frequency.setTargetAtTime(m==='night'?1100:m==='chase'||m==='fight'?3400:2400,t,.8)};
+const wantMood=()=>{if(G.mode!=='play')return'menu';const p=G.P[0],m=G.mission;if(G.heat>=1)return'chase';if(m&&m.step&&/kill|ambush|boss|defend/.test(m.step.k)&&m.st&&(m.st.list||[]).some(a=>a&&!a.dead&&p&&Math.hypot(a.x-p.x,a.y-p.y)<420))return'fight';const h=G.S.tod;return h>=20||h<5.5?'night':'roam'};
+/* one eighth note of music */
+const play=t=>{const P=L[land],n=P.six?12:16,i=step%n,bar=Math.floor(step/n),hot=mood==='chase'||mood==='fight',c=P.ch[bar%P.ch.length],phrase=bar%8,b=60/(P.b*(hot?1.28:mood==='menu'?.85:1))/2;
+  /* tune: idea, answer, a small change each time, and whole bars of rest */
+  const src=phrase%4===1?idea2:idea,d=src[i],rest=phrase===3||phrase===6||phrase===7&&!hot;if(d!=null&&!rest&&!(mood==='night'&&i%4)){const v=.13*(i%4?.75:1);note('lead',P.lead[0],deg(P,d+(phrase>4?c:0),P.lead[1]),t,b*2*P.lead[2],v,{wob:P.wob});if(P.bell&&i===0)note('lead','sine',deg(P,d,P.lead[1]+1),t,b*7,.05)}
+  if(phrase===7&&i===n-1){const j=Math.floor(rnd()*n);idea=idea.slice();idea[j]=idea[j]==null?Math.floor(rnd()*7):rnd()<.5?null:idea[j]+(rnd()<.5?1:-1);if(rnd()<.4)idea2=make(P)}
+  /* bass */
+  if(hot?i%2===0:(i===0||i===n/2&&rnd()<.7))note('bass',P.bass,deg(P,c+(hot&&i%8===6?4:0),-1)+(P.r>52?0:0),t,hot?b*1.4:b*5,hot?.2:.19);
+  /* chord */
+  if(i===0)for(const k of[0,2,4])note('pad',P.organ?'square':'triangle',deg(P,c+k,0),t,b*n*.98,P.organ?.05:.06,{slow:b*(P.organ?.5:2)});
+  /* drums */
+  const pat=hot?(mood==='chase'?'x.kxx.kk':'x.x.k.xk'):P.dr,ch=pat[i%pat.length];if(ch!=='.')drum(ch,t,i%8===0?1:.75);
+  /* now and then */
+  if(i===4&&rnd()<.22)extra(AIR[P.air][4],t);
+  return b*(P.swing?(i%2?1-P.swing:1+P.swing):1)};
+const extra=(e,t)=>{const N=(w,m,l,v,o)=>note('air',w,m,t,l,v,o);if(e==='horn')N('sine',38,2.2,.2);else if(e==='gull'){N('triangle',88,.25,.05,{to:80});note('air','triangle',86,t+.3,.3,.05,{to:78})}else if(e==='anvil'){hit('air',3100,14,t,.3,.35);N('triangle',91,.4,.05)}else if(e==='rattle')for(let k=0;k<5;k++)hit('air',5200,4,t+k*.06,.04,.2);else if(e==='chime')[81,88,93].forEach((m,k)=>note('air','sine',m,t+k*.14,1.6,.05));else if(e==='frog'){N('square',45,.12,.12,{to:41});note('air','square',46,t+.2,.14,.12,{to:41})}else if(e==='blip')[69,77,65].forEach((m,k)=>note('air','sine',m,t+k*.11,.1,.08));else if(e==='bird')[96,99,96].forEach((m,k)=>note('air','sine',m,t+k*.09,.08,.05));else if(e==='toll')[47,59,66].forEach(m=>N('sine',m,3.4,.08));else for(let k=0;k<4;k++)hit('air',900+Math.random()*1600,2,t+Math.random()*.4,.05,.3)};
+/* short stings: mission done, land freed, caught */
+const sting=k=>{if(!on||!bus)return;const t=ac.currentTime+.04,P=L[land],oct=P.r>52?0:1;const S={win:[0,2,4,7],big:[0,2,4,7,9,11],fail:[4,2,1,0],start:[0,4]}[k]||[0,4];S.forEach((d,i)=>note('lead','triangle',deg(P,d,oct+1),t+i*.11,.55,.26));if(k==='win'||k==='big')note('bass','sine',deg(P,0,-1),t,.9,.3)};
+/* ---------- the clock ---------- */
+const stopped=()=>document.hidden||G.set.mute||!G.set.mus||ui.isOpen()&&G.screen==='pause';
+let was='';setInterval(()=>{if(!G.ac||!G.ac()||G.ac().state!=='running')return;if(!bus&&!build())return;
+  const off=stopped(),t=ac.currentTime,v=off?0:vol()*(ui.isOpen()?.45:1);musG.gain.setTargetAtTime(v,t,off?.12:.4);
+  if(off){on=false;next=0;return}
+  const id=G.city&&G.city.id||'bay';if(!on){on=true;if(!air||id!==land)setLand(id);setMood(wantMood());next=t+.1}else if(id!==land)setLand(id);
+  const m=wantMood();if(m!==was){was=m;setMood(m)}
+  if(next<t)next=t+.05;let g=0;while(next<t+.28&&g++<8){next+=play(next);step++}},90);
+/* the first tap or key wakes the sound; a hidden tab puts it to sleep */
+const wake=()=>{if(!document.hidden)G.audio()};for(const e of['pointerdown','keydown','touchend'])document.addEventListener(e,wake,{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{const a=G.ac&&G.ac();if(!a)return;if(document.hidden)a.suspend();else a.resume()});
+G.music={sting,mood:()=>mood,land:()=>land,playing:()=>on,level:()=>musG?musG.gain.value:0,voices:()=>voices,bus:()=>bus,ctx:()=>ac};
+const _cm=G.completeMission;G.completeMission=()=>{const m=G.mission;_cm();if(m&&!G.mission)sting('win')};const _fm=G.failMission;G.failMission=w=>{_fm(w);sting('fail')};
+const _sm=G.startMission;G.startMission=(...a)=>{_sm(...a);sting('start')};
+const _ct=G.checkTarget;G.checkTarget=()=>{const n=G.S.cleared.length;_ct&&_ct();if(G.S.cleared.length>n)sting('big')};
+/* the sliders act at once, so you can hear what you choose */
+const _se=ui.settings;ui.settings=()=>{_se();const M=$('sM'),V=$('sV'),X=$('sX');if(M)M.oninput=()=>{G.set.mus=+M.value;G.saveSettings()};if(V)V.oninput=()=>{G.set.vol=+V.value;G.saveSettings();G.sfx.coin()};if(X)X.onchange=()=>{G.set.mute=X.checked?1:0;G.saveSettings()}};
+function $(i){return document.getElementById(i)}
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: the main characters and what they say (docs/characters.md).
+   Fourteen voices. Each has lines, and "mem" lines that only come up when they are true: what you did for a rival, being
+   caught, robbing folk, freeing lands. Lines are dealt like cards, so none comes back until the others have been used.
+   Words only: missions, gangs, pay and saves work exactly as before (one new counter: stats.busts). ===== */
+(()=>{
+const G=window.G,D=G.D,ui=G.ui,ALL=G.GANGLIB||{};
+const S=()=>G.S||{},st=g=>(S().respect||{})[g]||0,jobs=g=>((S().gjobs||{})[g]||0),stat=k=>((S().stats||{})[k]||0),freed=()=>(S().cleared||[]).length;
+const helped=g=>jobs(g)>0||st(g)>=25,wide=()=>stat('busts')>0;
+const V={
+vic:{n:'Cousin Vic',who:'Your cousin, who sends you on every Main Quest',lines:['Listen, listen. This one is easy. I say that a lot, but this one IS.','I had a dream about this treasure. Also a talking ham. Mostly the treasure.','Family rule: you do the riding, I do the worrying.','If anybody asks, we never met. If it goes well, we did.'],
+ mem:[[()=>wide(),'You got locked up? Me too, once. For singing. Keep your head down, cousin.'],[()=>freed()>0,()=>'You freed '+freed()+' land'+(freed()>1?'s':'')+'! I told the whole tavern. Twice. Now, the next bit...'],[()=>(S().questsDone||0)>0,'You really finished one. I owe Aunt Rosa ten gold. Worth it.'],[()=>stat('robs')>3,'I hear you have been emptying purses. Aunt Rosa hears too. Be nice, eh?']]},
+voss:{n:'Captain Voss',who:'Head of the Watch',lines:['Name. Trade. Reason for running. In that order.','I do not chase. I wait at the place you run to.','Rule four: nobody is too fast for paperwork.','Your ride is loud. Your plan is louder.'],
+ mem:[[()=>(S().escapes||0)>0,'You left my jail without signing out. I still have the form.'],[()=>stat('busts')>1,()=>'That is '+stat('busts')+' times now. I have named the cell after you.'],[()=>stat('robs')>3,'Forty townsfolk described you. Nobody described you kindly.'],[()=>(S().sideDone||0)>5,'The bakers say you help people. It is on file. Under “odd”.']]},
+bart:{n:'Crier Bart',who:'The town crier',lines:['HEAR YE! It is raining, or it will, or it did!','HEAR YE! Lost: one goat. Found: a smug goat!','HEAR YE! My throat hurts! That is all the news!','HEAR YE! The mayor says all is well! The mayor is hiding!'],
+ mem:[[()=>freed()>0,()=>'HEAR YE! '+D.CITIES[S().cleared[freed()-1]].n+' is free! Somebody did it! It was that one on the noisy ride!'],[()=>wide(),'HEAR YE! A certain rider was CAUGHT! I saw it! I clapped! Sorry!'],[()=>(S().escapes||0)>0,'HEAR YE! A jail has a new hole in it! The Watch says it was always there!'],[()=>stat('robs')>3,'HEAR YE! Hold on to your purses! Hold on to MINE!']]},
+sky:{n:'Commander Crackle',who:'The voice of the Sky Strangers',lines:['kssh... small rider. We count your roads. You have... enough.','kssh... your moon is in our way. Please move it.','kssh... we come for the humming stones. Also soup. Explain soup.','kssh... do not be afraid. Fear is... stage three.'],
+ mem:[[()=>G.S&&G.S.motives&&G.S.motives.clueN>4,'kssh... you write about us in a small book. We like page two.'],[()=>helped('zeta'),'kssh... you trade with the Zeta. They still owe us a ship.'],[()=>freed()>2,'kssh... you free the lands. Interesting. We had marked them “later”.']]},
+nell:{n:'Lantern Nell',who:'Keeps the lantern shop',lines:['Careful, hot glass. Everything here is hot glass. That chair is hot glass.','I bend light for a living. Bills, sadly, do not bend.','Dark street, bright shop. That is my whole plan.','Tell me where it is dark. I will fix that.'],
+ mem:[[()=>helped('lantern'),'Hollis says you carried a light for the Order. Yours is on the house. The light, not the lamp.'],[()=>wide(),'I left a lamp in the jail window for you. Did you see it?'],[()=>helped('velvet'),'You work for Varlo? He broke every lamp on this street. With his FACE.'],[()=>freed()>0,'People stay out after sunset now. That is you, that is.']]},
+wyrm:{n:'Old Mother Cinder',lines:['Mine. That too. And the thing behind you.','I am nine hundred, dear. I have never once shared.','Bring me gold, little snack, and I shall call you by your name.','A hoard is just love you can count.'],want:'She wants the first coin she ever lost. She will buy the whole world to find it.'},
+ironjaw:{n:'Big Grubnar',lines:['GRUBNAR LIKE YOU! Grubnar hit wall to celebrate!','Is not fight. Is loud hug!','Boss book say: ask nicely, THEN headbutt.','Grubnar write poem. It go: BONK.'],want:'He wants his crew to be asked to a fancy party, just once.'},
+silverleaf:{n:'Lady Ilvareth',lines:['Do lower your voice. The oak is listening, and it gossips.','I planted that hill. You are standing on its foot.','One waits. A century or so. Then one acts.','How quick you all are. Like sparks. Like litter.'],want:'She wants the old forest road back, one hitching yard at a time.'},
+velvet:{n:'Count Varlo',lines:['Darling! You came! And in THOSE boots!','I never bite on a first visit. It is terribly rude.','Morning is a rumour spread by chickens.','Everything I own is on loan, my dear. Mostly from widows.'],want:'He wants a portrait of himself that shows him. So far: eleven paintings of an empty chair.'},
+rot:{n:'Mumbles',lines:['Mmmh. Hungry. ...Hello.','Slow is good. Slow gets there. ...Mostly.','You. Nice. Not snack. ...Friend.','Mmmh. Forgot. ...Oh. The job.'],want:'He wants company at supper. He sets twenty places and nobody comes twice.'},
+scrap:{n:'Boss Nibbit',lines:['Special price! For you, double! Special!','Is not stolen, is pre-moved!','Nibbit sells you wheel. Whose wheel? Yours! Good wheel!','Three for two! You pay five! Everybody wins, mostly Nibbit!'],want:'He wants to build one ride out of parts from every ride there is. He is missing a left lamp.'},
+bridge:{n:'Uncle Gorm',lines:['Pay the toll, then tell me about your mother. She well?','What has a mouth and never eats? A river. That is also my excuse.','I knew this bridge when it was a plank. Sweet little plank.','Sit. Have a turnip. THEN we talk business.'],want:'He wants somebody to answer his last riddle. He has forgotten the answer himself.'},
+clockwork:{n:'Foreman Gearhart',lines:['Item one: hello. Item two: work. There is no item three.','Shift starts at the bell. I am the bell.','Per the union book, page nine: no exploding before lunch.','I was built on a Tuesday. It shows.'],want:'He wants one day off. The rules say golems get one, but not which one.'},
+lantern:{n:'Warden Hollis',lines:['Lights up. Backs to the wall. Good evening.','I have hunted things with nine heads. Eight were reasonable.','We do not run. We walk quickly, holding lanterns.','Sleep? That is when THEY do paperwork.'],want:'She wants to meet the monster that spared her when she was small, and ask it why.'}};
+/* what every gang leader remembers, each said in their own way: helped the rival, helped them, you were caught, you robbed folk */
+const M={wyrm:['I smell {R} on your coins. Wash them.','You brought {N} gifts to my nest. I counted. I always count.','The Watch took your purse? I felt it from here, like a tooth.'],
+ironjaw:['YOU HELP {R}?! Grubnar sad. Grubnar hit two walls.','You help Grubnar {N} times! Grubnar make you SPOON!','Watch lock you up! Grubnar come to break wall. Wrong wall.'],
+silverleaf:['The birds saw you with the {R}. The birds were disappointed.','You have been useful {N} times. I have named a very small fern after you.','They put you in a stone box? How dreadful. No light at all.'],
+velvet:['With the {R}, darling? I shall have to lie down. In the box.','{N} favours for me! People will talk. I shall make sure of it.','I heard you were locked in a cell. Was it at least a dark one?'],
+rot:['You help {R}. ...Mumbles saw. ...Mumbles ate alone.','You help {N} times. ...Best friend. ...Save you a chair.','Jail? ...Mumbles was in jail. ...Good soup.'],
+scrap:['You work for {R}? Is fine! Is fine! Price goes up! Triple special!','{N} jobs for Nibbit! You get family price! Is same price!','Watch took your ride? Terrible! Nibbit sells you nice ride. Looks familiar? No!'],
+bridge:['Carrying parcels for the {R}, are we? The bridge creaked when I heard.','{N} good turns you have done me. That is more than my nephews.','Locked up! And you never wrote. I had turnips ready.'],
+clockwork:['Item four: you worked for the {R}. That was not on the list.','You have completed {N} shifts. Your badge is in the post.','You were arrested on a work day. I marked you as “late”.'],
+lantern:['You carried water for the {R}. I keep a list. You are on it, in pencil.','{N} nights you stood with us. The lamps burn better for it.','Voss is strict, not wrong. Still, I am glad you are out.']};
+for(const g in M)V[g].mem=[[()=>{const r=ALL[g]&&ALL[g].grudge;return r&&helped(r)},()=>M[g][0].replace('{R}',(ALL[ALL[g].grudge]||{}).n||'others')],[()=>jobs(g)>1,()=>M[g][1].replace('{N}',jobs(g))],[wide,M[g][2]]];
+G.VOICES=V;
+/* deal a line: true memories first about 4 times in 10, and never the same line twice in a row */
+const bag={};const say=(id,fresh)=>{const c=V[id];if(!c)return'';const val=x=>typeof x==='function'?x():x,b=bag[id]=bag[id]||{l:[],m:[],last:''};const pickOf=(L,k)=>{b[k]=b[k].filter(x=>L.includes(x));if(!b[k].length)b[k]=L.slice().sort(()=>Math.random()-.5);return b[k].pop()};
+  let ms=[];try{ms=(c.mem||[]).filter(m=>m[0]()).map(m=>m[1])}catch(e){}let t='';if(ms.length&&(fresh||Math.random()<.4))t=val(pickOf(ms,'m'));if(!t||t===b.last)t=val(pickOf(c.lines,'l'));if(t===b.last)t=val(pickOf(c.lines,'l'));return b.last=t};
+G.voice=say;const out=(id,fresh)=>{const t=say(id,fresh);if(t)G.msg('💬 '+V[id].n+': "'+t+'"','#f3e2b0',0)};
+/* gang leaders: envoys, gang missions and the Talk card use ALL[g].lines and .motive */
+for(const g in M)if(ALL[g]){Object.defineProperty(ALL[g],'lines',{configurable:true,get:()=>[say(g)]});ALL[g].motive=V[g].want}
+const whoIs=from=>Object.keys(V).find(k=>String(from||'').indexOf(V[k].n)===0);
+const _b=ui.brief;ui.brief=(o,...r)=>{const d=o&&o.def;if(d&&d.quest){o=Object.assign({},o,{from:'Cousin Vic · '+(o.from||'').replace('The quest: ','')});o.text=say('vic')+' '+o.text}else if(o&&!(d&&d.gangJob)){const w=whoIs(o.from);if(w)o=Object.assign({},o,{text:say(w)+' '+o.text})}return _b(o,...r)};
+/* the Watch */
+const _bu=G.busted;G.busted=p=>{const s=G.S;if(s&&p&&p.id===0){s.stats=s.stats||{};s.stats.busts=(s.stats.busts||0)+1;setTimeout(()=>out('voss',true),2500)}return _bu(p)};
+let star=0,seen=0,sky=null,qd=-1,near=0;setInterval(()=>{if(G.mode!=='play'||!G.S||ui.isOpen())return;const h=Math.floor(G.heat);if(h>=3&&star<3)out('voss');star=h;
+  const e=G.S.escapes||0;if(e>seen&&seen>=0)setTimeout(()=>out('voss',true),4000);seen=e;
+  const a=G.S.motives&&G.S.motives.al&&G.city&&G.S.motives.al[G.city.id];const k=a?G.city.id+a.s:null;if(k&&sky&&k!==sky&&k.slice(0,-1)===sky.slice(0,-1))out('sky',true);sky=k;
+  const n=(G.contacts||[]).find(c=>/Nell$/.test(c.n));if(n){n.n='Lantern Nell';const p=G.P[0],d=Math.hypot(n.x-p.x,n.y-p.y);if(d<120&&!near){n.line=say('nell');near=1}else if(d>300)near=0}},700);
+/* the crier's news, and Nell's shop card */
+const _ad=G.nextAd;if(_ad)G.nextAd=l=>Math.random()<.35?'AD: '+say('bart'):_ad(l);
+const _op=ui.open;ui.open=(h,...r)=>{const x=_op(h,...r);const t=document.querySelector('#mcard h2');if(t&&/Nell/.test(t.textContent)&&!/💬/.test(document.getElementById('mcard').textContent)){const d=document.createElement('p');d.className='sub';d.textContent='💬 "'+say('nell')+'"';t.insertAdjacentElement('afterend',d)}return x};
 })();
 
 </script>
@@ -8380,39 +8927,26 @@ if(G.mode==='title'){G.enterCity(G.S&&G.S.city||0,'new');if(G.P[0])G.P[0].dead=0
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: the shelf hookup (GAME-CONTRACT.md). Works on its own too (then most of this is idle).
+/* ===== Tales of the Ten Lands: the shelf hookup (GAME-CONTRACT.md). The machine is js/kit/shelf-hook.js.
    - Continue: every save refreshes the shelf's Continue card (GameSave.saveLocal); the save itself stays in the game's
      own slots. The card only says which slot and in-game profile. ?resume=1 continues straight away.
    - Saves every 10 s while playing and the moment the page is hidden (GameSave.autosave); comes back paused.
    - Pause has "Save and quit". The shelf name is used until the player renames their in-game profile.
    - A finished Main Quest or a game over posts arcade:result. A link back to the shelf shows under /games/. ===== */
 (()=>{
-const G=window.G,D=G.D,ui=G.ui,GS=window.GameSave,PR=window.NA_PROFILES,$=id=>document.getElementById(id);
-const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-const shelfName=()=>{const p=read('arcade:profile');return p&&p.name?String(p.name).slice(0,24):''};
-if(PR){const cn=PR.curName;PR.curName=()=>{const n=cn();return n==='Player 1'&&shelfName()||n}}
+const G=window.G,D=G.D,ui=G.ui,PR=window.NA_PROFILES,$=id=>document.getElementById(id);
 const _ns=G.newSave;G.newSave=()=>Object.assign(_ns(),{started:Date.now()});
-const label=()=>{const S=G.S;return{label:'Tales of the Ten Lands · '+D.CITIES[S.city].n,detail:Math.round(S.pts[S.city]||0).toLocaleString()+' gold · '+(S.cleared||[]).length+' lands freed · '+(S.done||0)+' missions'}};
-const payload=()=>({slot:G.slot||0,prof:PR?PR.cur():'default'});
-const canSave=()=>G.mode==='play'&&G.S&&G.P[0]&&!G.P[0].dead;
-if(GS){GS.whoMoves=()=>[];
-  const _sv=G.save;let inAuto=0;G.save=q=>{const ok=_sv(q);if(ok&&!inAuto)try{GS.saveLocal(payload(),label())}catch(e){}return ok};
-  GS.autosave(()=>{if(!canSave()||!G.set.autosave)return null;inAuto=1;try{return _sv(true)?payload():null}finally{inAuto=0}},label,10000)}
-else{setInterval(()=>{if(canSave()&&G.set.autosave&&!document.hidden)G.save(true)},10000)}
-/* leaving the tab: save; coming back: paused */
-const leave=()=>{if(canSave()&&G.set.autosave)try{G.save(true)}catch(e){}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else if(G.mode==='play'&&!ui.isOpen())ui.pause()});addEventListener('pagehide',leave);
-const resume=sv=>{const k=sv&&sv.payload;if(!k)return;if(PR&&k.prof&&k.prof!==PR.cur()&&PR.list().some(p=>p.id===k.prof)){try{sessionStorage.setItem('tl.resume','1')}catch(e){}PR.switchTo(k.prof);return}
-  if(G.saveApi&&G.saveSlots()[k.slot])G.saveApi.playSlot(k.slot)};
-const onShelf=/\/games\//.test(location.pathname||'');
-const extras=()=>{const m=$('tMenu');if(!m)return;if(onShelf&&!$('shelfBack')){const a=document.createElement('a');a.id='shelfBack';a.href='../../index.html';a.textContent='← Back to the Game Shelf';a.style.cssText='display:block;text-align:center;margin-top:12px;padding:10px;color:#f3d27a;font-weight:800';m.parentNode.appendChild(a)}};
-const _t=ui.title;ui.title=()=>{_t();extras()};extras();
-let flag=/[?&]resume=1/.test(location.search||'');try{if(sessionStorage.getItem('tl.resume')){flag=true;sessionStorage.removeItem('tl.resume')}}catch(e){}
-if(flag&&GS)addEventListener('load',()=>setTimeout(()=>{const sv=GS.loadLocal();if(sv&&G.mode==='title')resume(sv)},300));
-const _p=ui.pause;ui.pause=()=>{_p();const b=$('pQ');if(!b)return;b.querySelector('.t').textContent='Save and quit';b.querySelector('.d').textContent='Save your game, then go to the main menu';b.onclick=e=>{e.stopPropagation();const ok=!canSave()||G.save(true);if(!ok&&!confirm('The game could not be saved. Quit anyway?'))return;ui.close();ui.title()}};
-const post=won=>{const S=G.S;if(!S)return;let cid='local';try{cid=localStorage.getItem('arcade:cid')||cid}catch(e){}
-  const detail={type:'arcade:result',v:1,game:'ten-lands',matchId:'local-'+(S.started||0)+'-'+(S.questsDone||0)+'-'+(S.done||0),mode:'bots',rounds:S.done||0,players:[{name:PR?PR.curName():'Player',cid,bot:false,local:true,place:1,won:!!won,score:Math.round((S.pts||[])[S.city]||0)}]};
-  try{if(window.parent!==window)window.parent.postMessage(detail,'*')}catch(e){}try{dispatchEvent(new CustomEvent('arcade:result',{detail}))}catch(e){}};
+const _sv=G.save;
+const hook=window.ShelfHook.init({id:'ten-lands',canSave:()=>G.mode==='play'&&!!G.S&&!!G.P[0]&&!G.P[0].dead,autosaveOn:()=>!!G.set.autosave,save:()=>_sv(true),
+ payload:()=>({slot:G.slot||0,prof:PR?PR.cur():'default'}),
+ label:()=>{const S=G.S;return{label:'Tales of the Ten Lands · '+D.CITIES[S.city].n,detail:Math.round(S.pts[S.city]||0).toLocaleString()+' gold · '+(S.cleared||[]).length+' lands freed · '+(S.done||0)+' missions'}},
+ onReturn:()=>{if(G.mode==='play'&&!ui.isOpen())ui.pause()},linkInto:()=>$('tMenu')&&$('tMenu').parentNode,
+ resume:k=>{if(G.mode!=='title')return;if(PR&&k.prof&&k.prof!==PR.cur()&&PR.list().some(p=>p.id===k.prof)){try{sessionStorage.setItem('shelf.resume','1')}catch(e){}PR.switchTo(k.prof);return}if(G.saveApi&&G.saveSlots()[k.slot])G.saveApi.playSlot(k.slot)}});
+G.save=q=>{const ok=_sv(q);if(ok)hook.touch();return ok};
+if(PR){const cn=PR.curName;PR.curName=()=>{const n=cn();return n==='Player 1'&&hook.name()||n}}
+const _t=ui.title;ui.title=()=>{_t();hook.link()};if(G.mode==='title')ui.title();
+const _p=ui.pause;ui.pause=()=>{_p();const b=$('pQ');if(!b)return;b.querySelector('.t').textContent='Save and quit';b.querySelector('.d').textContent='Save your game, then go to the main menu';b.onclick=e=>{e.stopPropagation();const ok=!G.S||G.P[0].dead||G.save(true);if(!ok&&!confirm('The game could not be saved. Quit anyway?'))return;ui.close();ui.title()}};
+const post=won=>{const S=G.S;if(S)hook.result({won,score:(S.pts||[])[S.city],rounds:S.done,matchId:(S.started||0)+'-'+(S.questsDone||0)+'-'+(S.done||0),name:PR?PR.curName():''})};
 const _go=ui.gameOver;ui.gameOver=()=>{post(false);_go()};
 let who=null,n=0;const _up=G.update;G.update=dt=>{_up(dt);if(G.S!==who){who=G.S;n=who&&who.questsDone||0}else if(who&&(who.questsDone||0)>n){n=who.questsDone;post(true)}};
 })();
