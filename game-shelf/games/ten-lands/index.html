@@ -1173,11 +1173,11 @@ G.stepMission=dt=>{const m=G.mission;if(m&&m.step){const s=m.step,st=m.st,ps=G.P
     if(m.timer>0){m.timer-=dt;if(m.timer<=0){G.failMission('Out of time');return}}
     const any=f=>ps.some(f);let ok=false;
     if(s.k==='steal'){if(m.mv&&(m.mv.wreck||m.mv.hp<=0)&&!any(p=>p.veh===m.mv)){G.failMission('The '+VT[s.vt].n+' got wrecked');return}const good=p=>p.veh&&!p.veh.wreck&&p.veh.hp>0&&(p.veh===m.mv||p.veh.t===s.vt);ok=any(good);if(ok){const p=ps.find(good);m.mv=p.veh;p.veh.mark=1}else m.at=m.mv}
-    if(s.k==='deliver'){if(m.mv&&(m.mv.wreck||m.mv.hp<=0)){G.failMission('The car is wrecked');return}ok=any(p=>p.veh&&(!m.mv||p.veh===m.mv)&&G.inZone(p.veh,m.at,70));if(ok&&s.to==='garage'&&m.mv){const p=ps.find(p=>p.veh===m.mv);G.S.garage.length<4&&G.S.garage.push({t:m.mv.t,col:m.mv.col,up:{}});G.vehs.splice(G.vehs.indexOf(m.mv),1);p.veh=null;const f=G.free(m.at.x,m.at.y+30,'foot');p.x=f.x;p.y=f.y;G.msg('Stored in your garage','#30d158')}}
+    if(s.k==='deliver'){if(m.mv&&(m.mv.wreck||m.mv.hp<=0)){G.failMission('The car is wrecked');return}ok=any(p=>m.mv?p.veh===m.mv&&G.inZone(p.veh,m.at,70):G.inZone(p.veh||p,m.at,70));if(ok&&s.to==='garage'&&m.mv){const p=ps.find(p=>p.veh===m.mv);G.S.garage.length<4&&G.S.garage.push({t:m.mv.t,col:m.mv.col,up:{}});G.vehs.splice(G.vehs.indexOf(m.mv),1);p.veh=null;const f=G.free(m.at.x,m.at.y+30,'foot');p.x=f.x;p.y=f.y;G.msg('Stored in your garage','#30d158')}}
     if(s.k==='go'){ok=any(p=>(!s.veh||p.veh)&&G.inZone(p,m.at,p.veh?75:45))}
     if(s.k==='kill'||s.k==='ambush'){const alive=st.list.filter(a=>!a.dead);ok=st.t>.5&&!alive.length;if(alive.length){let cx=0,cy=0;alive.forEach(a=>{cx+=a.x;cy+=a.y});m.at={x:cx/alive.length,y:cy/alive.length}}}
     if(s.k==='wreck'){const left=st.list.filter(v=>!(v.wreck||v.hp<=0));ok=!left.length;if(left.length)m.at=left[0]}
-    if(s.k==='destroy'){if(m.mv){m.at=m.mv;if(m.mv.hp<=0){ok=true;m.last={x:m.mv.x,y:m.mv.y}}}}
+    if(s.k==='destroy'){if(m.mv){m.at=m.mv;if(m.mv.hp<=0){ok=true;m.last={x:m.mv.x,y:m.mv.y};m.mv=null}}}
     if(s.k==='collect'){const left=G.pickups.filter(k=>k.k==='cash'&&k.mk&&!k.gone);ok=st.t>.3&&!left.length;if(left.length)m.at=left[0]}
     if(s.k==='boat'){ok=any(p=>p.veh&&VT[p.veh.t].water);if(ok){const p=ps.find(p=>p.veh&&VT[p.veh.t].water);m.mv=p.veh}}
     if(s.k==='bomb'){const p=ps.find(p=>p.veh);m.at=null;if(!p){G.failMission('You bailed out of the bomb car');if(m.mv){G.explode(m.mv.x,m.mv.y,80,300,null)}return}m.mv=p.veh;st.b=(st.b||s.t);st.b-=dt;const kmh=Math.abs(p.veh.spd)*G.KMH;
@@ -6763,8 +6763,8 @@ const _ok=G.onKey;G.onKey=(k,e)=>{if(k==='KeyO'&&G.mode==='play'&&!e.repeat){if(
 let qchip=null;const _uh=ui.hud;ui.hud=()=>{_uh();const q=Q();if(!qchip){const box=$('hCity')&&$('hCity').parentNode;if(!box)return;qchip=document.createElement('div');qchip.id='hQuest';qchip.className='sub';qchip.style.cssText='font-size:11px;color:#e9b8ff;margin-top:2px;max-width:230px';box.appendChild(qchip)}
   const t=!q?'🜂 No quest (O)':q.done?'🜂 Quest done · O for a new one':'🜂 '+q.title+' · '+D.CITIES[q.route[q.ci]].n+' '+(q.part+1)+'/5 ('+PARTN[q.part]+')';if(qchip.textContent!==t)qchip.textContent=t};
 const _ec=G.enterCity;G.enterCity=(...a)=>{B=null;_ec(...a);const q=Q();if(q&&!q.done&&here())setTimeout(()=>G.msg('Quest: '+q.title+' continues here. Find the purple light.','#bf5af2',4),2500)};
-/* the old Heist Board points to the quest now */
-const _hb=G.heistBoard;G.heistBoard=p=>{G.msg('The old heist board is gathering dust: your quest (O) is the big job now.','#bf5af2',3);G.questPanel()};
+/* the Heist Board gives this land's one heist (the NEXT line, map, help and menu all promise it); once pulled, it points to the quest */
+const _hb=G.heistBoard;G.heistBoard=p=>{if(_hb&&!(S().heists||{})[G.city.id]){_hb(p);return}G.msg('This land\'s heist is done. Your quest is the big one now.','#bf5af2',3);G.questPanel()};
 const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list');if(!L)return;const el=document.createElement('div');el.className='it';el.innerHTML='<span>Main quest</span><small>O: 5 cities × 5 parts (lead, gang job, retrieval, choice, boss). Purple lights start parts. The reward goes to your Legacy Vault</small>';L.appendChild(el)};
 G.questDebug={partDef,choice,finish,beacon:()=>B,here};
 })();
