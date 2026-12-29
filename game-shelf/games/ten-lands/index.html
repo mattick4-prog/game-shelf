@@ -618,9 +618,9 @@ const EVENTS=[
  {k:'crackdown',n:'Police Crackdown',d:'Cops everywhere for 90 s. Wanted levels stick longer.',col:'#3b7bff'},
  {k:'gangwar',n:'Gang War',d:'Two gangs are fighting in the streets. Stay out, or join in.',col:'#ff3b3b'},
  {k:'armored',n:'Armored Truck Tip-off',d:'An armored truck is on the move. Stop it for cash bags.',col:'#d4af37'},
- {k:'blackout',n:'Blackout',d:'Power cut! Lights out, traffic lights flashing.',col:'#444'},
+ {k:'blackout',n:'Blackout',d:'Every lamp went out! The streets are dark.',col:'#444'},
  {k:'festival',n:'Street Festival',d:'Crowds downtown. Stunt jumps pay x3 for 90 s.',col:'#ff4fa3'},
- {k:'double',n:'Double Points',d:'Everything pays x2 for 60 s.',col:'#30d158'},
+ {k:'double',n:'Double Gold',d:'Everything pays x2 for 60 s.',col:'#30d158'},
  {k:'storm',n:'Storm Front',d:'Heavy rain rolls in. Slippery roads.',col:'#5ac8fa'}];
 const WEAP={fist:{n:'Fists',dmg:12,rate:.35,range:22},pistol:{n:'Pistol',dmg:34,rate:.32,spd:900,range:420,cost:600,ammo:24},smg:{n:'SMG',dmg:22,rate:.09,spd:950,range:380,cost:1500,ammo:90},
   rocket:{n:'Rocket Launcher',dmg:200,rate:1.1,spd:520,range:600,cost:5000,ammo:6,boom:90},flame:{n:'Flamethrower',dmg:9,rate:.05,spd:260,range:150,cost:3000,ammo:200},grenade:{n:'Grenades',dmg:180,rate:.8,spd:300,range:300,cost:2000,ammo:6,boom:80}};
@@ -1602,7 +1602,7 @@ ui.menu=(title,items)=>{ui.dismissable=1;ui.open(`<h2>${esc(title)}</h2><div cla
 ui.brief=(o,accept)=>{ui.dismissable=0;G.sfx.ring();ui.open(`<div style="border-left:6px solid ${o.col};padding-left:14px"><div class="sub" style="color:${o.col};font-weight:800">📞 ${esc(o.from)}  ·  job ${esc(o.step)}</div><h2>${esc(o.title)}</h2><p>"${esc(o.text)}"</p><p class="sub">Reward: <b style="color:var(--acc)">${fmt(o.pts)} pts</b> × your multiplier, and the multiplier goes up.</p></div><div class="row"><button class="b p" id="ok">Take the job</button><button class="b" id="no">Not now</button></div>`);
   bind('#ok',()=>{ui.close();accept()});bind('#no',()=>ui.close())};
 ui.story=t=>{if(ui.isOpen())return;ui.dismissable=1;ui.open(`<h2>Plot twist</h2><p>${esc(t)}</p><div class="row"><button class="b p" id="ok">Continue</button></div>`);bind('#ok',()=>ui.close())};
-G.card=E=>{const el=$('evcard');$('evT').textContent='EVENT: '+E.n;$('evD').textContent=E.d;el.style.borderLeftColor=E.col;el.classList.add('on');G.tone('triangle',660,0,.15,.05);G.tone('triangle',880,.15,.2,.05);clearTimeout(ui.evT);ui.evT=setTimeout(()=>el.classList.remove('on'),7000)};
+G.card=E=>{const el=$('evcard');{const fx=G.fantasyText||(t=>t);$('evT').textContent=fx('EVENT: '+E.n);$('evD').textContent=fx(E.d)}el.style.borderLeftColor=E.col;el.classList.add('on');G.tone('triangle',660,0,.15,.05);G.tone('triangle',880,.15,.2,.05);clearTimeout(ui.evT);ui.evT=setTimeout(()=>el.classList.remove('on'),7000)};
 /* ---------- title ---------- */
 ui.title=()=>{G.mode='title';$('title').style.display='flex';$('hud').style.display='none';const sv=G.load();const m=$('tMenu');
   m.innerHTML=(sv?`<button class="b p" id="tC">Continue  ·  ${esc((D.CITIES[sv.city]||{n:'a far city'}).n)}  ·  ${fmt(sv.pts[sv.city])} gold</button>`:'')+`<button class="b ${sv?'':'p'}" id="tN">New Game</button><button class="b" id="t2">2-Player Split Screen</button><button class="b" id="tS">Settings</button><button class="b" id="tH">How to Play</button>`;
@@ -3302,7 +3302,7 @@ const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||
   else if(!p.veh&&!pr._t){const i=G.M.phones.findIndex(ph=>hyp(p.x-ph.x,p.y-ph.y)<30);if(i>=0&&!(G.ringing(i)||G.tealRinging&&G.tealRinging(i))&&!G.mission)t='<b>E</b> payphone: call a cab'}
   if(t&&t!==pr._t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 const _dh=G.drawHud;G.drawHud=(vp,p)=>{_dh(vp,p);const c=G.cab;if(!c)return;const cx=G.c;
-  if(c.stage==='coming'||c.stage==='wait'){if(c.p!==p)return;const d=Math.round(hyp(c.v.x-p.x,c.v.y-p.y)/TS*5);cx.save();cx.font='bold 12px system-ui,sans-serif';cx.textAlign='center';const s=c.stage==='wait'?'🐎 Your cab is waiting · E to get in':'🐎 Cab on the way · '+d+' m';const w=cx.measureText(s).width+20;cx.fillStyle='rgba(10,10,14,.82)';cx.fillRect(vp.x+vp.w/2-w/2,vp.y+vp.h-104,w,22);cx.fillStyle='#ffcc1a';cx.fillText(s,vp.x+vp.w/2,vp.y+vp.h-88);cx.restore()}
+  if(c.stage==='coming'||c.stage==='wait'){if(c.p!==p)return;const d=Math.round(hyp(c.v.x-p.x,c.v.y-p.y)/TS*5);cx.save();cx.font='bold 12px system-ui,sans-serif';cx.textAlign='center';const s=c.stage==='wait'?'🐎 Your cab is waiting · E to get in':'🐎 Cab on the way · '+d+' m';const w=cx.measureText(s).width+20,cy=G.isTouch?vp.y+(G.objB||150)+8:vp.y+vp.h-104;cx.fillStyle='rgba(10,10,14,.82)';cx.fillRect(vp.x+vp.w/2-w/2,cy,w,22);cx.fillStyle='#ffcc1a';cx.fillText(s,vp.x+vp.w/2,cy+16);cx.restore()}
   else if(c.stage==='ride'&&p.ride){const d=c.dest,v=c.v,m=Math.round(hyp(d.x-v.x,d.y-v.y)/TS*5);cx.save();cx.font='bold 14px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';cx.textAlign='center';const s='TAXI  ·  '+c.label+'  ·  '+m+' m  ·  E skip';const w=cx.measureText(s).width+26;cx.fillStyle='rgba(10,10,14,.85)';cx.fillRect(vp.x+vp.w/2-w/2,vp.y+vp.h-66,w,30);cx.fillStyle='#ffcc1a';cx.fillText(s,vp.x+vp.w/2,vp.y+vp.h-45);cx.restore()}};
 /* cab + destination on the minimap */
 const _mx=G.miniExtra;G.miniExtra=(c,dot,t,sc,p)=>{_mx&&_mx(c,dot,t,sc,p);const cb=G.cab;if(!cb)return;dot(cb.v,(t*3|0)%2?'#ffcc1a':'#fff',4);if(cb.dest)dot(cb.dest,'#ffcc1a',3)};
@@ -4990,8 +4990,8 @@ const setupTerminals=()=>{const C=G.city;const ft=siteBy('ferryterm')||siteBy('f
 const ROUTES={bay:{highway:['sun','iron'],train:['iron'],ferry:['sun'],plane:['sun']},sun:{highway:['bay'],ferry:['bay'],plane:['bay','iron'],freight:['iron']},iron:{highway:['bay'],train:['bay'],plane:['sun'],freight:['sun']}};
 const STAGE1=new Set(['bay','sun','iron']);
 const COST={train:500,ferry:400,plane:1500,highway:0,freight:0},CAR={train:1500,ferry:800};
-const NAME={train:'Caravan coach',plane:'Wyvern flight',ferry:'Sailing ship',highway:'King\'s Road',freight:'Merchant caravan'};
-const WHY={train:'No caravan road goes there from here',ferry:'No ferry route there (Iron Hills is inland)',plane:'No flights there from this airfield',highway:'This road does not go there',freight:'No freight line there'};
+const NAME={train:'Caravan coach',plane:'Wyvern roost',ferry:'Sailing ship',highway:'King\'s Road',freight:'Merchant caravan'};
+const WHY={train:'No caravan road goes there from here',ferry:'No ferry route there (Iron Hills is inland)',plane:'No wyvern goes there from here',highway:'This road does not go there',freight:'No freight line there'};
 /* the way from here to land i: a free land gate if one goes there, else a wyvern flight from the station (used by the Main Quest arrow) */
 G.wayTo=i=>{const C=D.CITIES[i],C0=G.city,s1=STAGE1.has(C0.id)&&STAGE1.has(C.id);if(!s1||((ROUTES[C0.id]||{}).highway||[]).includes(C.id)){const e=(G.exits||[]).find(e=>e.to.includes(C.id));if(e)return{x:e.x,y:e.y,txt:'ride through the '+e.n+' (free)'}}
   const st=G.placeOf&&G.placeOf('depot');return st&&st.out?{x:st.out.x,y:st.out.y,txt:'go in the coach depot and pick the wyvern shuttle ('+fmt(COST.plane)+' gold)'}:null};
@@ -7206,8 +7206,8 @@ city({id:'bayou',n:'Bayou Hollow',tag:'Slow river, fast boats, and something in 
    [S_('gatormkt','Floating Gator Market','🐊','GATOR MARKET','c',{sz:[5,3],kind:'warehouse',roof:'#68d391',wall:'#f0fff4',neon:'#f6e05e',acts:['fishfry']}),S_('pawn','Swamp Pawn','💍','SWAMP PAWN','s',{sz:[3,3],roof:'#4a5568',wall:'#a0aec0',acts:['pawnCase','pawnStereo']})]),
   DD(['tide','bog'],'tide',C_('Captain Murk','ferry pilot, mostly sober','The ferry runs when the gators allow it.'),['AD: Moss Docks Ferry - to Sun Coast, eventually.','AD: Murk\'s Boat Sheds - patch it, paint it, float it.'],['truck','van','forklift','pickup'],['depot','tow'],
    [S_('mossferry','Moss Docks Ferry','⛴','FERRY','sea',{sz:[5,3],roof:'#2c7a7b',wall:'#e6fffa',neon:'#4fd1c5',top:'mast',acts:['ferry','dive']}),S_('chop','Mud Chop','🔩','MUD CHOP','s',{sz:[5,3],kind:'warehouse',roof:'#4a4a36',wall:'#7a7a5a',neon:'#ff9f0a',ground:'DIRT',acts:['chop','chopList']})]),
-  DD(['rot'],'rot',C_('Miss Magnolia','old money, older house','These houses have seen everything. Some of them still walk the halls.'),['AD: Magnolia House Tours - mind the creaky stairs and the creakier guests.','AD: Bayou Motors - trucks that eat mud for breakfast.'],['car','classic','pickup','jeep'],['hospital','fire'],
-   [S_('magnolia','Magnolia House','🏚','MAGNOLIA HOUSE','n',{sz:[5,4],roof:'#4a3a2a',wall:'#e8dcc4',top:'pillars',acts:['artTour','oracle']}),S_('dealer','Bayou Motors','🚘','BAYOU MOTORS','c',{sz:[5,3],roof:'#744210',wall:'#fefcbf',neon:'#ed8936',acts:['dealer'],sv:['pickup','jeep']}),S_('rotden','Rot Mob Crypt Club','🧟','CRYPT CLUB','s',{gang:'rot',sz:[4,3],roof:'#4a5568',wall:'#718096',neon:'#9ae6b4',acts:['favor','word']})]),
+  DD(['rot'],'rot',C_('Miss Magnolia','old money, older house','These houses have seen everything. Some of them still walk the halls.'),['AD: Magnolia House Tours - mind the creaky stairs and the creakier guests.','AD: Bayou Wagons - trucks that eat mud for breakfast.'],['car','classic','pickup','jeep'],['hospital','fire'],
+   [S_('magnolia','Magnolia House','🏚','MAGNOLIA HOUSE','n',{sz:[5,4],roof:'#4a3a2a',wall:'#e8dcc4',top:'pillars',acts:['artTour','oracle']}),S_('dealer','Bayou Wagons','🚘','BAYOU MOTORS','c',{sz:[5,3],roof:'#744210',wall:'#fefcbf',neon:'#ed8936',acts:['dealer'],sv:['pickup','jeep']}),S_('rotden','Rot Mob Crypt Club','🧟','CRYPT CLUB','s',{gang:'rot',sz:[4,3],roof:'#4a5568',wall:'#718096',neon:'#9ae6b4',acts:['favor','word']})]),
   DD(['rot','tide'],'rot',C_('Trumpet Tess','plays every night, sleeps every day','Music keeps the monsters dancing instead of biting.'),['AD: The Lantern Bend Jazz Hall - the band is undead, the music is alive.','AD: Bend Bank - our vault is waterproof. Mostly.'],['taxi','car','limo','scooter'],['police','paint'],
    [S_('jazzhall','Lantern Bend Jazz Hall','🎷','JAZZ HALL','c',{sz:[5,3],roof:'#553c9a',wall:'#e9d8fd',neon:'#ed8936',top:'sign',acts:['party','opera']}),S_('bendbank','Bend Bank','🏦','BEND BANK','n',{sz:[4,4],roof:'#2c3e50',wall:'#c2b59b',top:'pillars',acts:['vaultTour'],sv:['armored']})]),
   DD(['bog'],'bog',C_('Rusty Ray','airboat mechanic','Out in the reeds, the gators run the junkyard.'),['AD: Reedwater Scrap - airboats bought, sold and occasionally floated.','AD: Reedwater Impound - we fish your car out of the swamp.'],['tow','ratrod','pickup','buggy'],['stunt','build'],
@@ -7472,11 +7472,11 @@ const M3={'smg':'repeater','flatlined':'knocked out','side jobs':'townsfolk miss
  'guns':'weapons','gun':'weapon','pistols?':'flintlock','shoot':'attack','shooting':'attacking','rockets?':'siege bolt','tanks':'armored rhinos','tank':'armored rhino','lasers?':'rune beam',
  'banks':'counting houses','bank':'counting house','wallet':'purse','points':'gold','pts':'gold','credits?':'gold','cash':'gold','dollars?':'gold',
  'diners?':'tavern','motels?':'inn','hotels?':'inn','arcades?':'game hall','pizzas?':'pie','cinemas?':'playhouse','movies?':'plays','downtown':'old town','elevators?':'lift','electric':'rune-lit','batter(?:y|ies)':'rune cell',
- 'helicopters?':'griffin','choppers?':'griffin','planes?':'wyvern','jets?':'wyvern','flights?':'wyvern flight','airports?':'wyvern roost','radios?':'crier','djs?':'bard','cameras?':'view','photos?':'sketch','tv':'crier','computers?':'ledger','laptops?':'ledger','hotline':'crier post','videos?':'puppet show','robots?':'golem','satellites?':'signal stone',
+ 'helicopters?':'griffin','choppers?':'griffin','planes?':'wyvern','jets?':'wyvern','(?<!wyvern )flights?':'wyvern flight','airports?':'wyvern roost','radios?':'crier','djs?':'bard','cameras?':'view','photos?':'sketch','tv':'crier','computers?':'ledger','laptops?':'ledger','hotline':'crier post','videos?':'puppet show','robots?':'golem','satellites?':'signal stone',
  'firefighters?':'bucket brigade','paramedics?':'healer','hospitals?':"healers' house",'ambulances?':"healers' wagon",'highways?':"king's road",'subways?':'coach line','trolleys?':'coach line','swat':'watch','army':'war camp','city':'land','cities':'lands'};
 const RX3=new RegExp('\\b('+Object.keys(M3).join('|')+')\\b','gi'),KEYS3=Object.keys(M3).map(k=>[new RegExp('^(?:'+k+')$','i'),M3[k]]);
 const cs=(o,n)=>o.length>1&&o===o.toUpperCase()&&/[A-Z]{2}/.test(o)?n.toUpperCase():/^[A-Z]/.test(o)?n[0].toUpperCase()+n.slice(1):n;
-const fx1=t=>{for(const[a,b]of W)t=t.replace(a,b);for(const[a,b]of W2)t=t.replace(a,b);return t.replace(RX3,m=>{for(const[r,n]of KEYS3)if(r.test(m))return cs(m,n);return m}).replace(/\b(the) the (watch)/gi,'$1 $2').replace(/\b([Aa]) (?=elfin|old |inn\b|arrow|armored)/g,'$1n ').replace(/\b([Aa])n (?=lift\b|ride\b|healers|running|wagon|carriage|covered)/g,'$1 ')};
+const fx1=t=>{for(const[a,b]of W)t=t.replace(a,b);for(const[a,b]of W2)t=t.replace(a,b);return t.replace(RX3,m=>{for(const[r,n]of KEYS3)if(r.test(m))return cs(m,n);return m}).replace(/\b(the) the (?=[a-z])/gi,'$1 ').replace(/\b([Aa]) (?=elfin|old |inn\b|arrow|armored)/g,'$1n ').replace(/\b([Aa])n (?=lift\b|ride\b|healers|running|wagon|carriage|covered)/g,'$1 ')};
 const fx=t=>{if(typeof t!=='string')return t;if(t.indexOf('<')<0)return fx1(t);return t.split(/(<[^>]*>)/).map(x=>x[0]==='<'?x:fx1(x)).join('')};G.fantasyText=fx;
 const _msg=G.msg;G.msg=(t,c,d)=>_msg(fx(t),c,d);if(G.text){const _tx=G.text;G.text=(v,t,...r)=>_tx(v,fx(t),...r)}if(G.label){const _lb=G.label;G.label=(t,...r)=>_lb(fx(t),...r)}const _big=G.big;G.big=(a,b,c,d)=>_big(fx(a),fx(b),c,d);const _op=ui.open;ui.open=h=>_op(fx(h));
 /* the wanted meter title */
@@ -8335,7 +8335,7 @@ G.wrapText=(c,t,w,max)=>{const words=String(t||'').split(' '),L=[];let cur='';fo
 if(!touch)return;
 G.touchUI=1;
 /* words on screen name the touch button, not the key */
-G.keysToTouch=t=>typeof t!=='string'?t:t.replace(/\b[Pp]ress E\b/g,'tap ✋').replace(/\(E\)/g,'(✋)').replace(/\b[Pp]ress F\b/g,'tap ★').replace(/\(F\)/g,'(★)').replace(/\b[Pp]ress J\b/g,'tap 📜').replace(/\(J\)/g,'(📜)').replace(/\bF: /g,'★ ').replace(/· E\b/g,'· ✋').replace(/^E: /,'✋ ');
+G.keysToTouch=t=>typeof t!=='string'?t:t.replace(/\b[Pp]ress E\b/g,'tap ✋').replace(/(^|[.·(] ?)E to (?=[a-z])/g,'$1✋ to ').replace(/\(E\)/g,'(✋)').replace(/\b[Pp]ress F\b/g,'tap ★').replace(/\(F\)/g,'(★)').replace(/\b[Pp]ress J\b/g,'tap 📜').replace(/\(J\)/g,'(📜)').replace(/\bF: /g,'★ ').replace(/· E\b/g,'· ✋').replace(/^E: /,'✋ ');
 if(G.objInfo){const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p);if(o&&o.txt)o.txt=G.keysToTouch(o.txt);return o}}
 const st=document.createElement('style');st.textContent=`
 #tc{position:fixed;inset:0;pointer-events:none;z-index:7;display:none}
@@ -8920,6 +8920,25 @@ let star=0,seen=0,sky=null,qd=-1,near=0;setInterval(()=>{if(G.mode!=='play'||!G.
 const _ad=G.nextAd;if(_ad)G.nextAd=l=>Math.random()<.35?'AD: '+say('bart'):_ad(l);
 const _op=ui.open;ui.open=(h,...r)=>{const x=_op(h,...r);const t=document.querySelector('#mcard h2');if(t&&/Nell/.test(t.textContent)&&!/💬/.test(document.getElementById('mcard').textContent)){const d=document.createElement('p');d.className='sub';d.textContent='💬 "'+say('nell')+'"';t.insertAdjacentElement('afterend',d)}return x};
 })();
+
+</script>
+<script>
+/* text added to a panel after it opens (Controls, Travel, wallet lines) also goes through the word filter */
+(()=>{const G=window.G,card=document.getElementById('mcard');if(!G||!card||!G.fantasyText)return;const one=n=>{const e=n.parentElement;if(!e||/SCRIPT|STYLE|TEXTAREA/.test(e.tagName))return;const t=n.nodeValue;let u=G.fantasyText(t);if(G.isTouch&&G.keysToTouch)u=G.keysToTouch(u);if(u!==t)n.nodeValue=u};
+new MutationObserver(L=>{for(const m of L)for(const a of m.addedNodes){if(a.nodeType===3){one(a);continue}if(a.nodeType!==1)continue;const w=document.createTreeWalker(a,4);let n;while(n=w.nextNode())one(n)}}).observe(card,{childList:true,subtree:true})})();
+/* phones: words at least 14 px in every panel, bigger HUD labels, and 44 px buttons (Polly's rules) */
+(()=>{const G=window.G;if(!G||!G.isTouch)return;const st=document.createElement('style');
+st.textContent=`#bmap label,#mcard label:has(input[type=checkbox]){min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+@media (max-width:700px){.btns .btn{min-width:44px!important;height:44px!important}.score .box .sub{font-size:12px!important}.score #hLives{font-size:12px!important}.wanted .wl,.wanted .wst{font-size:12px!important}}
+@media (max-width:700px) and (max-height:500px){.btns{width:auto!important;gap:3px!important;order:1!important;flex:none}.btns .btn{min-width:42px!important}.score{width:auto!important;flex:1 1 auto}#tcStick{left:240px!important;width:104px!important;height:104px!important}#tcKnob{left:27px!important;top:27px!important}}
+@media (max-width:400px),(max-width:700px) and (max-height:500px){.wanted .wl{max-width:44px;white-space:normal!important;line-height:1!important}}
+@media (max-width:400px){.btns{gap:4px!important}.btns .btn{padding:0 2px!important}}
+@media (min-width:701px) and (max-width:1000px) and (min-height:501px){#bZo,#bZi,#bRc{display:none!important}.btns .btn{min-width:44px!important;height:44px!important}.score{flex-direction:column!important;gap:4px!important;min-width:0}.score .box{min-width:0!important}.hud .cityb,.hud .cityb *{font-size:12px}.wanted .wstars{font-size:14px!important}#tcA{bottom:206px!important}#tcE{bottom:206px!important}#tcF{bottom:290px!important}#tcJ{bottom:284px!important}}
+.tcb small,.tcb span{font-size:12px!important}`;document.head.appendChild(st);
+const card=document.getElementById('mcard');if(!card)return;let due=0;
+const fix=()=>{due=0;const w=document.createTreeWalker(card,4);let n;const L=new Set();while(n=w.nextNode())if(n.textContent.trim())L.add(n.parentElement);
+  const small=[...L].filter(e=>e.tagName!=='OPTION'&&!e.closest('svg')&&parseFloat(getComputedStyle(e).fontSize)<14);for(const e of small)e.style.fontSize='14px'};
+new MutationObserver(()=>{if(!due)due=requestAnimationFrame(fix)}).observe(card,{childList:true,subtree:true});G.readableFix=fix})();
 
 </script>
 <script>
