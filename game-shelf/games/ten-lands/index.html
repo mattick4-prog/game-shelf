@@ -593,7 +593,7 @@ const STORY={
  rats:[M('Fishy Business','Kid, the docks talk and I listen. A delivery van full of "seafood" is parked across town. Bring it to the pier. Don\'t open the back.',[{k:'steal',vt:'van',txt:'Steal the marked delivery van'},{k:'deliver',to:'dock',txt:'Drive the van to the pier'}],5000),
    M('Net Loss','The Velvet crowd keeps three goons on my corner. Make them go away. Cartoon-style, if you know what I mean.',[{k:'kill',n:3,gang:'velvet',txt:'Take out the 3 Velvet goons'},{k:'go',to:'phone',txt:'Call back from any payphone'}],7000),
    M('Low Tide','Last job. Take my boat out, pick up the package at the buoy, bring it back. Easy money.',[{k:'boat',txt:'Get in the boat at the pier'},{k:'go',to:'buoy',txt:'Grab the package at the buoy',veh:1},{k:'go',to:'dock',txt:'Bring it back to the pier',veh:1},{k:'ambush',n:4,gang:'rats',txt:'Double-cross! Mags\' own crew opens fire. Survive!'}],12000,'Mags sold you out to clean her hands. The Velvet Syndicate is suddenly very interested in you.')],
- velvet:[M('Silk Gloves','Darling, a gentleman owes me a car. A supercar, specifically. Fetch it from his driveway and park it at my respray shop. Discreetly.',[{k:'steal',vt:'super',txt:'Steal the marked supercar'},{k:'deliver',to:'paint',txt:'Drop it at the respray shop'}],6000),
+ velvet:[M('Silk Gloves','Darling, a gentleman owes me a car. A supercar, specifically. Fetch it from his yard and park it at my respray shop. Discreetly.',[{k:'steal',vt:'super',txt:'Steal the marked supercar'},{k:'deliver',to:'paint',txt:'Drop it at the respray shop'}],6000),
    M('Collections','The armored truck on its morning route carries my money. Technically. Stop it and bring me what spills out.',[{k:'destroy',vt:'armored',txt:'Stop the armored truck'},{k:'collect',n:4,txt:'Grab the cash bags'}],9000),
    M('Opera Night','One more favor: drive my limo to the opera house. There\'s a guest in the back. Don\'t ask, don\'t slow down.',[{k:'steal',vt:'limo',txt:'Get in the marked limo'},{k:'bomb',min:90,t:40,txt:'Bomb under the seat! Stay above 90 furlongs/h for 40 s'},{k:'deliver',to:'tower',txt:'Get to the opera house'}],15000,'The "guest" was a bomb with your name on it. Lacroix hedged her bets. Tully wants to talk.')],
  kings:[M('Curb Appeal','Kings run Northside. Show me you can drive. Get a police car and bring it to my garage. Siren on, for style.',[{k:'steal',vt:'police',txt:'Steal a police car'},{k:'deliver',to:'garage',txt:'Bring it to the hideout garage'}],6000),
@@ -1105,7 +1105,7 @@ G.mkRoom=(k,pl)=>{const S=G.S,r={k,place:pl,solids:[],spots:[],deco:[]};
     ['pistol','smg','flame','grenade','rocket'].forEach((w,i)=>{const Wd=D.WEAP[w];r.spots.push({x:70+i*100,y:190,r:38,label:Wd.n,sub:Wd.cost+' pts / '+Wd.ammo+' ammo',icon:w,act:p=>buy(Wd.n,Wd.cost,()=>{p.w[w]=(p.w[w]||0)+Wd.ammo;p.cur=w})()})});
     r.spots.push({x:280,y:290,r:38,label:'Body Armor',sub:'1200 pts',icon:'armor',act:p=>buy('Body armor',1200,()=>{p.armor=100})()});r.door={x:235,y:r.h-14,w:90,h:14}}
   else if(k==='diner'){r.w=540;r.h=360;r.floor='#c9b28a';r.title='Night Owl Diner';r.solids.push(box(20,40,330,30,'#b03030',{name:'counter'}));for(let i=0;i<3;i++)r.solids.push(box(400,40+i*90,110,50,'#7a3b2a',{name:'booth'}));
-    r.spots.push({x:100,y:110,r:38,label:'Burger Combo',sub:'+60 health / 120 pts',act:p=>buy('Burger',120,()=>{p.hp=Math.min(100,p.hp+60)})()},{x:260,y:110,r:38,label:'Coffee',sub:'+20 health / 30 pts',act:p=>buy('Coffee',30,()=>{p.hp=Math.min(100,p.hp+20)})()});r.door={x:220,y:r.h-14,w:90,h:14}}
+    r.spots.push({x:100,y:110,r:38,label:'Stew and Bread',sub:'+60 health / 120 pts',act:p=>buy('Stew',120,()=>{p.hp=Math.min(100,p.hp+60)})()},{x:260,y:110,r:38,label:'Hot Cider',sub:'+20 health / 30 pts',act:p=>buy('Cider',30,()=>{p.hp=Math.min(100,p.hp+20)})()});r.door={x:220,y:r.h-14,w:90,h:14}}
   else if(k==='hospital'){r.w=540;r.h=360;r.floor='#dfe6ea';r.title='St. Gauze General';r.solids.push(box(150,60,240,36,'#9fb4c4',{name:'desk'}),box(30,200,90,40,'#ffffff',{name:'gurney'}),box(420,200,90,40,'#ffffff',{name:'gurney'}));
     r.spots.push({x:270,y:140,r:40,label:'Patch me up',sub:'Full health / 300 pts',act:p=>buy('Patched up',300,()=>{p.hp=100})()});r.door={x:220,y:r.h-14,w:90,h:14}}
   else if(k==='police'){r.w=540;r.h=360;r.floor='#8f99a6';r.title='Precinct Lobby';r.solids.push(box(120,60,300,36,'#33415c',{name:'desk'}));
@@ -2174,7 +2174,7 @@ G.wantedInfo=()=>{const h=G.heat||0,s=Math.floor(h),frac=h-s,seen=h>0&&!(G.heatC
 const meter=()=>{if(!mt.box)return;const w=G.wantedInfo();let st,cls,col;
   if(w.h<=0){st='CLEAN';cls='';col='#30d158'}
   else if(w.s<1){st=w.seen?'SUSPICIOUS':'COOLING OFF  '+Math.ceil(w.left)+'s';cls='';col='#ffd60a'}
-  else if(w.seen){st='COPS SEE YOU!';cls='hot';col='#ff453a'}
+  else if(w.seen){st='THE WATCH SEES YOU!';cls='hot';col='#ff453a'}
   else{st='LOSING THEM…  '+Math.ceil(w.left)+'s';cls='lose';col='#5ac8fa'}
   const k=w.s+'|'+st+'|'+Math.round(w.frac*100);if(k===lastK)return;lastK=k;
   mt.stars.forEach((e,i)=>e.classList.toggle('on',i<w.s));mt.bar.style.width=(w.s>=6?100:w.frac*100)+'%';mt.st.textContent=st;mt.st.style.color=col;
@@ -6316,7 +6316,7 @@ const build=(e,z,tier)=>{const zz=e.sc==='X'?otherZ(z):z,dst=roadIn(zz,0,700),he
   case 1:{const vt=pick(cars.concat(['sports','muscle']));st=[{k:'steal',vt,txt:'Boost the marked '+VT[vt].n},{k:'deliver',to:dst,txt:'Deliver it to the drop in '+dn+' (no scratches = bonus)'}];intro='A buyer wants a '+VT[vt].n+'. Clean, quick, quiet.';break}
   case 2:st=[{k:'go',to:here,txt:'Pick up the package'},{k:'go',to:dst,t:60+tt*2,txt:'Drop it in '+dn+' before the clock runs out'}];intro='Package. Don\'t open it. Don\'t be late.';break;
   case 3:st=[{k:'go',to:here,veh:1,txt:'Load the fragile cargo (bring a car)'},{k:'carry',to:dst,txt:'Drive it to '+dn+'. Every crash cracks it'}];intro='It\'s fragile. Very fragile. Drive like your grandma is in the back.';break;
-  case 4:st=[{k:'tail',to:dst,txt:'Tail the marked car. Not too close (80 px), not too far (320 px)'}];intro='Follow them. Find out where they go. Don\'t get made.';break;
+  case 4:st=[{k:'tail',to:dst,txt:'Tail the marked car. Not too close, not too far: stay about 3 to 10 wagons back'}];intro='Follow them. Find out where they go. Don\'t get made.';break;
   case 5:st=[{k:'catch',txt:'Run down the fleeing car and wreck it'}];intro='Somebody skipped out on a debt in a fast car. Stop them, cartoon style.';break;
   case 6:st=[{k:'photo',pts:[roadIn(z),roadIn(z),roadIn(zz)],txt:'Snap 3 photos: stand still 2 s at each marker'}];intro='I need eyes on three spots. Stand still, act natural, click.';break;
   case 7:st=[{k:'go',to:here,txt:'Get to the spot'},{k:'defend',n:3,gang:g,txt:'Hold the spot against 3 waves of '+gn}];intro=gn+' want this corner. Make them change their minds.';break;
