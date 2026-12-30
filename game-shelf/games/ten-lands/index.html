@@ -70,8 +70,8 @@ label.set{display:flex;justify-content:space-between;align-items:center;padding:
 <body>
 <canvas id="game"></canvas>
 <div class="hud" id="hud" style="display:none">
-  <div class="box cityb"><div class="city" id="hCity">Bay City</div><div class="sub" id="hClock">10:00</div></div>
-  <div class="score"><div class="box"><span class="pts" id="hPts">0</span><span class="sub" id="hTarget"> / 60,000</span><span class="mult" id="hMult">x1</span><span class="sub" id="hLives" style="margin-left:10px"></span><div class="bar"><i id="hBar" style="width:0"></i></div></div><div class="box wanted" id="hWanted" title="Wanted level"><div class="wtop"><span class="wl">WANTED</span><span class="wstars" id="wStars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span></div><div class="wbar"><i id="wHeat"></i></div><div class="wst" id="wSt">CLEAN</div></div></div>
+  <div class="box cityb"><div class="city" id="hCity">Gloomharbor</div><div class="sub" id="hClock">10:00</div></div>
+  <div class="score"><div class="box"><span class="pts" id="hPts">0</span><span class="sub" id="hTarget"> / 60,000</span><span class="mult" id="hMult">x1</span><span class="sub" id="hLives" style="margin-left:10px"></span><div class="bar"><i id="hBar" style="width:0"></i></div></div><div class="box wanted" id="hWanted" title="The Watch: how many stars you have"><div class="wtop"><span class="wl">THE WATCH</span><span class="wstars" id="wStars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span></div><div class="wbar"><i id="wHeat"></i></div><div class="wst" id="wSt">CLEAN</div></div></div>
   <div class="btns"><button class="btn" id="bZo" title="Zoom out (-)">−</button><button class="btn" id="bZi" title="Zoom in (+)">+</button><button class="btn" id="bRc" title="Recenter camera (C)">⟳</button><button class="btn" id="bPause" title="Pause (Esc)">❚❚</button><button class="btn" id="bMenu" title="What can I do? (Tab)">☰</button></div>
 </div>
 <div class="prompt" id="prompt"></div>
@@ -710,7 +710,7 @@ G.hurtActor=(a,d,by,ang)=>{if(a.dead)return;a.hp-=d;a.hit=.15;if(a.hp<=0){a.dead
   if(by&&by[0]==='p'){G.S.stats.kills++;if(a.role==='cop'||a.role==='swat'||a.role==='army'){G.award(100,a);G.addHeat(.9)}else{G.award(60,a);if(a.gang)G.respect(a.gang,-5)}G.onActorDown&&G.onActorDown(a,by)}}else a.aggro=1};
 G.hurtPlayer=(p,d,kind)=>{if(p.dead||p.inv>0)return;d*=G.set.diff===0?.6:G.set.diff===2?1.4:1;if(p.armor>0){const ab=Math.min(p.armor,d*.66);p.armor-=ab;d-=ab}p.hp-=d;p.hurt=.25;if(p.hp<=0){p.hp=0;G.die(p,kind)}};
 G.respect=(g,d)=>{const r=G.S.respect;r[g]=clamp((r[g]||0)+d,-100,100)};
-G.addHeat=h=>{if(G.ev.crackdown>0)h*=1.4;const was=Math.floor(G.heat);G.heat=clamp(G.heat+h,0,6.99);G.heatCD=0;if(Math.floor(G.heat)>was&&Math.floor(G.heat)>=1)G.msg('Wanted level '+Math.floor(G.heat)+'!','#ff453a',2)};
+G.addHeat=h=>{if(G.ev.crackdown>0)h*=1.4;const was=Math.floor(G.heat);G.heat=clamp(G.heat+h,0,6.99);G.heatCD=0;if(Math.floor(G.heat)>was&&Math.floor(G.heat)>=1)G.msg('The Watch is after you: '+Math.floor(G.heat)+' star'+(Math.floor(G.heat)>1?'s':'')+'!','#ff453a',2)};
 /* ---------------- players ---------------- */
 G.mkPlayer=(id,x,y)=>{const p={id,x,y,ang:0,step:0,veh:null,hp:100,armor:id===0?G.S.armor||0:0,w:id===0?Object.assign({fist:1},G.S.weapons):{fist:1,pistol:30},cur:'fist',cd:0,inv:2,dead:0,hurt:0,
   cam:{x,y,z:1.2,rot:0,uz:1,px:0,py:0},shirt:id?'#ff9f0a':'#1f6feb',jacket:id?'#5a2a00':'#14213d',bust:0,stillT:0,lastX:x,lastY:y};p.cur=G.bestW(p);return p};
@@ -1111,7 +1111,7 @@ G.mkRoom=(k,pl)=>{const S=G.S,r={k,place:pl,solids:[],spots:[],deco:[]};
   else if(k==='hospital'){r.w=540;r.h=360;r.floor='#dfe6ea';r.title='St. Gauze General';r.solids.push(box(150,60,240,36,'#9fb4c4',{name:'desk'}),box(30,200,90,40,'#ffffff',{name:'gurney'}),box(420,200,90,40,'#ffffff',{name:'gurney'}));
     r.spots.push({x:270,y:140,r:40,label:'Patch me up',sub:'Full health / 300 pts',act:p=>buy('Patched up',300,()=>{p.hp=100})()});r.door={x:220,y:r.h-14,w:90,h:14}}
   else if(k==='police'){r.w=540;r.h=360;r.floor='#8f99a6';r.title='Precinct Lobby';r.solids.push(box(120,60,300,36,'#33415c',{name:'desk'}));
-    r.spots.push({x:270,y:140,r:40,label:'Pay your fines',sub:'Clears wanted level / 1500 per star',act:p=>{const s=Math.ceil(G.heat);if(!s){G.msg('You are not wanted. Yet.','#aaa');return}buy('Fines paid',1500*s,()=>{G.heat=0;G.clearLaw()})()}});r.door={x:220,y:r.h-14,w:90,h:14}}
+    r.spots.push({x:270,y:140,r:40,label:'Pay your fines',sub:'Clears your stars / 1500 per star',act:p=>{const s=Math.ceil(G.heat);if(!s){G.msg('You are not wanted. Yet.','#aaa');return}buy('Fines paid',1500*s,()=>{G.heat=0;G.clearLaw()})()}});r.door={x:220,y:r.h-14,w:90,h:14}}
   else if(k==='station'){r.w=600;r.h=380;r.floor='#b8b0a0';r.title='Central Station';r.solids.push(box(40,40,520,30,'#5a4a3a',{name:'windows'}),box(80,200,140,26,'#6b4f35',{name:'bench'}),box(380,200,140,26,'#6b4f35',{name:'bench'}));
     r.spots.push({x:140,y:110,r:40,label:'Caravan coach tickets',sub:'500 pts',act:p=>G.travelMenu('train',p)},{x:300,y:110,r:40,label:'Airport shuttle',sub:'1500 pts, any unlocked city',act:p=>G.travelMenu('plane',p)},{x:460,y:110,r:40,label:'Freight yard',sub:'Hop a freight train and rob it',act:p=>G.travelMenu('freight',p)});r.door={x:255,y:r.h-14,w:90,h:14}}
   r.solids.push(box(-20,-20,r.w+40,20),box(-20,r.h,r.door.x+20,20),box(r.door.x+r.door.w,r.h,r.w-r.door.x-r.door.w+20,20),box(-20,0,20,r.h),box(r.w,0,20,r.h));return r};
@@ -1372,14 +1372,14 @@ const warn=(t)=>G.msg(t,'#ff9f0a',2.2);
 /* things dropped on top of people or cars hurt them (and ruin marked mission cars) */
 const squash=(o,by,what)=>{let hit=0;for(const q of G.crit.slice())if(hyp(q.x-o.x,q.y-o.y)<24){G.killPed(q,by,'car',0);hit++}for(const v of G.vehs)if(hyp(v.x-o.x,v.y-o.y)<30&&!VT[v.t].air){G.dmgVeh(v,45,by);hit++;if(v.mark)warn('You dropped '+what+' on the mission vehicle!')}if(hit&&G.copsNear(o,450))G.addHeat(.6);return hit};
 const oldAdd=G.addProp;G.addProp=(k,x,y,o)=>{const p=oldAdd(k,x,y,o);if((k==='block'||k==='dirt')&&o&&o.life){const by='p0';squash(p,by,k==='block'?'concrete':'dirt');
-    if(TC.isRoadV(G.tile(x,y))&&G.copsNear(p,500)){G.addHeat(.8);warn('Obstructing a road in front of cops: wanted level up')}}return p};
+    if(TC.isRoadV(G.tile(x,y))&&G.copsNear(p,500)){G.addHeat(.8);warn('Obstructing a road in front of cops: one more star')}}return p};
 const oldSmash=G.smash;G.smash=(p,by)=>{if(!p.gone&&by&&by[0]==='p'&&(p.k==='crate'||p.k==='fence'||p.k==='bin')){const g=G.turfOf(p.x,p.y);if(g&&R()<.5){G.respect(g,-3);if((G.S.respect[g]||0)<-20)warn(D.GANGS[g].n+' are getting angry about the property damage')}if(G.copsNear(p,400)){G.addHeat(.25)}}oldSmash(p,by)};
 const prev=G.vehAction;G.vehAction=(p,v)=>{const t=v.t,now=G.time;
   if(t==='ice'){if(now-(v.lastJ||-99)<12){warn('Neighbors complain about the jingle - noise ticket (-200)');G.S.pts[G.S.city]=Math.max(0,G.S.pts[G.S.city]-200);for(const q of G.crit)if(hyp(q.x-v.x,q.y-v.y)<200){q.say=pick(['Not AGAIN!','Turn it off!','My ears!']);q.sayT=1.4}if(G.copsNear(v,500))G.addHeat(.3)}v.lastJ=now}
   if((t==='police'||t==='swat'||t==='ambulance'||t==='fire')&&!v.siren&&G.copsNear(v,450)&&!(G.job&&G.jobFor(v)===G.job.k)){G.addHeat(.4);warn('Cops spot a stolen emergency vehicle running its siren')}
   if(t==='heli'&&!v.spot&&G.heat>0)warn('Careful: the spotlight shows the cops exactly where you are');
   if(t==='drone'){const j=G.job;if(j&&j.k==='drone'&&j.carry){const tg=j.targets.find(q=>!q.done);if(!tg||hyp(tg.x-v.x,tg.y-v.y)>=60){j.carry=0;G.puff(v,'#a0784a',8,80);for(const q of G.crit)if(hyp(q.x-v.x,q.y-v.y)<30){q.hop=q.hopT=.5;q.vx=60;q.vy=0;q.say='OW! A box?!';q.sayT=1.4}G.S.pts[G.S.city]=Math.max(0,G.S.pts[G.S.city]-250);warn('Package dropped in the wrong place - customer refund (-250). Go back to the diner.');return}}}
-  if(t==='tow'&&!v.towing){prev(p,v);const o=v.towing;if(o){if(o.wasCop||o.t==='police'||o.t==='swat'){G.addHeat(1.5);warn('You towed a police car. Bold. Wanted level up.')}const g=G.gangsHere().find(g=>D.GANGS[g].col===o.col);if(g){G.respect(g,-15);warn('That was a '+D.GANGS[g].n+' ride. They noticed.')}}return}
+  if(t==='tow'&&!v.towing){prev(p,v);const o=v.towing;if(o){if(o.wasCop||o.t==='police'||o.t==='swat'){G.addHeat(1.5);warn('You towed a police car. Bold. One more star.')}const g=G.gangsHere().find(g=>D.GANGS[g].col===o.col);if(g){G.respect(g,-15);warn('That was a '+D.GANGS[g].n+' ride. They noticed.')}}return}
   if((t==='sports'||t==='super'||t==='muscle'||t==='gold'||v.up.nitro)&&(v.nitroCd||0)<=0&&v.hp<v.maxhp*.35){prev(p,v);if(R()<.5){v.burn=3;warn('Nitro on a wrecked engine - it caught fire!')}return}
   prev(p,v)};
 /* continuous downsides */
@@ -1388,7 +1388,7 @@ const prevFx=G.stepVehFx;G.stepVehFx=dt=>{prevFx(dt);for(const p of G.P){const v
   if(v.t==='heli'&&v.spot){if(G.heat>0)G.heatCD=0;for(const s of G.props)if(s.k==='stash'&&!s.warned&&s.gone&&hyp(s.x-v.x,s.y-v.y)<120){s.warned=1;const g=G.turfOf(s.x,s.y);if(g&&R()<.6){G.respect(g,-8);for(let i=0;i<2;i++)G.mkActor('gang',s.x+(R()-.5)*80,s.y+(R()-.5)*80,{gang:g,aggro:1});warn('That stash belonged to the '+D.GANGS[g].n+'. Their guards are coming!')}}}
   if(v.smoke)G.dmgVeh(v,dt*1.2,null);
   if(v.towing){v.spd=Math.min(v.spd,VT[v.t].top*.7)}
-  if(v.hose>0){for(const a of G.actors)if(!a.dead&&(a.role==='cop'||a.role==='swat')&&a.stun>0&&!a.hosed){a.hosed=1;G.addHeat(.5);warn('You hosed a cop. Wanted level up.')}}}};
+  if(v.hose>0){for(const a of G.actors)if(!a.dead&&(a.role==='cop'||a.role==='swat')&&a.stun>0&&!a.hosed){a.hosed=1;G.addHeat(.5);warn('You hosed a cop. One more star.')}}}};
 /* monster truck landings hurt your own truck a bit; crushing watchman cars is a big deal */
 const prevLand=G.land;G.land=v=>{prevLand(v);if(v.t==='monster'&&G.P.some(p=>p.veh===v)){G.dmgVeh(v,6,null);for(const o of G.vehs)if(o!==v&&o.ai==='cop'&&hyp(o.x-v.x,o.y-v.y)<34){G.addHeat(1)}}};
 })();
@@ -1544,18 +1544,20 @@ G.drawCut=(vp,p)=>{const cu=p.cut,v=cu.v,k=Math.min(1,cu.t/cu.dur),t=G.time;c.sa
   c.restore()};
 /* ---------------- per-player HUD ---------------- */
 const icon={fist:'FISTS',pistol:'PISTOL',smg:'SMG',rocket:'ROCKETS',flame:'FLAMER',grenade:'GRENADES'};
+/* sideways phones: the stick has the corner under the left thumb, the weapon and ride panels stand beside it */
+G.panX=()=>G.touchUI&&!G.two&&innerHeight<=500&&innerWidth>innerHeight?innerWidth<=700?114:132:0;
 G.drawHud=(vp,p)=>{const x0=vp.x,y0=vp.y,w=vp.w,h=vp.h,t=G.time;c.save();c.beginPath();c.rect(vp.x,vp.y,vp.w,vp.h);c.clip();
   /* wanted: shown in the top HUD meter (streetcrime.js) */
   /* bars */
-  const bx=x0+16,by=y0+h-70;c.fillStyle='rgba(10,10,14,.75)';rr(c,bx-6,by-28,230,86,8);c.fill();
+  const bx=x0+16+G.panX(),by=y0+h-70;c.fillStyle='rgba(10,10,14,.75)';rr(c,bx-6,by-28,230,86,8);c.fill();
   c.fillStyle='#fff';c.font='bold 13px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.textAlign='left';c.fillText((G.two?'P'+(p.id+1)+'  ':'')+icon[p.cur]+(p.cur!=='fist'?'  '+(p.w[p.cur]||0):''),bx,by-10);
   c.fillStyle='#333';c.fillRect(bx,by,210,10);c.fillStyle=p.hp>30?'#30d158':'#ff453a';c.fillRect(bx,by,210*p.hp/100,10);c.fillStyle='#333';c.fillRect(bx,by+16,210,8);c.fillStyle='#5ac8fa';c.fillRect(bx,by+16,210*p.armor/100,8);
   c.font='10px sans-serif';c.fillStyle='#ccc';c.fillText('HEALTH',bx,by+38);c.fillText('ARMOR',bx+60,by+38);
   /* vehicle */
-  if(p.veh&&G.touchUI&&!G.two){/* phones: over the weapon panel, clear of the map and the buttons */const v=p.veh,V=VT[v.t],px=x0+10,py=y0+h-146,pw=Math.min(226,w*.56);c.fillStyle='rgba(20,13,7,.9)';rr(c,px,py,pw,44,8);c.fill();c.textAlign='left';c.fillStyle='#f8eed6';c.font='bold 12px "Palatino Linotype",Georgia,serif';let nm=V.n;const sp='speed '+Math.round(Math.abs(v.spd)*G.KMH);while(nm.length>4&&c.measureText(nm).width>pw-84)nm=nm.slice(0,-1);c.fillText(nm===V.n?nm:nm+'…',px+8,py+15);c.textAlign='right';c.fillText(sp,px+pw-8,py+15);c.fillStyle='#333';c.fillRect(px+8,py+21,pw-16,6);c.fillStyle=v.hp/v.maxhp>.35?'#ffd60a':'#ff453a';c.fillRect(px+8,py+21,(pw-16)*Math.max(0,v.hp)/v.maxhp,6)}
+  if(p.veh&&G.touchUI&&!G.two){/* phones: over the weapon panel, clear of the map and the buttons */const v=p.veh,V=VT[v.t],px=x0+10+G.panX(),py=y0+h-146,pw=Math.min(226,w*.56);c.fillStyle='rgba(20,13,7,.9)';rr(c,px,py,pw,44,8);c.fill();c.textAlign='left';c.fillStyle='#f8eed6';c.font='bold 12px "Palatino Linotype",Georgia,serif';let nm=V.n;const sp='speed '+Math.round(Math.abs(v.spd)*G.KMH);while(nm.length>4&&c.measureText(nm).width>pw-84)nm=nm.slice(0,-1);c.fillText(nm===V.n?nm:nm+'…',px+8,py+15);c.textAlign='right';c.fillText(sp,px+pw-8,py+15);c.fillStyle='#333';c.fillRect(px+8,py+21,pw-16,6);c.fillStyle=v.hp/v.maxhp>.35?'#ffd60a':'#ff453a';c.fillRect(px+8,py+21,(pw-16)*Math.max(0,v.hp)/v.maxhp,6)}
   else if(p.veh){const v=p.veh,V=VT[v.t];const vx=x0+w/2;c.fillStyle='rgba(10,10,14,.75)';rr(c,vx-150,y0+h-62,300,48,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font='bold 14px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.fillText(V.n+'   ·   speed '+Math.round(Math.abs(v.spd)*G.KMH),vx,y0+h-42);
     c.fillStyle='#333';c.fillRect(vx-120,y0+h-34,240,7);c.fillStyle=v.hp/v.maxhp>.35?'#ffd60a':'#ff453a';c.fillRect(vx-120,y0+h-34,240*Math.max(0,v.hp)/v.maxhp,7);
-    if(G.radioOn!==false&&G.radio&&G.radio.line&&!V.water&&!V.air){c.font='12px sans-serif';c.fillStyle='#5ac8fa';const st=G.station();c.fillText('📻 '+st.n+'  -  '+G.radio.line.slice(0,90),vx,y0+h-74)}}
+    if(G.radioOn!==false&&G.radio&&G.radio.line&&!V.water&&!V.air){c.font='12px sans-serif';c.fillStyle='#5ac8fa';const st=G.station();c.fillText('📯 '+st.n+'  -  '+G.radio.line.slice(0,90),vx,y0+h-74)}}
   /* objective */
   const m=G.mission;let obj=null;if(m&&m.step){obj=m.step.txt;if(m.timer>0)obj+='   ⏱ '+Math.ceil(m.timer)+'s';if(m.step.k==='bomb'&&m.st)obj+='   ⏱ '+Math.ceil(m.st.b||m.step.t)+'s'}else if(G.job){const j=G.job;obj=j.gig?G.GIGS[j.k].n.toUpperCase()+'  round '+(j.lvl+1)+'  ·  '+(j.targets?j.targets.filter(q=>q.done).length+'/'+j.targets.length:'')+(j.k==='drone'?(j.carry?'  ·  drop it':'  ·  pick up at diner'):'')+'   ⏱ '+Math.ceil(j.t)+'s':{taxi:'TAXI',amb:'AMBULANCE',fire:'FIRE',vig:'VIGILANTE'}[j.k]+' level '+j.lvl+'  ·  '+(j.stage==='drop'?'Drop off':'Pick up')+'   ⏱ '+Math.ceil(j.t)+'s'}
   else if(G.act){const a=G.act;obj=a.k==='race'?'RACE  checkpoint '+(a.cp+1)+'/'+a.cps.length:a.k==='derby'?'DERBY  '+a.cars.filter(c=>!(c.wreck||c.hp<=0)).length+' left  ⏱ '+Math.ceil(a.t):a.k==='rampage'?'RAMPAGE  '+a.kills+'/'+a.n+'  ⏱ '+Math.ceil(a.t):a.k==='smuggle'?'SMUGGLER RUN  ⏱ '+Math.ceil(a.t):''}
@@ -1672,7 +1674,7 @@ ui.drawer=(page)=>{const S=G.S,p=G.P[0],C=D.CITIES[S.city];ui.dismissable=1;let 
     const rp=G.pickups.filter(k=>k.k==='rampage'&&!k.gone);rp.forEach(k=>T2('Rampage token','Red skull: grab it for a timed rampage',dist(k)+' m',()=>setGps(k,'Rampage')));
     T2('Armored truck','Track a cash truck in traffic. Stop it, grab the bags. (Brings heat.)','Spawns a target',()=>{ui.close();G.spawnArmored(false)});
     const rm=G.M.ramps.find(r=>!S.jumps[S.city+':'+Math.round(r.x)+','+Math.round(r.y)]);T2('Stunt jumps',Object.keys(S.jumps).filter(k=>k.startsWith(S.city+':')).length+'/'+G.M.ramps.length+' unique jumps here',rm?'Nearest new ramp: '+dist(rm)+' m':'All done!',()=>rm&&setGps(rm,'Stunt ramp'))}
-  if(page==='places'){title='Services';for(const pl of G.places||[])T2(pl.label,{paint:'Drive in: new color, cops lose you (250, or 1000 when wanted)',wash:'Drive in: full repair, keeps your paint, 10 min clean-car bonus (100)',tow:'Drive in: crush the car for points',garage:'Your hideout: walk in, or drive in to store a car',news:'Walk in: weapons and armor',pizza:'Walk in: heal up',hospital:'Walk in: full heal. You respawn here.',police:'Walk in: pay fines to clear your wanted level',depot:'Walk in: trains, planes, freight robbery',fire:'Fire trucks parked outside'}[pl.k]||'',dist(pl.out)+' m - tap for GPS',()=>setGps(pl.out,pl.label))}
+  if(page==='places'){title='Services';for(const pl of G.places||[])T2(pl.label,{paint:'Drive in: new color, cops lose you (250, or 1000 when wanted)',wash:'Drive in: full repair, keeps your paint, 10 min clean-car bonus (100)',tow:'Drive in: crush the car for points',garage:'Your hideout: walk in, or drive in to store a car',news:'Walk in: weapons and armor',pizza:'Walk in: heal up',hospital:'Walk in: full heal. You respawn here.',police:'Walk in: pay fines to clear your stars',depot:'Walk in: trains, planes, freight robbery',fire:'Fire trucks parked outside'}[pl.k]||'',dist(pl.out)+' m - tap for GPS',()=>setGps(pl.out,pl.label))}
   if(page==='travel'){title='Travel';const st=G.placeOf('depot');T2('Central Station','Caravan coaches ('+G.travelCost.train+' gold) and wyvern flights ('+G.travelCost.plane+' gold) to open cities',dist(st.out)+' m',()=>setGps(st.out,'Station'));if(G.ferry)T2('Ferry pier','Ships to other coastal cities ('+G.travelCost.ferry+' gold)',dist(G.ferry)+' m',()=>setGps(G.ferry,'Ferry'));T2('Highway on-ramp','Drive in with any car - arrive with it. Free.',dist(G.hwy)+' m',()=>setGps(G.hwy,'Highway'));
     D.CITIES.forEach((c,i)=>T2(c.n,c.tag,i===S.city?'You are here':S.unlocked.includes(i)?(S.cleared.includes(i)?'Cleared':'Open'):'Locked - clear more cities',()=>{},true))}
   if(page==='progress'){title='Progress';const gs=C.gangs;const rows=gs.map(g=>{const r=S.respect[g]||0;return`<div class="it"><span><b style="color:${D.GANGS[g].col}">${esc(D.GANGS[g].n)}</b> <small>jobs ${S.mis[g]||0}/${G.chain(g).length}</small></span><span class="resp"><i style="left:${r<0?50+r/2:50}%;width:${Math.abs(r)/2}%;background:${r<0?'#ff453a':'#30d158'}"></i></span></div>`}).join('');
@@ -1682,7 +1684,7 @@ ui.drawer=(page)=>{const S=G.S,p=G.P[0],C=D.CITIES[S.city];ui.dismissable=1;let 
   bind('.tile',el=>{const t=tiles[+el.dataset.i];if(t.off)return;t.fn()});bind('#bk',()=>ui.drawer());bind('#cl',()=>ui.close())};
 /* ---------- HUD + prompts ---------- */
 const hud={city:$('hCity'),clock:$('hClock'),pts:$('hPts'),tgt:$('hTarget'),mult:$('hMult'),lives:$('hLives'),bar:$('hBar')},prompt=$('prompt');let hudT=0;
-ui.hud=()=>{const S=G.S,C=D.CITIES[S.city];hud.city.textContent=C.n;const h=Math.floor(S.tod),m=Math.floor((S.tod%1)*60);hud.clock.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'  ·  '+({clear:'clear',rain:'rain',fog:'fog',snow:'snow',dust:'dust storm'}[G.ev.storm>0?'rain':G.weather]||'')+(G.radio?'  ·  📻 '+G.station().n:'');
+ui.hud=()=>{const S=G.S,C=D.CITIES[S.city];hud.city.textContent=C.n;const h=Math.floor(S.tod),m=Math.floor((S.tod%1)*60);hud.clock.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'  ·  '+({clear:'clear',rain:'rain',fog:'fog',snow:'snow',dust:'dust storm'}[G.ev.storm>0?'rain':G.weather]||'')+(G.radio?'  ·  📯 '+G.station().n:'');
   hud.pts.textContent=fmt(S.pts[S.city]);hud.tgt.textContent=' / '+fmt(C.target);hud.mult.textContent='x'+G.mult();hud.lives.textContent='♥'.repeat(Math.max(0,Math.min(8,S.lives)));hud.bar.style.width=Math.min(100,S.pts[S.city]/C.target*100)+'%';
   /* context prompt */
   const p=G.P[0];let t='';if(G.set.hints&&p&&!p.dead&&!p.cut){if(p.room){}else if(p.veh){const v=p.veh;if(G.jobFor(v)&&!G.job){const k=G.jobFor(v);t='<b>J</b> start '+({taxi:'taxi shift',amb:'ambulance shift',fire:'firefighter shift',vig:'vigilante patrol'}[k]||G.GIGS[k].n.toLowerCase())+'  ·  <b>F</b> '+(VT[v.t].actN||'action')}const a=(G.acts||[]).find(a=>hyp(a.x-p.x,a.y-p.y)<70);if(a&&!G.act)t='<b>J</b> start '+a.label.toLowerCase()}
@@ -1694,7 +1696,7 @@ ui.hud=()=>{const S=G.S,C=D.CITIES[S.city];hud.city.textContent=C.n;const h=Math
 G.onKey=(k,e)=>{if(G.mode!=='play')return;if(ui.isOpen()){if(k==='Escape'&&ui.dismissable)ui.close();return}
   if(k==='Escape'||k==='KeyP')ui.pause();if(k==='Tab'){e.preventDefault();ui.drawer()}
   if(k==='KeyJ'){const p=G.P[0];if(p.room)return;const a=(G.acts||[]).find(a=>hyp(a.x-p.x,a.y-p.y)<70);if(a){G.useAct(p)}else if(G.job)G.endJob('clocked out');else G.startJob(p)}
-  if(k==='KeyR'){G.radio.st=(G.radio.st+1)%4;G.radioOn=G.radio.st<3;G.radio.st%=4;if(G.radio.st===3){G.radioOn=false;G.msg('Radio off','#aaa',1.2)}else{G.radio.t=.5;G.msg('📻 '+G.station().n+' - '+G.station().dj,'#5ac8fa',2)}}
+  if(k==='KeyR'){G.radio.st=(G.radio.st+1)%4;G.radioOn=G.radio.st<3;G.radio.st%=4;if(G.radio.st===3){G.radioOn=false;G.msg('Radio off','#aaa',1.2)}else{G.radio.t=.5;G.msg('📯 '+G.station().n+' - '+G.station().dj,'#5ac8fa',2)}}
   if(k==='KeyC'){const c=G.P[0].cam;c.px=c.py=0;c.rot=0;c.uz=1}if(k==='Equal'||k==='NumpadAdd')G.P[0].cam.uz=clamp(G.P[0].cam.uz*1.15,.4,2.5);if(k==='Minus'||k==='NumpadSubtract')G.P[0].cam.uz=clamp(G.P[0].cam.uz/1.15,.4,2.5)};
 G.radioOn=true;
 $('bMenu').onclick=()=>{G.audio();G.mode==='play'&&ui.drawer()};$('bPause').onclick=()=>{G.mode==='play'&&ui.pause()};$('bZi').onclick=()=>G.P[0]&&(G.P[0].cam.uz=clamp(G.P[0].cam.uz*1.2,.4,2.5));$('bZo').onclick=()=>G.P[0]&&(G.P[0].cam.uz=clamp(G.P[0].cam.uz/1.2,.4,2.5));$('bRc').onclick=()=>{const c=G.P[0].cam;c.px=c.py=0;c.rot=0;c.uz=1};
@@ -1763,13 +1765,13 @@ const compass=(dx,dy)=>['east','south-east','south','south-west','west','north-w
 let briefKeys=null;
 ui.brief=(o,accept,decline)=>{ui.dismissable=0;G.sfx.ring();const def=o.def;
   const steps=def?def.steps.map(s=>`<li>${esc(s.txt)}${s.t&&!G.holdStep(s.k)?`<small>⏱ ${s.t}s</small>`:''}</li>`).join(''):'';
-  ui.open(`<div style="border-left:6px solid ${o.col};padding-left:14px"><div class="sub bhead" style="color:${o.col};font-weight:800">${esc(o.icon||'🗿')} ${esc(o.kicker||'A STONE IS SPEAKING')}  ·  ${esc(o.step)}</div><h2>${esc(o.title)}</h2><p>"${esc(o.text)}"</p>
+  ui.open(`<div style="border-left:6px solid ${o.col};padding-left:14px"><div class="sub bhead" style="color:${o.col};font-weight:800">${esc(o.icon||'🗿')} ${esc(o.kicker||'A STONE IS SPEAKING')}  ·  ${esc(o.step)}</div><h2>${esc(o.title)}</h2>${G.warnTop?G.warnTop(o.result):''}<p>"${esc(o.text)}"</p>
    <div class="bfacts"><div><small>WHO</small>${esc(o.from)}</div><div><small>WHERE</small>${esc(o.where||(def?whereOf(def):''))}</div><div><small>REWARD</small>${typeof o.pts==='number'?G.payHtml(o.pts):'<b style="color:var(--acc)">'+esc(o.pts)+'</b>'}</div>${o.result&&o.result.length?`<div style="grid-column:1/-1"><small>RESULT</small>${G.standHtml(o.result)}</div>`:''}${def?G.fightHtml(def):''}${G.whyOf&&G.whyOf(o)?`<div style="grid-column:1/-1"><small>WHY DO IT</small>${esc(G.whyOf(o))}</div>`:''}<div><small>TIME LIMIT</small>${esc(o.time||(def?timeOf(def):'None'))}</div></div>
    ${steps||o.stepsHtml?`<div class="sub" style="font-weight:800;letter-spacing:.08em">WHAT YOU DO</div><ol class="steps">${steps||o.stepsHtml}</ol>`:''}</div>
    <div class="row"><button class="b p" id="ok">✔ Accept <span class="keyhint" style="color:#333">Y</span></button><button class="b" id="no">✖ Decline <span class="keyhint">N</span></button>${def&&G.fightInfo(def)&&!G.fightInfo(def).ready?'<button class="b" id="toArm">🧭 Armory first</button>':''}</div>`);G.bindArmory(o.title,()=>decline&&decline());
   const yes=()=>{briefKeys=null;ui.close();accept()},no=()=>{briefKeys=null;ui.close();decline&&decline()};briefKeys={yes,no};bindC('#ok',yes);bindC('#no',no)};
 addEventListener('keydown',e=>{if(!briefKeys||!ui.isOpen())return;if(e.code==='KeyY'||e.code==='Enter'&&!e.repeat){e.preventDefault();briefKeys.yes()}else if(e.code==='KeyN'||e.code==='Escape'){briefKeys.no()}});
-const _close=ui.close;ui.close=()=>{briefKeys=null;_close()};
+const _close=ui.close;ui.close=()=>{briefKeys=null;_close();if(failOpen){failOpen=0;G.retryDue=0}};
 
 /* speaking stone + raid board now pass the full mission definition to the briefing */
 G.answerPhone=(p,ph)=>{const i=G.M.phones.indexOf(ph);if(i<0)return false;if(!G.ringing(i)){G.msg('Dial tone. Nobody has work for you here.','#aaa',1.5);return true}
@@ -1787,10 +1789,10 @@ const _complete=G.completeMission;G.completeMission=()=>{const m=G.mission;if(!m
     setTimeout(()=>G.msg('📞 Payphones ring when someone has work. Follow the top line to one and press E.','#5ac8fa',7),2600);if(G.set.autosave)G.save(true);return}
   const before=G.S.pts[G.S.city];_complete();logIt(m.def.title,'Complete',1,G.S.pts[G.S.city]-before)};
 const FAILTXT={'Out of time':'You ran out of time','The car is wrecked':'The car was wrecked','No boats here':'There was no boat nearby','BOOM. Too slow.':'You drove too slowly and the bomb went off'};
-let failCard=null;
+let failCard=null,failOpen=0;
 const _fail=G.failMission;G.failMission=why=>{const m=G.mission;if(!m)return;let w=FAILTXT[why]||why||'Something went wrong';_fail(w);G.big('MISSION FAILED',w,'#ff453a',3.5);logIt(m.def.title,'Failed: '+w,0);
-  G.failAt=performance.now();clearTimeout(failCard);failCard=setTimeout(()=>{if(G.mode!=='play'||G.mission)return;G.autoBox(()=>G.whenCalm(()=>{if(G.mission||ui.isOpen())return;ui.dismissable=1;ui.open(`<h2 style="color:var(--hot)">Mission failed</h2><p><b>${esc(m.def.title)}</b>: ${esc(w)}.</p><p class="sub">${/knocked out/.test(w)&&G.lastKO?esc('You were knocked out by '+G.lastKO.by+'. It cost you one heart ♥. Tip: '+G.lastKO.tip):/knocked out/.test(w)?'It cost you one heart ♥.':'You lose only time.'} Try again now, or come back later${m.def.quest?' to the purple light':m.g==='side'?'':' to the same payphone'}.</p><div class="row"><button class="b p" id="rt">↻ Retry now</button><button class="b" id="ok">OK</button></div>`);
-    bindC('#rt',()=>{ui.close();if(!G.mission)G.startMission(m.def,m.g)});bindC('#ok',()=>ui.close())},'fail'))},1900)};
+  G.failAt=performance.now();G.retryDue=1;clearTimeout(failCard);const show=()=>{if(G.mode!=='play'||G.mission){G.retryDue=0;return}G.autoBox(()=>G.whenCalm(()=>{if(G.mission){G.retryDue=0;return}if(ui.isOpen()){failCard=setTimeout(show,800);return}failOpen=1;ui.dismissable=1;ui.open(`<h2 style="color:var(--hot)">Mission failed</h2><p><b>${esc(m.def.title)}</b>: ${esc(w)}.</p><p class="sub">${/knocked out/.test(w)&&G.lastKO?esc('You were knocked out by '+G.lastKO.by+'. It cost you one heart ♥. Tip: '+G.lastKO.tip):/knocked out/.test(w)?'It cost you one heart ♥.':'You lose only time.'} Try again now, or come back later${m.def.quest?' to the purple light':m.g==='side'?'':' to the same payphone'}.</p><div class="row"><button class="b p" id="rt">↻ Retry now</button><button class="b" id="ok">OK</button></div>`);
+    bindC('#rt',()=>{ui.close();if(!G.mission)G.startMission(m.def,m.g)});bindC('#ok',()=>ui.close())},'fail'))};failCard=setTimeout(show,1900)};
 const _die=G.die;G.die=(p,kind)=>{const was=p.dead;_die(p,kind);if(!was&&p.dead&&p.id===0&&G.mission)G.failMission('You were knocked out')};
 
 /* ---------- objective info (mission, job, gig, activity, or idle suggestion) ---------- */
@@ -1800,7 +1802,7 @@ const nearestRinging=p=>{let b=null,bd=1e9;G.M.phones.forEach((ph,i)=>{if(!G.rin
 G.objInfo=p=>{p=p||G.P[0];if(!p)return null;const g=G.gpsTarget();const d=g?hyp(g.x-p.x,g.y-p.y):null;const m=G.mission;
   if(m&&m.step){const s=m.step,n=m.def.steps.length;let txt=s.txt,extra='';const st=m.st||{};
     if((s.k==='kill'||s.k==='ambush')&&st.list)extra=' ('+st.list.filter(a=>!a.dead).length+' left)';if(s.k==='wreck'&&st.list)extra=' ('+st.list.filter(v=>!(v.wreck||v.hp<=0)).length+' left)';
-    if(s.k==='collect')extra=' ('+G.pickups.filter(k=>k.k==='cash'&&k.mk&&!k.gone).length+' left)';if(s.k==='hack')extra=' ('+Math.max(0,Math.ceil(s.t-(st.hold||0)))+'s more)';if(s.k==='wait')extra=' ('+Math.max(0,Math.ceil(s.t-(st.w||0)))+'s more in the zone)';if(s.k==='lose')extra=' (wanted level '+Math.ceil(G.heat)+')';
+    if(s.k==='collect')extra=' ('+G.pickups.filter(k=>k.k==='cash'&&k.mk&&!k.gone).length+' left)';if(s.k==='hack')extra=' ('+Math.max(0,Math.ceil(s.t-(st.hold||0)))+'s more)';if(s.k==='wait')extra=' ('+Math.max(0,Math.ceil(s.t-(st.w||0)))+'s more in the zone)';if(s.k==='lose')extra=' ('+Math.ceil(G.heat)+' star'+(Math.ceil(G.heat)===1?'':'s')+' left)';
     let timer=m.timer>0?m.timer:0,t0=m.timer0||timer;if(s.k==='bomb'){timer=st.b||s.t;t0=s.t;extra=' (stay above speed '+s.min+'!)'}
     return{head:(m.g==='tutorial'?'TUTORIAL ':'')+'STEP '+(m.si+1)+'/'+n,txt:txt+extra,d,g,col:'#ffd60a',timer,t0,title:m.def.title}}
   const j=G.job;if(j){let head,txt;
@@ -1836,7 +1838,7 @@ G.drawObjective=(c,vp,x0,y0,w,h,p)=>{const t=G.time,o=G.objInfo(p);
       const top=Math.max(G.objB||0,G.hudB||0,G.coachB||0),ax=sx+Math.cos(a)*r,ay=Math.max(top+26,sy+Math.sin(a)*r);c.save();c.translate(ax,ay);c.rotate(a);c.scale(pul,pul);c.shadowColor=g.col;c.shadowBlur=12;c.fillStyle=g.col;c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.moveTo(26,0);c.lineTo(-12,-18);c.lineTo(-4,0);c.lineTo(-12,18);c.closePath();c.fill();c.shadowBlur=0;c.stroke();c.restore();
       const lx=ay<=top+27?ax+(Math.cos(a)<0?-48:48):sx+Math.cos(a)*(r+40),ly=ay<=top+27?ay:sy+Math.sin(a)*(r+40);c.font='bold 13px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#000';c.strokeText(M(d)+' m',lx,ly);c.fillStyle='#fff';c.fillText(M(d)+' m',lx,ly)}}
   /* car health label under the speed bar */
-  if(p.veh&&G.carStage){const v=p.veh,f=Math.max(0,v.hp)/v.maxhp,cs=G.carStage(v);c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=f>.6?'#30d158':f>.3?'#ffd60a':'#ff453a';(G.touchUI&&!G.two?t=>{t=G.fantasyText(t);while(t.length>8&&c.measureText(t).width>210)t=t.slice(0,-1);c.fillText(t,123,y0+h-107)}:t=>c.fillText(t,x0+w/2,y0+h-17))('RIDE HEALTH '+Math.round(f*100)+'%'+(cs?'  ·  '+cs:''),G.touchUI&&!G.two?123:x0+w/2,G.touchUI&&!G.two?y0+h-107:y0+h-17);c.restore()}
+  if(p.veh&&G.carStage){const v=p.veh,f=Math.max(0,v.hp)/v.maxhp,cs=G.carStage(v);c.save();c.font='bold 10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=f>.6?'#30d158':f>.3?'#ffd60a':'#ff453a';(G.touchUI&&!G.two?t=>{t=G.fantasyText(t);while(t.length>8&&c.measureText(t).width>210)t=t.slice(0,-1);c.fillText(t,123+G.panX(),y0+h-107)}:t=>c.fillText(t,x0+w/2,y0+h-17))('RIDE HEALTH '+Math.round(f*100)+'%'+(cs?'  ·  '+cs:''),G.touchUI&&!G.two?123+G.panX():x0+w/2,G.touchUI&&!G.two?y0+h-107:y0+h-17);c.restore()}
   c.textBaseline='alphabetic'};
 
 /* ---------- vehicle job briefings ---------- */
@@ -2116,7 +2118,7 @@ const dropCash=(x,y,v,toward)=>{let fx=x,fy=y;if(toward){const a=Math.atan2(towa
 const _col=G.collect;G.collect=(p,pk)=>{if(!pk.street)return _col(p,pk);pk.gone=1;G.sfx.coin();const got=G.award(pk.v,null);pop(p.x,p.y-24,'+$'+got.toLocaleString());G.S.stats.robbed=(G.S.stats.robbed||0)+got};
 /* ---------- heat from what people see ---------- */
 const witnesses=(p,kind,victim)=>{
-  if(law()){G.addHeat(kind==='rob'?1:.5);G.msg(kind==='rob'?'A cop saw you rob someone! Wanted level up':'A cop saw that punch! Heat rising','#ff453a',2.2);return}
+  if(law()){G.addHeat(kind==='rob'?1:.5);G.msg(kind==='rob'?'A cop saw you rob someone! One more star':'A cop saw that punch! Heat rising','#ff453a',2.2);return}
   let caller=0;for(const q of G.crit){if(q===victim||q.gang||q.patient)continue;const d=hyp(q.x-p.x,q.y-p.y);if(d>180)continue;
     q.say=pick(kind==='rob'?['THIEF!','HEY! STOP!','He\'s robbing them!','Somebody call the cops!']:['HEY!','Did you see that?!','Leave them alone!','Yikes!']);q.sayT=1.6;q.look=.6;
     const a=Math.atan2(q.y-p.y,q.x-p.x);q.goto=G.walkSpot(q.x+Math.cos(a)*170,q.y+Math.sin(a)*170,0,80);q.run=1;q.pt=3;
@@ -2164,7 +2166,7 @@ const _ok=G.onKey;G.onKey=(k,e)=>{_ok&&_ok(k,e);if(k==='KeyG'&&G.mode==='play'&&
 /* ---------- per-frame: tough guys, callers, cash expiry, get-ups, meter ---------- */
 const stepCrime=dt=>{const p=P0();
   for(const q of G.crit){if(!q.tk){q.tk=1;if(!q.gang&&!q.fare&&!q.patient&&R()<.15){q.tough=1;q.shirt=pick(['#2b2d33','#3a2a20','#1f2a3a']);q.spd*=.9}}
-    if(q.call>0){q.call-=dt;if(q.call<=0){q.call=0;q.say='Cops are on their way!';q.sayT=1.6;G.addHeat(Math.max(1-(G.heat%1),.6));G.msg('A witness called the cops! Wanted level up','#ff453a',2.4)}}
+    if(q.call>0){q.call-=dt;if(q.call<=0){q.call=0;q.say='Cops are on their way!';q.sayT=1.6;G.addHeat(Math.max(1-(G.heat%1),.6));G.msg('A witness called the cops! One more star','#ff453a',2.4)}}
     if(q.swing>0)q.swing-=dt;
     if(q.fight>0){q.fight-=dt;if(!p||p.dead||p.veh){q.fight=0;continue}const d=hyp(p.x-q.x,p.y-q.y);if(d>320){q.fight=0;q.goto=null;q.run=0;continue}
       if(q.hop>0)continue;q.goto={x:p.x,y:p.y};q.run=1;q.pt=.4;q.pcd=(q.pcd||.5)-dt;
@@ -2185,7 +2187,7 @@ const meter=()=>{if(!mt.box)return;const w=G.wantedInfo();let st,cls,col;
   else{st='LOSING THEM…  '+Math.ceil(w.left)+'s';cls='lose';col='#5ac8fa'}
   const k=w.s+'|'+st+'|'+Math.round(w.frac*100);if(k===lastK)return;lastK=k;
   mt.stars.forEach((e,i)=>e.classList.toggle('on',i<w.s));mt.bar.style.width=(w.s>=6?100:w.frac*100)+'%';mt.st.textContent=st;mt.st.style.color=col;
-  mt.box.classList.toggle('hot',cls==='hot');mt.box.classList.toggle('lose',cls==='lose');mt.box.title='Wanted level '+w.s+' of 6'};
+  mt.box.classList.toggle('hot',cls==='hot');mt.box.classList.toggle('lose',cls==='lose');mt.box.title='The Watch: '+w.s+' of 6 stars'};
 const _upd=G.update;G.update=dt=>{_upd(dt);stepCrime(dt);meter()};
 setInterval(()=>{if(G.mode!=='play')meter()},500);
 /* ---------- prompt: rob/punch hint when someone is close ---------- */
@@ -2636,7 +2638,7 @@ const wb=document.createElement('button');wb.id='bWpn';wb.title='Weapon: tap = n
 let wbT=null,wbHeld=0;wb.onpointerdown=e=>{e.preventDefault();G.audio();wbHeld=0;wbT=setTimeout(()=>{wbHeld=1;openWheel();wheel.touch=1},300)};wb.onpointerup=()=>{clearTimeout(wbT);if(!wbHeld&&canPlay())G.cycleW(G.P[0],1)};document.body.appendChild(wb);
 /* ---------- HUD weapon panel (replaces the old text line) ---------- */
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
-const _hud=G.drawHud;G.drawHud=(vp,p)=>{_hud(vp,p);const c=G.c,x0=vp.x,y0=vp.y,h=vp.h,bx=x0+16,by=y0+h-70;wb.style.display=G.two?'none':'block';
+const _hud=G.drawHud;G.drawHud=(vp,p)=>{_hud(vp,p);const c=G.c,x0=vp.x,y0=vp.y,h=vp.h,bx=x0+16+G.panX(),by=y0+h-70;wb.style.display=G.two?'none':'block';wb.style.left=10+G.panX()+'px';
   c.save();c.fillStyle='#0d0f14';rr(c,bx-6,by-30,234,88,8);c.fill();c.strokeStyle=p.wpFlash>0?'#ffd60a':'#2a2f3a';c.lineWidth=p.wpFlash>0?2:1;c.stroke();if(p.wpFlash>0)p.wpFlash-=1/60;
   const Wd=D.WEAP[p.cur]||D.WEAP.fist,L=G.owned(p),i=L.indexOf(p.cur);c.font='20px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(Wd.ic||'👊',bx,by-12);
   c.font='bold 14px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.fillStyle='#fff';c.fillText((G.two?'P'+(p.id+1)+' ':'')+Wd.n,bx+28,by-16);
@@ -2644,15 +2646,15 @@ const _hud=G.drawHud;G.drawHud=(vp,p)=>{_hud(vp,p);const c=G.c,x0=vp.x,y0=vp.y,h
   /* ghosts: previous / next */
   if(L.length>1&&!G.touchUI){const pv=D.WEAP[L[(i-1+L.length)%L.length]],nx=D.WEAP[L[(i+1)%L.length]];c.globalAlpha=.45;c.font='14px sans-serif';c.textAlign='center';c.fillText(pv.ic,bx+182,by-12);c.fillText(nx.ic,bx+210,by-12);c.globalAlpha=1;c.font='bold 8px system-ui,sans-serif';c.fillStyle='#9aa0ab';c.fillText('⇧Q',bx+182,by+2);c.fillText('Q',bx+210,by+2)}
   c.textBaseline='alphabetic';c.fillStyle='#333';c.fillRect(bx,by+8,210,9);c.fillStyle=p.hp>30?'#30d158':'#ff453a';c.fillRect(bx,by+8,210*Math.max(0,p.hp)/100,9);c.fillStyle='#333';c.fillRect(bx,by+21,210,7);c.fillStyle='#5ac8fa';c.fillRect(bx,by+21,210*Math.max(0,p.armor)/100,7);
-  c.font='13px system-ui,sans-serif';c.fillStyle='#ddd';c.textAlign='left';c.fillText('♥ Health',bx,by+42);c.fillText(p.armor>0?'🛡 Vest':'No vest',bx+62,by+42);
-  if(G.bodyBadge)G.bodyBadge(c,bx+120,by+42,p);c.restore();
+  c.font='13px system-ui,sans-serif';c.fillStyle='#ddd';c.textAlign='left';const sore=G.AREAS_HURT&&G.AREAS_HURT(p),vt=p.armor>0?'🛡 Vest':'No vest',vx=bx+(sore?20:62);c.fillText(sore?'♥':'♥ Health',bx,by+42);c.fillText(vt,vx,by+42);
+  if(G.bodyBadge)G.bodyBadge(c,vx+c.measureText(vt).width+12,by+42,p);c.restore();
   if(wheel.open&&p.id===0)drawWheel(c,p)};
 const drawWheel=(c,p)=>{const L=G.owned(p),cx=innerWidth/2,cy=innerHeight/2,R0=Math.min(190,innerHeight*.32);c.save();c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,innerWidth,innerHeight);
   c.fillStyle='rgba(13,15,20,.92)';c.beginPath();c.arc(cx,cy,R0+46,0,7);c.fill();c.strokeStyle='#ffd60a';c.lineWidth=2;c.stroke();
   L.forEach((k,i)=>{const a=i/L.length*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R0,y=cy+Math.sin(a)*R0,on=k===wheel.sel,Wd=D.WEAP[k];c.fillStyle=on?'#ffd60a':'#1d212b';c.beginPath();c.arc(x,y,on?30:25,0,7);c.fill();c.font=(on?26:21)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(Wd.ic,x,y+1);
     c.font='bold 10px system-ui,sans-serif';c.fillStyle='#fff';c.fillText(String(i+1<=9?i+1:''),x+20,y-20);if(!Wd.melee&&k!=='fist'){c.fillStyle=on?'#111':'#9aa0ab';c.fillText(String(p.w[k]||0),x,y+20)}});
   const Wd=D.WEAP[wheel.sel]||D.WEAP.fist;c.textBaseline='middle';c.font='bold 18px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.fillStyle='#ffd60a';c.textAlign='center';c.fillText(Wd.n,cx,cy-10);c.font='12px system-ui,sans-serif';c.fillStyle='#ddd';
-  const d=Wd.d||'Your own two hands.';c.fillText(d.length>48?d.slice(0,46)+'…':d,cx,cy+12);c.fillStyle='#9aa0ab';c.font='11px system-ui,sans-serif';c.fillText('Point with the mouse or ← → · release Q to pick · time is slowed',cx,cy+34);c.restore()};
+  const d=Wd.d||'Your own two hands.';c.fillText(d.length>48?d.slice(0,46)+'…':d,cx,cy+12);c.fillStyle='#9aa0ab';c.font='11px system-ui,sans-serif';c.fillText(G.isTouch?'Slide to a weapon and let go · time is slowed':'Point with the mouse or ← → · release Q to pick · time is slowed',cx,cy+34);c.restore()};
 /* ---------- weapons in hand: bat / crowbar swing, gadget visuals ---------- */
 const _over=G.drawOver;G.drawOver=(c,vis,t,cam,night)=>{_over&&_over(c,vis,t,cam,night);
   for(const p of G.P){if(p.dead||p.veh||!vis(p))continue;const w=p.cur;if(w==='bat'||w==='crowbar'){const k=p.punchT>0?1-p.punchT/.22:0,sw=Math.sin(k*Math.PI)*1.6-.8,a=p.ang+sw;c.save();c.translate(p.x,p.y);c.rotate(a);c.strokeStyle=w==='bat'?'#c8965a':'#8a2b2b';c.lineWidth=w==='bat'?5:3;c.lineCap='round';c.beginPath();c.moveTo(6,5);c.lineTo(24,8);c.stroke();if(w==='crowbar'){c.beginPath();c.moveTo(24,8);c.lineTo(22,13);c.stroke()}c.restore()}
@@ -2769,6 +2771,7 @@ const bodySvg=p=>{const L=a=>G.bodyLv(p,a),c=a=>COL[L(a)],vest=p.armor>0;
    <rect x="22" y="54" width="18" height="58" rx="9" fill="${c('arms')}"/><rect x="90" y="54" width="18" height="58" rx="9" fill="${c('arms')}"/>
    <rect x="46" y="114" width="17" height="70" rx="8" fill="${c('legs')}"/><rect x="67" y="114" width="17" height="70" rx="8" fill="${c('legs')}"/></g>
    ${band('head',65,28)}${band('arms',31,82)}${band('legs',55,150)}${band('torso',65,90)}${stars}</svg>`};
+G.AREAS_HURT=p=>AREAS.some(k=>G.bodyLv(p,k)>0);
 G.bodyBadge=(c,x,y,p)=>{/* words, and only when something hurts */let a=null,l=0;for(const k of AREAS)if(G.bodyLv(p,k)>l){a=k;l=G.bodyLv(p,k)}if(!a)return;c.font='bold 13px system-ui,sans-serif';c.fillStyle=COL[l];c.textAlign='left';c.fillText(({head:'🤕 Head hurt',torso:'🩹 Ribs hurt',arms:'💪 Arms hurt',legs:'🦵 Legs hurt'})[a],x,y)};
 /* ---------- the inventory screen ---------- */
 const sec=(t,h)=>`<div style="background:#171a22;border:1px solid var(--line);border-radius:12px;padding:12px"><div style="font-family:Georgia,Georgia,serif;font-size:13px;letter-spacing:.6px;color:var(--acc);margin-bottom:8px">${t}</div>${h}</div>`;
@@ -2780,7 +2783,7 @@ G.openInv=()=>{const p=G.P[0];if(!p||G.mode!=='play')return;const S=G.S,ui=G.ui;
   const hatN=wear.hat==='bucket'?'Bucket hat':'Ball cap';
   const wearing=sec('WEARING',row('Outfit','Street jacket <span style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;background:'+p.jacket+'"></span>')+row('Vest',p.armor>0?'Padded Gambeson · '+Math.round(p.armor)+'%':'None (gun shop, $1,000)',p.armor>0?'#5ac8fa':'#9aa0ab')+row('Hat',hatN)+
     `<div style="margin-top:8px;font-size:12px;color:var(--dim)">Jacket color: ${JK.map(c=>`<span class="sw" data-j="${c}" style="background:${c};width:22px;height:22px;vertical-align:middle${c===p.jacket?';outline:2px solid #ffd60a':''}"></span>`).join('')}</div>`);
-  const L=G.owned(p);const weap=sec('WEAPONS · Q / Shift+Q / 1-9 / hold Q',L.map((k,i)=>{const Wd=D.WEAP[k];return`<button class="b" data-w="${k}" style="display:flex;width:100%;justify-content:space-between;margin:3px 0;padding:8px 10px;${k===p.cur?'background:#3a3216;outline:2px solid var(--acc)':''}"><span>${i<9?'<small style="color:var(--dim)">'+(i+1)+'</small> ':''}${Wd.ic} ${esc(Wd.n)}</span><span style="color:${Wd.melee||k==='fist'?'#9aa0ab':'#ffd60a'}">${Wd.melee||k==='fist'?'melee':p.w[k]+' ammo'}</span></button>`}).join('')+(G.gum&&G.gum.length?row('Gum Drops planted',G.gum.length+' · press X to pop','#ff4fa3'):''));
+  const L=G.owned(p);const weap=sec(G.isTouch?'WEAPONS · tap one to hold it':'WEAPONS · Q / Shift+Q / 1-9 / hold Q',L.map((k,i)=>{const Wd=D.WEAP[k];return`<button class="b" data-w="${k}" style="display:flex;width:100%;justify-content:space-between;margin:3px 0;padding:8px 10px;${k===p.cur?'background:#3a3216;outline:2px solid var(--acc)':''}"><span>${i<9?'<small style="color:var(--dim)">'+(i+1)+'</small> ':''}${Wd.ic} ${esc(Wd.n)}</span><span style="color:${Wd.melee||k==='fist'?'#9aa0ab':'#ffd60a'}">${Wd.melee||k==='fist'?'melee':p.w[k]+' ammo'}</span></button>`}).join('')+(G.gum&&G.gum.length?row('Gum Drops planted',G.gum.length+' · press X to pop','#ff4fa3'):''));
   const items=(S.items||[]).map((it,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #232733;font-size:13px"><span>${esc(it.n)}</span><button class="b" data-i="${i}" style="padding:5px 10px;font-size:12px">${it.k==='medkit'?'Use':it.k==='hat'?'Wear':'Look'}</button></div>`).join('');
   const keys=['🔑 Hideout key · '+D.CITIES[S.city].n].concat(S.garage.map((c,i)=>'🔑 Car keys · bay '+(i+1)+': '+VT[c.t].n),(S.stash||[]).map(s=>'🗝 '+s));
   const carry=sec('ITEMS + KEYS',(items||'<div class="sub" style="font-size:12px">No items yet. Market stalls sell odd things.</div>')+keys.map(k=>row(esc(k),'')).join(''));
@@ -2788,7 +2791,7 @@ G.openInv=()=>{const p=G.P[0];if(!p||G.mode!=='play')return;const S=G.S,ui=G.ui;
   const v=p.veh||p.lastVeh;let carH='<div class="sub" style="font-size:12px">No car yet. Steal one (E).</div>';
   if(v&&G.vehs.includes(v)){const f=Math.max(0,v.hp)/v.maxhp;carH=row(VT[v.t].n+(p.veh?' (driving)':' (last car)'),Math.round(f*100)+'%',f>.6?'#30d158':f>.3?'#ffd60a':'#ff453a')+row('Condition',(G.carStage&&G.carStage(v))||'Fine')+row('Tires',v.spiked?'Popped (on rims)':v.up&&v.up.tires?'Bulletproof':'OK',v.spiked?'#ff453a':null)+row('Wash',v.cleanT>0?'Clean · '+Math.ceil(v.cleanT/60)+' min left (witnesses notice you less)':'Dirty')+row('Upgrades',Object.keys(v.up||{}).filter(k=>v.up[k]&&D.UPG[k]).map(k=>D.UPG[k].n).join(', ')||'None')+row('Mass',VT[v.t].m+' t'+(v.trailer?' + trailer':''))}
   const car=sec('CAR',carH);
-  ui.open(`<h2>🎒 Satchel</h2><p class="sub" style="margin:0 0 10px">Paused. <b>I</b> or <b>Tab</b> to close.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">${you}${weap}${wearing}${carry}${cash}${car}</div><div class="row"><button class="b p" id="ivC">Close</button><button class="b" id="ivD">☰ What can I do?</button><button class="b" id="ivM">🗺 Map</button></div>`,()=>{invOpen=false});
+  ui.open(`<h2>🎒 Satchel</h2><p class="sub" style="margin:0 0 10px">Paused.${G.isTouch?'':' <b>I</b> or <b>Tab</b> to close.'}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">${you}${weap}${wearing}${carry}${cash}${car}</div><div class="row"><button class="b p" id="ivC">Close</button><button class="b" id="ivD">☰ What can I do?</button><button class="b" id="ivM">🗺 Map</button></div>`,()=>{invOpen=false});
   const bind=(s,f)=>card.querySelectorAll(s).forEach(el=>el.onclick=e=>{e.stopPropagation();f(el)});
   bind('[data-w]',el=>{p.cur=el.dataset.w;G.msg(D.WEAP[p.cur].n,'#fff',1);G.openInv()});bind('[data-i]',el=>{useItem(p,+el.dataset.i);G.openInv()});
   bind('[data-j]',el=>{p.jacket=el.dataset.j;wear.jacket=p.jacket;G.openInv()});bind('#ivC',()=>ui.close());bind('#ivD',()=>{ui.close();ui.drawer()});bind('#ivM',()=>{ui.close();ui.bigMap&&ui.bigMap()})};
@@ -4683,7 +4686,7 @@ const A={
  millTour:{l:()=>'Take the mill tour',sub:()=>'$10 · an hour passes, +10 health',run:p=>{if(!pay(10,'The tour'))return;S().tod=(S().tod+1)%24;p.hp=Math.min(100,p.hp+10);card('🌀 Wheeler Mill','<p>Milla shows you the wheel. It turns. She shows you the other side of the wheel. It also turns. You feel strangely calm.</p><p class="sub">There is a draft coming from behind the wheel. Odd.</p>','#5ac8fa')}},
  party:{l:()=>'Head to the loft party',sub:()=>G.night()>.5?'Free snacks (+30 health)':'Doors open after dark',run:(p,s)=>{if(G.night()<=.5){G.msg('Doors open at 8 pm. Somebody is still carrying in the benches.','#aaa',2.4);return}if(cdLeft(s,'party')>0){G.msg('You already ate all the snacks.','#aaa',2);return}setCd(s,'party',240);p.hp=Math.min(100,p.hp+30);for(let i=0;i<6;i++){const w=G.walkSpot(s.cx,s.cy,40,200);G.mkCiv(w.x,w.y,{fest:1})}G.msg('Loud music, cheap snacks, one goat with a cowbell. +30 health.','#bf5af2',2.6)}},
  rentSkiff:{l:()=>'Rent a river skiff',sub:()=>'$40 · waiting at the barge dock',run:(p,s)=>{if(!pay(40,'A skiff'))return;spawnFor(p,s,'skiff')}},
- fines:{l:()=>'Pay your fines at the clerk\'s window',sub:()=>'$1,500 per star · clears your wanted level',run:()=>{const st=Math.ceil(G.heat);if(!st){G.msg('The clerk checks: you owe nothing. Yet.','#aaa',2);return}if(!pay(1500*st,'Your fines'))return;G.heat=0;G.clearLaw();G.msg('Paid in full. The clerk stamps it twice, for fun.','#30d158',2.6)}},
+ fines:{l:()=>'Pay your fines at the clerk\'s window',sub:()=>'$1,500 per star · clears your stars',run:()=>{const st=Math.ceil(G.heat);if(!st){G.msg('The clerk checks: you owe nothing. Yet.','#aaa',2);return}if(!pay(1500*st,'Your fines'))return;G.heat=0;G.clearLaw();G.msg('Paid in full. The clerk stamps it twice, for fun.','#30d158',2.6)}},
  pour:{l:()=>'Watch the steel pour',sub:()=>'Sparks fly at the casting floor',run:(p,s)=>{G.pourT=6;G.pourAt={x:s.b.cx,y:s.b.cy};G.msg('The ladle tips. White-hot steel pours. Everyone steps back.','#ff9f0a',2.6)}},
  payroll:{l:()=>'Rob the payroll window',sub:s=>cdLeft(s,'payroll')>0?'The window is shut for now':'Cash, but the Brotherhood and the cops will notice',run:(p,s)=>{if(cdLeft(s,'payroll')>0){G.msg('The window is shut. Payday again in '+Math.ceil(cdLeft(s,'payroll'))+' s.','#aaa',2.4);return}setCd(s,'payroll',300);const c=1500+(R()*1500|0);G.award(c,p,'Payroll grabbed');G.addHeat(2);G.respect('foundry',-10);G.ctrlAdd&&G.ctrlAdd(s.z,6);G.msg('The clerk hands it over and rings the bell. Run!','#ff453a',2.8)}},
  switchTrack:{l:()=>'Throw the switch',sub:()=>'The next freight hop goes unseen',run:()=>{S().freightSafe=1;G.msg('Clunk. Osric winks: "Guards will be looking at the wrong track." Next freight hop is safe.','#ff9f0a',3)}},
@@ -5744,7 +5747,7 @@ const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list'
 /* ===== Tales of the Ten Lands Stage 1 (Session 6, Gus + Otto): OUTFITS and DISGUISES, and the CAR TRUNK.
    OUTFITS (sold at Suds & Duds in Northside, the Grand Coral Hotel boutique in Old Town Deco and the Loft Party Hall in
    Riverside Mills; owned ones can be changed at a hideaway wardrobe). Each one changes how you look and some have a perk:
-     Street Jacket (free) · Sharp Suit $1,500 (crimes on foot build 15% less heat) · Hi-Vis Vest $800 (at 1 star or
+     Street Jacket (free) · Fine Doublet $1,500 (crimes on foot build 15% less heat) · Hi-Vis Vest $800 (at 1 star or
      less on foot, heat fades twice as fast: "just a worker") · Night Owl Hoodie $1,000 (heat fades 30% faster at
      night) · Tracksuit $600 (comfy) · Lobster Mascot Suit $2,500 (people stop and laugh; purely for style).
    DISGUISE: changing your outfit while wanted at 2 stars or less with no watchman within 500 px loses the Watch at once.
@@ -5757,7 +5760,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n||0).toLocaleString();
 const S=()=>G.S;
 const pay=(n,what)=>{if(S().cash<n){G.msg((what||'That')+' costs $'+fmt(n)+'. Not enough cash.','#ff453a',2.2);G.sfx.bad&&G.sfx.bad();return false}S().cash-=n;G.sfx.coin&&G.sfx.coin();return true};
-const OUT={street:{n:'Street Jacket',jacket:null,cap:null,cost:0,perk:'Your usual look'},suit:{n:'Sharp Suit',jacket:'#1f2430',cap:'#0d0d10',cost:1500,perk:'Crimes on foot build 15% less heat'},
+const OUT={street:{n:'Street Jacket',jacket:null,cap:null,cost:0,perk:'Your usual look'},suit:{n:'Fine Doublet',jacket:'#1f2430',cap:'#0d0d10',cost:1500,perk:'Crimes on foot build 15% less heat'},
   hivis:{n:'Hi-Vis Vest',jacket:'#f2c230',cap:'#ff8a1a',cost:800,perk:'At 1 star or less on foot, heat fades twice as fast'},hoodie:{n:'Night Owl Hoodie',jacket:'#27272a',cap:'#27272a',cost:1000,perk:'Heat fades 30% faster at night'},
   track:{n:'Tracksuit',jacket:'#2563eb',cap:'#e5e7eb',cost:600,perk:'Comfy. That is the perk.'},lobster:{n:'Lobster Mascot Suit',jacket:'#dc2626',cap:'#ef4444',cost:2500,perk:'People stop and laugh. Purely for style.'}};
 G.OUTFITS=OUT;
@@ -6758,11 +6761,11 @@ const finish=q=>{q.done=1;const g=topGang(q);const id=q.reward||(G.vaultPick&&G.
     <h2 style="color:${it?it.col:'#ffd60a'}">${r&&r.ic?r.ic+' ':''}${esc(it?G.vaultName(it):'a mystery')}</h2><p class="sub">${esc(r?r.d:'')}</p><p>You got the <b>${esc(it?it.tag:'')}</b> kind because the group that likes you best is <b>${esc(g==='lantern'?'the humans (Lantern Order)':gN(g))}</b>. It will be in every game you start from now on (vault: U).</p></div>
     <div class="row"><button class="b p" id="qNew">Start a new quest</button><button class="b" id="qLater">Later</button></div>`);
   $('qNew').onclick=()=>{ui.close();setTimeout(offerQuests,300)};$('qLater').onclick=()=>ui.close();G.sfx.good&&G.sfx.good();if(G.set.autosave)G.save(true)};
-/* ---------- tick: beacon trigger, quest offer ---------- */
+/* ---------- tick: beacon trigger, quest offer. The offer waits until a mission is WON and its messages are gone, and never comes while a Retry card is due ---------- */
 let offT=3,asked=0;const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play')return;const p=G.P[0];if(!p||p.dead)return;const s=S();
-  if(!s.quest&&!G.two){if(asked)return;offT-=dt;if(offT<=0){offT=1;if(!G.mission&&!p.room&&!ui.isOpen()&&(s.tut||s.done)&&!(G.lesson&&G.lesson())&&G.calm()&&G.boxFree()){asked=1;G.autoBox(offerQuests);setTimeout(()=>{if(!S().quest)G.msg('No quest yet: open the Mission Journal (O), then Quest book.','#bf5af2',4)},1500)}}return}
+  if(!s.quest&&!G.two){if(asked)return;offT-=dt;if(offT<=0){offT=1;if(!G.mission&&!p.room&&!ui.isOpen()&&(s.done||s.sideDone)&&!G.retryDue&&performance.now()-(G.wonAt||-1e9)>6000&&!(document.getElementById('tlBanner')||{style:{display:'none'}}).style.display.replace('none','')&&!(G.lesson&&G.lesson())&&G.calm()&&G.boxFree()){asked=1;G.autoBox(offerQuests);setTimeout(()=>{if(!S().quest)G.msg('No quest yet: open the Mission Journal (O), then Quest book.','#bf5af2',4)},1500)}}return}
   const q=Q();if(!q||q.done)return;if(here()){if(!B||B.city!==s.city)beacon();}else B=null;
-  if(B&&!G.jnHas('quest')&&!(G.mission&&(G.mission.timer>0||!G.mission.jid))&&!p.room&&!ui.isOpen()&&declined<=0&&G.calm()){const o=p.veh||p;if(hyp(o.x-B.x,o.y-B.y)<70){if(q.part===3){choice(q);declined=6}else{const d=partDef(q,q.part);if(d){ui.brief({def:d,icon:'🜂',kicker:d.kicker,title:d.title,from:d.who,col:'#bf5af2',text:d.intro,pts:d.pts,result:d.gangA?G.tryStanding(()=>applyGang(d)):null,step:'part '+(q.part+1)+'/5 · city '+(q.ci+1)+'/5'},()=>G.startMission(d,'quest'));declined=6}}}}
+  if(B&&!G.jnHas('quest')&&!(G.mission&&(G.mission.timer>0||!G.mission.jid))&&!p.room&&!ui.isOpen()&&declined<=0&&!G.retryDue&&G.calm()){const o=p.veh||p;if(hyp(o.x-B.x,o.y-B.y)<70){if(q.part===3){choice(q);declined=6}else{const d=partDef(q,q.part);if(d){ui.brief({def:d,icon:'🜂',kicker:d.kicker,title:d.title,from:d.who,col:'#bf5af2',text:d.intro,pts:d.pts,result:d.gangA?G.tryStanding(()=>applyGang(d)):null,step:'part '+(q.part+1)+'/5 · city '+(q.ci+1)+'/5'},()=>G.startMission(d,'quest'));declined=6}}}}
   declined-=dt};
 G.questReset=()=>{S().quest=null;B=null};
 /* GPS: when nothing else is going on, the beacon */
@@ -6860,7 +6863,7 @@ G.drawGangs=q=>{const P=pool().sort(()=>R()-.5);const out=[P[0]];const gr=ALL[P[
 G.questCities=()=>D.CITIES.map((c,i)=>i).filter(i=>D.CITIES[i].districts);
 /* ---------- apply a clan set to every city ---------- */
 const OLD={};for(const C of D.CITIES)OLD[C.id]=C.gangs.slice();
-const apply=()=>{const q=S().quest;const gs=q&&q.gangs&&q.gangs.length?q.gangs.filter(g=>D.GANGS[g]):null;
+const apply=()=>{const q=S().quest;if(q&&q.lts)for(const g in q.lts)for(const l of q.lts[g]||[])if(l.rank>3)l.rank=3;/* old saves could hold any number */const gs=q&&q.gangs&&q.gangs.length?q.gangs.filter(g=>D.GANGS[g]):null;
   for(const C of D.CITIES){if(!OLD[C.id])OLD[C.id]=C.gangs.slice();C.gangs=gs?gs.slice():OLD[C.id].slice();if(!C.districts)continue;C.districts.forEach((d,z)=>{if(!d._g0)d._g0=(d.gangs||[]).slice();d.gangs=gs?[gs[(z+1)%gs.length]]:d._g0.slice()})}
   if(gs&&q.wild&&D.GANGS[q.wild])D.GANGS[q.wild].wild=1;
   /* owners per city (once per quest), keep districts you run */
@@ -6907,11 +6910,11 @@ const LAST=['the Loud','Two-Teeth','the Grudge-Keeper','the Patient','Longboots'
 const lts=()=>{const q=S().quest;return q&&q.lts||{}};
 const lieutenants=q=>{q.lts={};for(const g of q.gangs){q.lts[g]=[0,1].map(i=>({n:pick(FIRST)+' '+pick(LAST),rank:0,title:'Lieutenant',wins:0}))}};
 G.lieutenantOf=g=>{const L=lts()[g];if(!L)return null;return L.slice().sort((a,b)=>b.rank-a.rank)[0]};
-/* chief parts use the top champion (more health per rank) */
-const _ns=G.nextStep;G.nextStep=()=>{_ns();const m=G.mission;if(m&&m.step&&m.step.k==='boss'&&m.st.boss){const l=G.lieutenantOf(m.step.gang);if(l){m.st.boss.hp+=l.rank*120;m.st.boss.lt=l;G.big(l.n.toUpperCase(),(l.rank?l.title+' of the ':'')+(D.GANGS[m.step.gang]||{}).n+': "'+pick(['We meet again.','You again?','I remember you.','This time it\'s personal.'])+'"','#ff453a',3)}}};
+/* chief parts use the top champion. A champion's rank is a title only: a chief never gains health from your losses */
+const _ns=G.nextStep;G.nextStep=()=>{_ns();const m=G.mission;if(m&&m.step&&m.step.k==='boss'&&m.st.boss){const l=G.lieutenantOf(m.step.gang);if(l){m.st.boss.lt=l;G.big(l.n.toUpperCase(),(l.rank?l.title+' of the ':'')+(D.GANGS[m.step.gang]||{}).n+': "'+pick(['We meet again.','You again?','I remember you.','This time it\'s personal.'])+'"','#ff453a',3)}}};
 /* who knocked you out / busted you? a nearby champion gets the credit */
-const promote=why=>{const q=S().quest;if(!q||!q.lts)return;const p=G.P[0];let g=null,bd=500;for(const a of G.actors){if(a.dead||!a.gang||!q.lts[a.gang])continue;const d=hyp(a.x-p.x,a.y-p.y);if(d<bd){bd=d;g=a.gang}}if(!g)return;const L=q.lts[g];const l=L[0];l.rank++;l.wins++;l.title=['Lieutenant','Captain','Warlord','Legend'][Math.min(3,l.rank)];
-  setTimeout(()=>G.msg('📻 '+l.n+' of the '+ALL[g].n+': "'+pick(['Did that sting?','Tell your friends it was me.','I shall be a champion for this! My thanks.','See you at the boss fight.'])+'" ('+l.title+' now)','#ff9f0a',5),3500)};
+const promote=why=>{const q=S().quest;if(!q||!q.lts)return;const p=G.P[0];let g=null,bd=500;for(const a of G.actors){if(a.dead||!a.gang||!q.lts[a.gang])continue;const d=hyp(a.x-p.x,a.y-p.y);if(d<bd){bd=d;g=a.gang}}if(!g)return;const L=q.lts[g];const l=L[0];l.rank=Math.min(3,(l.rank||0)+1);l.wins++;l.title=['Lieutenant','Captain','Warlord','Legend'][Math.min(3,l.rank)];
+  setTimeout(()=>G.msg('📯 '+l.n+' of the '+ALL[g].n+': "'+pick(['Did that sting?','Tell your friends it was me.','I shall be a champion for this! My thanks.','See you at the boss fight.'])+'" ('+l.title+' now)','#ff9f0a',5),3500)};
 const _die=G.die;G.die=(p,k)=>{if(p&&p.id===0&&!p.dead)promote('ko');return _die(p,k)};
 const _bu=G.busted;G.busted=p=>{if(p&&p.id===0)promote('bust');return _bu(p)};
 /* ---------- Vera: hidden in the crowd + grudge flare-ups ---------- */
@@ -7354,7 +7357,7 @@ const _up=G.update;G.update=dt=>{_up(dt);const s=G.S;if(s&&s.rep&&s.rep.length<D
    CHIEF VARIETY (Gus): chiefs fight according to their kind.
      CHARGE (dragons, orcs, minotaurs, giants, trolls, golems, cyclops): rush at you every few seconds.
      BLINK (fae, ghosts, vampires, aliens, sphinxes, naga): poof away when hit, reappear nearby.
-     PACK (werewolves, zombies, goblins, lizardfolk, satyrs, centaurs): call in 2 more members at 2/3 and 1/3 health.
+     PACK (werewolves, zombies, goblins, lizardfolk, satyrs, centaurs): two of the pack hold the shield up.
      ARMOR (gargoyles, yetis, mummies, merfolk, kraken kin, harpies, basilisks, the Lantern Order): shrug off part of
      every hit.
    Cartoon only: chiefs get dizzy and stomp off. ===== */
@@ -7385,13 +7388,11 @@ const _qp=G.questPanel;G.questPanel=()=>{_qp();const q=S().quest;const row=docum
     d.querySelectorAll('[data-rm]').forEach(el=>el.onclick=e=>{e.stopPropagation();const[g,i]=el.dataset.rm.split('|');rematch(g,+i)})}};
 /* ---------- chief variety ---------- */
 const KIND={charge:['wyrm','ironjaw','labyrinth','peak','bridge','clockwork','cyclops'],blink:['thistle','phantom','velvet','zeta','sphinx','naga'],pack:['howlers','rot','scrap','bog','satyr','centaur'],armor:['stonewatch','frost','sand','tide','krakenkin','harpywing','basilisk','lantern','silverleaf']};
-const KN={charge:'CHARGER: step out of the red lane before he runs',blink:'TRICKSTER: it poofs away when hit',pack:'PACK LEADER: it calls for backup',armor:'ARMORED: hits only half land'};
 const styleOf=g=>{for(const k in KIND)if(KIND[k].includes(g))return k;return'charge'};
-const style=(b,g)=>{b.bstyle=styleOf(g);b.hp0=b.hp;b.lastHp=b.hp;b.calls=0;b.cd=3;G.chiefSetup&&G.chiefSetup(b);G.msg('👑 Boss style · '+KN[b.bstyle],'#ff9f0a',3.5)};
-/* the charge itself, the shield and the armored style are in f4-chiefs.js */
+const style=(b,g)=>{b.bstyle=styleOf(g);b.hp0=b.hp;b.lastHp=b.hp;b.calls=0;b.cd=3;G.chiefSetup&&G.chiefSetup(b);};
+/* the charge, the shield, how each kind's shield breaks and the hints are in f4-chiefs.js */
 const stepBoss=dt=>{const m=G.mission;if(!m||!m.step||m.step.k!=='boss')return;const b=m.st.boss,p=G.P[0];if(!b||b.dead||!p)return;b.cd-=dt;const hit=b.hp<b.lastHp;
-  if(b.bstyle==='blink'&&hit&&b.cd<=0){b.cd=2.5;const a=R()*Math.PI*2;const f=G.free(b.x+Math.cos(a)*160,b.y+Math.sin(a)*160,'foot');G.puff&&G.puff(b,'#e9b8ff',12,60);b.x=f.x;b.y=f.y;G.text(b,'POOF','#e9b8ff')}
-  if(b.bstyle==='pack'&&b.calls<2&&b.hp<b.hp0*(b.calls===0?.66:.33)){b.calls++;for(let i=0;i<2;i++){const a=R()*7;const x=G.mkActor('target',b.x+Math.cos(a)*90,b.y+Math.sin(a)*90,{gang:m.step.gang,aggro:1,wpn:'pistol'});m.st.list.push(x)}G.big('BACKUP!','The boss howls for help','#ff9f0a',2)}
+  if(b.bstyle==='blink'&&hit&&b.cd<=0&&!(b.guard>0)&&!(b.dz>0)){b.cd=2.5;const a=R()*Math.PI*2;const f=G.free(b.x+Math.cos(a)*160,b.y+Math.sin(a)*160,'foot');G.puff&&G.puff(b,'#e9b8ff',12,60);b.x=f.x;b.y=f.y;G.text(b,'POOF','#e9b8ff')}
   b.lastHp=b.hp};
 const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play')return;G.stepChief&&G.stepChief(dt);stepBoss(dt)};
 G.dexDebug={rematch,styleOf};
@@ -7509,7 +7510,7 @@ const W2=[[/\bAD: /g,'Notice: '],[/\bspeaker\b/g,'crier'],[/\bDispatch radio\b/g
   [/\bcash\b/g,'gold'],[/\bCash\b/g,'Gold'],[/\$(\d[\d,.]*k?)/g,'$1 gold'],[/\bfire trucks?\b/gi,'bucket wagon'],[/\bambulances?\b/gi,'healers\' wagon'],[/\btrucks\b/g,'wagons'],[/\btruck\b/g,'wagon'],[/\bTruck\b/g,'Wagon'],[/\bhighway\b/g,'King\'s Road'],[/\bHighway\b/g,'King\'s Road'],
   [/\bHospital\b/g,'Healers\' House'],[/\bhospital\b/g,'healers\' house'],[/\bairport\b/gi,'wyvern roost'],[/\bsubway\b/gi,'coach line'],[/\bgas station\b/gi,'trading post'],[/\bphones\b/g,'stones'],[/\bphone\b/g,'stone'],[/\bbuses\b/g,'coaches'],[/\bbus\b/g,'coach'],[/\bgarage\b/g,'stable'],[/\bGarage\b/g,'Stable'],[/\bCARJACK\b/g,'RIDE-JACK'],[/\bcarjack/g,'ride-jack'],[/\bdriver\b/g,'rider'],[/\bdrive\b/g,'steer'],[/\bDrive\b/g,'Steer'],[/\bdriving\b/g,'steering'],[/(?<!mine )\bengine\b/g,'running gear'],[/\btires\b/g,'wheels'],[/\bcops\b/gi,'the Watch'],[/\bpts\b/g,'gold']];
 /* everything the two lists above miss, in any case (Van, VAN, van): one word per thing, see docs/glossary.md */
-const M3={'smg':'repeater','flatlined':'knocked out','side jobs':'townsfolk missions','side job':'townsfolk mission','gang jobs':'gang missions','gang job':'gang mission','story missions':'gang missions','story mission':'gang mission','vehicle jobs':'work shifts','vehicle job':'work shift','gigs':'work shifts','gig':'work shift','mission log':'mission journal','inventory':'satchel','respect meters?':'gang standing','neon sharks':'reef sharks','neon nell':'lantern nell',"nell's neon":"nell's lanterns",'neon signs?':'glowing sign','neon lights?':'lantern light','neon':'lantern','street races?':'road race','supercars?':'racer','police stations?':'watch house','police':'the watch','yard sales?':'market stall','yard sale':'market stall','garages?':'stable','payphones?':'speaking stone','phones?':'speaking stone',
+const M3={'wanted levels?':'stars','sharp suits?':'fine doublet','smg':'repeater','flatlined':'knocked out','side jobs':'townsfolk missions','side job':'townsfolk mission','gang jobs':'gang missions','gang job':'gang mission','story missions':'gang missions','story mission':'gang mission','vehicle jobs':'work shifts','vehicle job':'work shift','gigs':'work shifts','gig':'work shift','mission log':'mission journal','inventory':'satchel','respect meters?':'gang standing','neon sharks':'reef sharks','neon nell':'lantern nell',"nell's neon":"nell's lanterns",'neon signs?':'glowing sign','neon lights?':'lantern light','neon':'lantern','street races?':'road race','supercars?':'racer','police stations?':'watch house','police':'the watch','yard sales?':'market stall','yard sale':'market stall','garages?':'stable','payphones?':'speaking stone','phones?':'speaking stone',
  'gps to':'arrow to','gps':'arrow','vehicles':'rides','vehicle':'ride','cars':'rides','car':'ride','vans':'covered wagons','van':'covered wagon','limos?':"grand carriage",'limousine':"grand carriage",'sedans?':'wagon','trucks':'wagons','truck':'wagon','taxis':'hire carriages','taxi':'hire carriage','cabs':'carriages','cabbie':'coachman','cab':'carriage','buses':'coaches','bus':'coach','drivers':'riders','driver':'rider','drive':'steer','driving':'steering',
  '(?<!mine )engines?':'running gear','nitro':'rune-boost','tires?':'wheels','gas':'oats','turbo':'speed rune','handbrake':'reins','respray(?:ed)? shop':'paint shed','resprays?':'repaint','parking lots?':'hitching yard','parking':'hitching','trunk':'strongbox','speeding':'galloping',
  'guns':'weapons','gun':'weapon','pistols?':'flintlock','shoot':'attack','shooting':'attacking','rockets':'siege bolts','rocket':'siege bolt','tanks':'armored rhinos','tank':'armored rhino','lasers?':'rune beam',
@@ -7759,7 +7760,7 @@ const css=document.createElement('style');css.textContent=`
 #title .menu .b.y,#title .menu .b:first-child{background:linear-gradient(#d4ad3a,#8a6a1a)!important;color:#2a1a08!important;border-color:#f3d27a!important}
 `;document.head.appendChild(css);
 const lg=document.querySelector('#title .logo');if(lg)lg.innerHTML='Tales of the<br>Ten Lands<span class="orn">&#10022; &#9876; &#10022;</span><span class="sub">Teen &amp; adult · cartoon fights, no gore</span>';
-const tg=document.querySelector('#title .tag');if(tg)tg.textContent='Mythical lands. Gangs of monsters. Secrets in every tavern. More lands are on the way.';
+const tg=document.querySelector('#title .tag');if(tg)tg.textContent='Mythical lands. Clans of monsters. Secrets in every tavern. More lands are on the way.';
 })();
 
 </script>
@@ -7974,7 +7975,7 @@ const standing=g=>(S().respect||{})[g]||0;
 const addClue=(who,src)=>{/* who: clan id, 'sky', or null (pick) */const X=st();let tgt=who;const L=landGangs();if(!tgt){const opts=L.filter(g=>gs(g).c.length<5&&!gs(g).sv);const a=al();tgt=(!a.sv&&a.c.length<5&&(R()<.35||!opts.length))?'sky':opts.length?pick(opts):null}if(!tgt)return false;
   if(tgt==='sky'){const a=al(),P=ALN[a.p];const free=P.clue.map((_,i)=>i).filter(i=>!a.c.includes(i));if(!free.length||a.sv)return false;const i=pick(free);a.c.push(i);X.clueN++;note('👽 Clue ('+src+'): '+P.clue[i]);return true}
   const s=gs(tgt),M=MOT[s.m];if(s.sv)return false;const free=M.clue.map((_,i)=>i).filter(i=>!s.c.includes(i));if(!free.length)return false;const i=pick(free);s.c.push(i);X.clueN++;note(gic(tgt)+' Clue about the '+gname(tgt)+' ('+src+'): '+M.clue[i]);return true};
-const note=t=>{G.msg('🕵 '+t+'  (B: clue journal)','#c9a227',5);G.sfx&&G.sfx.good&&G.sfx.good()};
+const note=t=>{G.msg('🕵 '+t+'  (B: Clue book)','#c9a227',5);G.sfx&&G.sfx.good&&G.sfx.good()};
 G.addClue=addClue;
 /* sources: missions */
 const _cm=G.completeMission;G.completeMission=(...a)=>{const m=G.mission;const r=_cm(...a);try{if(m&&G.city){const X=st();X.jobs[G.city.id]=(X.jobs[G.city.id]||0)+1;const g=m.gang||m.def&&m.def.gang||m.giverGang;addClue(g&&D.GANGS[g]&&landGangs().includes(g)?g:null,m.def&&m.def.deck?'side job':'job');if(m.gang&&R()<.5)addClue(null,'job')}}catch(e){}return r};
@@ -8141,7 +8142,7 @@ const _pause=ui.pause;ui.pause=()=>{_pause();const g=$('mcard')&&$('mcard').quer
 /* ---------- clear icons: tooltips on hover and long-press ---------- */
 const TIPS={bZo:'Zoom out (−). Free.',bZi:'Zoom in (+). Free.',bRc:'Recenter the camera (C). Free.',bPause:'Pause, save, settings (Esc).',bMenu:'What can I do here? (Tab)',bInv:'Satchel: health, weapons, items, ride (I).',bTaxi:'Hail a hire carriage (H). Fare depends on distance, paid in gold.',bMap:'Map (M). Tap any icon for details and to set the arrow.'};
 const tip=document.createElement('div');tip.id='naTip';tip.style.cssText='position:fixed;z-index:60;pointer-events:none;display:none;max-width:260px;padding:7px 10px;border-radius:8px;background:#1a120a;color:#f8eed6;border:1px solid #c9a227;font:600 13px system-ui,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.6)';document.body.appendChild(tip);
-const show=(el,x,y)=>{const t=el.dataset.tip||el.getAttribute('title');if(!t)return;if(el.getAttribute('title')){el.dataset.tip=t;el.removeAttribute('title')}tip.textContent=t;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';tip.style.top=(y+h+30>innerHeight?y-h-14:y+18)+'px'};
+const show=(el,x,y)=>{const t=el.dataset.tip||el.getAttribute('title');if(!t)return;if(el.getAttribute('title')){el.dataset.tip=t;el.removeAttribute('title')}tip.textContent=(G.keysToTouch||(x=>x))((G.fantasyText||(x=>x))(t));tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';tip.style.top=(y+h+30>innerHeight?y-h-14:y+18)+'px'};
 const hide=()=>{tip.style.display='none'};
 const tipEl=e=>{let el=e.target;while(el&&el!==document.body){if(el.dataset&&(el.dataset.tip||el.getAttribute&&el.getAttribute('title')))return el;el=el.parentElement}return null};
 document.addEventListener('mouseover',e=>{const el=tipEl(e);if(el){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.bottom)}else hide()},true);
@@ -8385,7 +8386,11 @@ G.touchUI=1;
 /* words on screen name the touch button, not the key */
 const TKEY={E:'✋',F:'★',J:'📜',O:'📖',N:'🧾',M:'🗺',I:'🎒',G:'💰',X:'💥',T:'🧳',H:'🐎',Q:'🔄'};
 G.keysToTouch=t=>typeof t!=='string'?t:t.replace(/\b[Pp]ress E\b/g,'tap ✋').replace(/(^|[.·(] ?)E to (?=[a-z])/g,'$1✋ to ').replace(/\(E\)/g,'(✋)').replace(/\b[Pp]ress F\b/g,'tap ★').replace(/\(F\)/g,'(★)').replace(/\b[Pp]ress J\b/g,'tap 📜').replace(/\(J\)/g,'(📜)').replace(/\bF: /g,'★ ').replace(/· E\b/g,'· ✋').replace(/^E: /,'✋ ')
-  .replace(/(Nearest[^()]*|Close) \([A-Z]\)/g,'$1').replace(/<b>Space<\/b>/g,'<b>⚔️</b>').replace(/\bSpace punch/g,'⚔️ punch').replace(/\bG = rob/g,'💰 = rob').replace(/\b([Pp])ress ([A-Z])\b(?! to play)/g,(a,p,k)=>TKEY[k]?(p==='P'?'Tap ':'tap ')+TKEY[k]:a).replace(/ ?\(([A-Z])\)/g,(a,k)=>TKEY[k]?' ('+TKEY[k]+')':'').replace(/^H at the curb \(or the [^ ]+ button\)/,'🐎 button at the curb').replace(/\b([VJXH]) in a ride:/g,'In a ride:');
+  .replace(/(Nearest[^()]*|Close) \([A-Z]\)/g,'$1').replace(/<b>Space<\/b>/g,'<b>⚔️</b>').replace(/\bSpace punch/g,'⚔️ punch').replace(/\bG = rob/g,'💰 = rob').replace(/\b([Pp])ress ([A-Z])\b(?! to play)/g,(a,p,k)=>TKEY[k]?(p==='P'?'Tap ':'tap ')+TKEY[k]:a).replace(/ ?\(([A-Z])\)/g,(a,k)=>TKEY[k]?' ('+TKEY[k]+')':'').replace(/^H at the curb \(or the [^ ]+ button\)/,'🐎 button at the curb').replace(/\b([VJXH]) in a ride:/g,'In a ride:')
+  .replace(/ ?\(([A-Z]): ([^()]*)\)/g,' (☰, $2)').replace(/ ?\((?:I or Tab|Tab|Esc|Space|Shift|Enter|Ctrl|[−+-])\)/g,'').replace(/\bE or F\b/g,'✋').replace(/\bE\/J\b/g,'✋')
+  .replace(/\b[A-Z](?: or Tab)? \(or the ([^()]+) button\)/g,'$1').replace(/\bhold F\b/g,'hold ★').replace(/\(F = /g,'(★ = ').replace(/· F (?=[a-z])/g,'· ★ ').replace(/^J = /,'📜 = ').replace(/· O (?=for\b)/g,'· 📖 ').replace(/\. B: /g,'. Clue book (☰): ').replace(/^V: /,'').replace(/^[LUKB]: /,'☰: ').replace(/^M · N or 🎯/,'🗺 · 🎯').replace('WASD move · Space sneak','Stick to walk');
+/* the list of controls: only what a finger can do */
+{const _hp=ui.help;ui.help=()=>{_hp();for(const e of document.querySelectorAll('#mcard .it'))if(/WASD|\bCtrl\b|Shift\+|Esc or P|Right-drag|^\s*(?:Horn|Reins|Handbrake)/.test(e.textContent))e.remove()}}
 if(G.objInfo){const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p);if(o&&o.txt)o.txt=G.keysToTouch(o.txt);return o}}
 const st=document.createElement('style');st.textContent=`
 #tc{position:fixed;inset:0;pointer-events:none;z-index:7;display:none}
@@ -8395,7 +8400,7 @@ const st=document.createElement('style');st.textContent=`
 .tcb small{position:absolute;bottom:-15px;font:800 10px system-ui,sans-serif;color:#f6e7b8;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
 .tcb.on{filter:brightness(1.5);transform:scale(.94)}
 #tcA{right:14px;bottom:122px;width:68px;height:68px;font-size:28px}#tcE{right:94px;bottom:104px}#tcF{right:22px;bottom:214px;width:52px;height:52px;font-size:22px}#tcJ{right:96px;bottom:186px;width:48px;height:48px;font-size:19px}
-@media (orientation:landscape) and (max-height:500px){#tcStick{bottom:10px;left:252px;width:118px;height:118px}#tcKnob{left:34px;top:34px}#tcA{bottom:24px;right:166px}#tcE{bottom:18px;right:244px}#tcF{bottom:106px;right:174px}#tcJ{bottom:100px;right:250px}}
+@media (orientation:landscape) and (max-height:500px){#tcStick{bottom:12px;left:12px;width:118px;height:118px}#tcKnob{left:34px;top:34px}#tcA{bottom:24px;right:166px}#tcE{bottom:18px;right:244px}#tcF{bottom:106px;right:174px}#tcJ{bottom:100px;right:250px}}
 #mcard .keyhint{display:none!important}
 .prompt.tap{pointer-events:auto;cursor:pointer}
 `;document.head.appendChild(st);
@@ -8445,7 +8450,7 @@ const _uh=ui.hud;ui.hud=()=>{_uh();if(!pr||G.two)return;const h=pr.innerHTML;con
 (()=>{
 const G=window.G,ui=G.ui,$=id=>document.getElementById(id);
 const fx=t=>{t=G.fantasyText?G.fantasyText(t):t;return G.keysToTouch?G.keysToTouch(t):t};
-const log=window.ShelfLog.create({quiet:(k,t)=>k==='banner'?!!(G.firstLesson&&G.firstLesson()&&G.city&&!G.mission&&!/^(LESSON|KNOCKED)/i.test(t)):G.firstLesson&&G.firstLesson()?k!=='mission'&&!(k==='notice'&&G.userAsked&&G.userAsked()&&!G.ambientNow):k==='tip'&&!!(G.lesson&&G.lesson()),lines:()=>G.S?(G.S.mlog=G.S.mlog||[]):null,playing:()=>G.mode==='play',isOpen:()=>ui.isOpen(),
+const log=window.ShelfLog.create({quiet:(k,t)=>G.chiefOn&&G.chiefOn()&&!(k!=='banner'&&G.userAsked&&G.userAsked())?true:k==='banner'?!!(G.firstLesson&&G.firstLesson()&&G.city&&!G.mission&&!/^(LESSON|KNOCKED)/i.test(t)):G.firstLesson&&G.firstLesson()?k!=='mission'&&!(k==='notice'&&G.userAsked&&G.userAsked()&&!G.ambientNow):k==='tip'&&!!(G.lesson&&G.lesson()),lines:()=>G.S?(G.S.mlog=G.S.mlog||[]):null,playing:()=>G.mode==='play',isOpen:()=>ui.isOpen(),
  top:()=>{const r=G.P[0]&&G.P[0].room;return r&&G.roomTop?G.roomTop()+((r.k==='jail'?16:0)+(innerHeight<500&&G.touchUI?20:0)):Math.max(G.objB||0,G.hudB||0,G.coachB||0)},format:fx,clock:()=>G.S&&G.S.tod!=null?String(Math.floor(G.S.tod)).padStart(2,'0')+':'+String(Math.floor((G.S.tod%1)*60)).padStart(2,'0'):'',
  types:{tip:['💡','Tips'],talk:['💬','Talk'],mission:['📜','Missions'],notice:['📣','Notices']},
  kindOf:t=>/^(Tip|💡|Long walk|No quest yet)/i.test(t)?'tip':/^["“]|^📞|^🗣|crier|notice:/i.test(t)?'talk':/^(Quest|Mission|STEP|Now tracking|Added to your)/i.test(t)?'mission':'notice'});
@@ -8480,7 +8485,7 @@ add();setInterval(add,1000);
 (()=>{
 const G=window.G,TC=G.TC,D=G.D,ui=G.ui,{VT}=TC,$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TYPES={quest:['🜂','Main Quest','#d9a6ff'],gang:['🚩','Gang missions','#ffd60a'],shop:['🪧','Shop missions','#ffa04d'],folk:['🧑‍🌾','Townsfolk missions','#2ee6d6']};G.MTYPES=TYPES;
+const TYPES={quest:['🜂','Main Quest','#d9a6ff'],gang:['🚩','Clan missions','#ffd60a'],shop:['🪧','Shop missions','#ffa04d'],folk:['🧑‍🌾','Townsfolk missions','#2ee6d6']};G.MTYPES=TYPES;
 const MAX=12;let nid=1,wait=0,force=0;
 const live={};/* id -> the marked ride, kept only while this land is loaded */
 const J=()=>{const s=G.S;if(!s.jn||!Array.isArray(s.jn.list))s.jn={list:[],tracked:null};return s.jn};
@@ -8561,7 +8566,7 @@ add();setInterval(add,1000);
    - Land and district names, popups and the "saved" sign never cover the NEXT bar. ===== */
 (()=>{
 const G=window.G,ui=G.ui,$=id=>document.getElementById(id);
-let still=0,asked=0,closed=-1e9,AUTO=0;const Q=[],now_=()=>performance.now();
+let still=0,asked=0,closed=-1e9,AUTO=0,POP=0;const Q=[],now_=()=>performance.now();
 const _cl=ui.close;ui.close=()=>{if(ui.isOpen())closed=now_();return _cl()};
 /* someone is after you, or you are down: no box may open by itself */
 G.inDanger=()=>{const p=G.P&&G.P[0];if(!p||p.dead||G.heat>=1)return true;return G.actors.some(a=>!a.dead&&a.role!=='war'&&!(a.wait&&a.out)&&(a.aggro||a.role==='target'||a.role==='ambush')&&Math.hypot(a.x-p.x,a.y-p.y)<460)||G.crit.some(q=>q.fight>0&&Math.hypot(q.x-p.x,q.y-p.y)<200)};
@@ -8574,11 +8579,14 @@ document.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.
 G.userAsked=()=>performance.now()-asked<900;
 const isStill=()=>{const p=G.P&&G.P[0];if(!p||p.dead||p.cut||p.ride)return false;if(p.room)return true;return p.veh?Math.abs(p.veh.spd||0)<10:!p.moving};
 G.calm=()=>still>=1&&!G.inDanger()&&!(G.lesson&&G.lesson());
-G.whenCalm=(fn,key)=>{const au=AUTO;if(ui.isOpen&&!ui.isOpen()&&(au?G.calm()&&now_()-closed>2500:G.userAsked()||G.calm())){fn();return}if(key&&Q.some(q=>q.key===key))return;Q.push({fn,key,t:0,au})};
+G.whenCalm=(fn,key)=>{const au=AUTO;if(ui.isOpen&&!ui.isOpen()&&(au?G.calm()&&now_()-closed>2500:G.userAsked()||G.calm())){fn();return}if(key&&Q.some(q=>q.key===key))return;const q={fn,key,t:0,au};key==='fail'?Q.unshift(q):Q.push(q)/* the Retry card goes first */};
 let last=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;
   if(G.mode!=='play'){Q.length=0;still=0;return}if(ui.isOpen()){still=Math.min(still,.4);return}
   still=isStill()&&G.heat<1&&!(G.mission&&G.mission.timer>0)?still+dt:0;for(const q of Q)q.t+=dt;
-  if(Q.length&&!(G.lesson&&G.lesson())&&(G.calm()||Q[0].t>60&&!G.inDanger())&&!(Q[0].au&&now-closed<2500)){const q=Q.shift();still=0;q.fn()}},100);
+  if(Q.length&&!(G.lesson&&G.lesson())&&(G.calm()||Q[0].t>60&&!G.inDanger())&&!(Q[0].au&&now-closed<2500)){const q=Q.shift();still=0;POP=1;try{q.fn()}finally{POP=0}}},100);
+/* a box that opens by itself takes no tap or key for half a second, nor a tap that began before it: that tap was meant for something else */
+let openAt=-1e9,guard=0,down=0;const _op=ui.open;ui.open=(h,...r)=>{openAt=now_();guard=AUTO||POP||/Choose your quest/.test(h)?1:0;return _op(h,...r)};
+for(const t of['pointerdown','click','keydown'])addEventListener(t,e=>{if(!e.isTrusted)return;const n=now_();if(t==='pointerdown')down=n;if(!guard||!ui.isOpen())return;if(n-openAt<500||t==='click'&&e.detail&&down<openAt){if(t==='keydown'&&e.code==='Escape')return;e.stopImmediatePropagation();e.preventDefault()}},true);
 /* every offer, menu and story card goes through the gate */
 const _b=ui.brief;ui.brief=(o,...r)=>G.whenCalm(()=>_b(o,...r),'brief:'+(o&&o.title));
 const _m=ui.menu;ui.menu=(t,...r)=>G.whenCalm(()=>_m(t,...r),'menu:'+t);
@@ -8754,6 +8762,8 @@ const LES=[
  {t:()=>`People matter too. Locals and envoys (icons over their heads) offer missions. Helping people raises morale and keeps shops open.`,tap:1},
  {t:()=>`Last one: ❚❚ is Pause. Save, load, settings and How to Play are there. The game also saves itself.`,el:'#bPause',ok:m=>open('pause')}],
  end:'That is everything! Free the lands, finish quests, fill your vault.'}];
+/* the same words as everywhere else */
+const say=t=>{t=G.fantasyText?G.fantasyText(t):t;return G.keysToTouch?G.keysToTouch(t):t};for(const l of LES){l.n=say(l.n);l.d=say(l.d);l.end=say(l.end);for(const q of l.steps){const t=q.t;q.t=()=>say(t())}}
 G.LESSONS=LES;
 /* ---------- the coach itself is js/kit/coach.js ---------- */
 const css=document.createElement('style');css.textContent=`
@@ -8762,8 +8772,8 @@ body.coachOn .modal{align-items:flex-start;padding-top:var(--ct,120px)}body.coac
 const st=()=>{const s=G.S;if(!s.tess)s.tess={ch:-1,step:0,done:[]};return s.tess};G.playT=0;
 const coach=G.coach=window.ShelfCoach.create({lessons:LES,state:st,practiceSecs:360,
  playing:()=>G.mode==='play'&&!!G.S&&!!P()&&!G.two,isOpen:()=>ui.isOpen(),top:()=>Math.max(G.mission||G.job||G.act?G.objB||0:0,G.hudB||0),
- busy:()=>{const p=P();return p.dead||p.cut||p.ride||!!(G.inJail&&G.inJail())},aim:g=>{if(!g)G.gps=null;else if(!G.mission)G.gps=g},sound:()=>G.sfx.coin(),
- canOffer:ch=>G.playT>ch*150&&G.calm()&&!(G.toastNow&&G.toastNow())&&!(G.mission&&(G.mission.si>0||G.mission.timer>0)),
+ busy:()=>{const p=P();return p.dead||G.chiefOn&&G.chiefOn()||p.cut||p.ride||!!(G.inJail&&G.inJail())},aim:g=>{if(!g)G.gps=null;else if(!G.mission)G.gps=g},sound:()=>G.sfx.coin(),
+ canOffer:ch=>!(G.chiefOn&&G.chiefOn())&&!(G.fightInfo&&G.mission&&G.fightInfo(G.mission.def))&&G.playT>ch*150&&G.calm()&&!(G.toastNow&&G.toastNow())&&!(G.mission&&(G.mission.si>0||G.mission.timer>0)),
  onLater:()=>{G.S.tut=1;G.msg('Lesson paused. ☰, Lessons picks it up again.','#8fc3dc',3)},
  onFinish:(ch,skipped,first)=>{if(ch===0)G.S.tut=1;if(skipped)G.msg('Lesson skipped. Find it any time in ☰, Lessons.','#8fc3dc',4);else{if(first)G.award(ch===4?3000:1000,null);G.big('Lesson '+(ch+1)+' done',LES[ch].end,'#9be07a',4);G.sfx.good()}if(G.set.autosave)G.save(true)}});
 const start=(c,i)=>coach.start(c,i);G.lesson=()=>coach.running();G.lessonSafe=()=>coach.practice();
@@ -8989,7 +8999,7 @@ new MutationObserver(L=>{for(const m of L)for(const a of m.addedNodes){if(a.node
 (()=>{const G=window.G;if(!G||!G.isTouch)return;const st=document.createElement('style');
 st.textContent=`#bmap label,#mcard label:has(input[type=checkbox]){min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
 @media (max-width:700px){.btns .btn{min-width:44px!important;height:44px!important}.score .box .sub{font-size:12px!important}.score #hLives{font-size:12px!important}.wanted .wl,.wanted .wst{font-size:12px!important}}
-@media (max-width:700px) and (max-height:500px){.btns{width:auto!important;gap:3px!important;order:1!important;flex:none}.btns .btn{min-width:42px!important}.score{width:auto!important;flex:1 1 auto}#tcStick{left:240px!important;width:104px!important;height:104px!important}#tcKnob{left:27px!important;top:27px!important}}
+@media (max-width:700px) and (max-height:500px){.btns{width:auto!important;gap:3px!important;order:1!important;flex:none}.btns .btn{min-width:42px!important}.score{width:auto!important;flex:1 1 auto}#tcStick{left:10px!important;width:104px!important;height:104px!important}#tcKnob{left:27px!important;top:27px!important}}
 @media (max-width:400px),(max-width:700px) and (max-height:500px){.wanted .wl{max-width:44px;white-space:normal!important;line-height:1!important}}
 @media (max-width:400px){.btns{gap:4px!important}.btns .btn{padding:0 2px!important}}
 @media (min-width:701px) and (max-width:1000px) and (min-height:501px){#bZo,#bZi,#bRc{display:none!important}.btns .btn{min-width:44px!important;height:44px!important}.score{flex-direction:column!important;gap:4px!important;min-width:0}.score .box{min-width:0!important}.hud .cityb,.hud .cityb *{font-size:12px}.wanted .wstars{font-size:14px!important}#tcA{bottom:206px!important}#tcE{bottom:206px!important}#tcF{bottom:290px!important}#tcJ{bottom:284px!important}}
@@ -9007,7 +9017,7 @@ st.textContent=`#bmap label,#mcard label:has(input[type=checkbox]){min-height:44
 @media (max-height:500px){#tlBanner{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;justify-content:center;max-width:min(620px,96vw)!important;padding:3px 12px!important}#tlBanner .t{font-size:18px!important}#tlBanner .s{font-size:14px!important;margin:0!important}}
 @media (min-width:701px) and (max-width:1000px) and (min-height:501px){.hud{flex-wrap:wrap}.hud .btns{order:-1;width:100%}.hud .cityb,.hud .cityb *,#hDist,#hQuest,#hMorale{font-size:14px!important;max-width:320px!important}.score{flex-direction:row!important;flex:1;align-items:stretch!important}.score .box{flex:1;white-space:normal}.wanted .wtop{flex-wrap:wrap}.wanted .wl{max-width:none!important}.wanted .wst{display:none}.wanted.hot .wst,.wanted.lose .wst{display:block}}
 @media (min-width:1001px){.hud .sub,#hDist,#hQuest,#hMorale,.wanted .wl,.wanted .wst,.score .box .sub{font-size:14px!important}}
-@media (max-width:700px) and (max-height:500px){#tcStick{left:252px!important}.score #hTarget{display:none}}
+@media (max-width:700px) and (max-height:500px){#tcStick{left:10px!important}.score #hTarget{display:none}}
 @media (max-height:500px){body.inRoom #tcStick{left:14px!important}body.inRoom #tcA{right:14px!important}body.inRoom #tcE{right:92px!important}}`;document.head.appendChild(st);
 const card=document.getElementById('mcard');if(!card)return;let due=0;
 const fix=()=>{due=0;const w=document.createTreeWalker(card,4);let n;const L=new Set();while(n=w.nextNode())if(n.textContent.trim())L.add(n.parentElement);
@@ -9027,7 +9037,9 @@ const G=window.G,TC=G.TC,ui=G.ui,{VT}=TC,{hyp}=G,$=id=>document.getElementById(i
 const upright=vp=>vp.w<600&&vp.h>vp.w,low=vp=>vp.h<500;
 const _z=G.zoomOf;G.zoomOf=vp=>{const z=_z(vp),b=z/vp.p.cam.z;return vp.p.cam.z*(G.two?b:upright(vp)?Math.max(b,1.08):low(vp)?Math.max(b,.84):b)};
 /* the view looks ahead of a fast ride: on a small screen, not so far that you leave it */
-const _sc=G.stepCam;G.stepCam=(p,dt)=>{_sc(p,dt);const c=p.cam;if(c.px||c.py||c.drag)return;const vp=G.views().find(v=>v.p===p);if(!vp)return;const o=p.ride||p.veh||p,lim=.27*Math.min(vp.w,vp.h)/G.zoomOf(vp),dx=c.x-o.x,dy=c.y-o.y,d=hyp(dx,dy);if(d>lim&&d<lim*6){c.x=o.x+dx*lim/d;c.y=o.y+dy*lim/d}};
+const _sc=G.stepCam;G.stepCam=(p,dt)=>{_sc(p,dt);const c=p.cam;if(c.px||c.py||c.drag)return;const vp=G.views().find(v=>v.p===p);if(!vp)return;const o=p.ride||p.veh||p,lim=.27*Math.min(vp.w,vp.h)/G.zoomOf(vp),dx=c.x-o.x,dy=c.y-o.y,d=hyp(dx,dy);if(d>lim&&d<lim*6){c.x=o.x+dx*lim/d;c.y=o.y+dy*lim/d}
+  /* the bars and the lesson box at the top never lie over you: the view moves up until you are clear of them */
+  if(G.two||p.room)return;const s=G.onScreen(vp,o),need=Math.min(vp.h*.62,Math.max(G.objB||0,G.hudB||0,G.coachB||0)+62),up=Math.min(need-s.y,900*(dt||.016));if(up>0){const Z=s.Z,r=c.rot;c.x-=Math.sin(r)*up/Z;c.y-=Math.cos(r)*up/Z}};
 G.onScreen=(vp,o)=>{const c=vp.p.cam,Z=G.zoomOf(vp),dx=(o.x-c.x)*Z,dy=(o.y-c.y)*Z,r=c.rot,cs=Math.cos(r),sn=Math.sin(r);return{x:vp.x+vp.w/2+dx*cs-dy*sn,y:vp.y+vp.h/2+dx*sn+dy*cs,Z}};
 /* your own ride: the last one you got off */
 const _xv=G.exitVeh;G.exitVeh=(p,...r)=>{if(p.veh)p.myRide=p.veh;return _xv(p,...r)};
@@ -9083,7 +9095,7 @@ const inView=a=>G.views().some(vp=>{if(vp.p.room||vp.p.cut)return false;const s=
 const hostile=(a,p)=>LAW[a.role]?G.heat>=1:a.role==='war'?false:a.aggro||(a.role==='gang'?((G.S.respect||{})[a.gang]||0)<-20&&hyp(p.x-a.x,p.y-a.y)<300:hyp(p.x-a.x,p.y-a.y)<330);
 let pickT=0;const turn=new Set();
 const choose=()=>{const p=G.nearestP({x:G.P[0].x,y:G.P[0].y});turn.clear();if(!p)return;const lv=G.fightLevel(),tr=G.truce(),mine=G.mission&&G.mission.st&&G.mission.st.list||[],near=[],law=[];
-  for(const a of G.actors){a.wait=0;if(a.dead||!hostile(a,p))continue;if(LAW[a.role]){law.push(a);continue}a.out=tr&&G.mission&&!mine.includes(a)&&!a.lurker?1:0;if(a.out){a.wait=1;continue}near.push(a)}
+  for(const a of G.actors){a.wait=0;if(a.dead||a.copy||!hostile(a,p))continue;if(LAW[a.role]){law.push(a);continue}a.out=tr&&G.mission&&!mine.includes(a)&&!a.lurker?1:0;if(a.out){a.wait=1;continue}near.push(a)}
   const v=a=>(a.boss?-900:0)+(a.myTurn>0?-90:0)+hyp(a.x-p.x,a.y-p.y);near.sort((a,b)=>v(a)-v(b));let n=0;for(const a of near){if(n<CAP[lv]){turn.add(a);if(!(a.myTurn>0)){a.myTurn=2.6+R()*1.6;a.cd=Math.max(a.cd,.45)}n++}else a.wait=1}
   law.sort((a,b)=>v(a)-v(b));law.forEach((a,i)=>{if(i>=3)a.hold=1;else a.hold=0})};
 const _sa=G.stepActors;G.stepActors=dt=>{const p=G.P[0];if(!p)return _sa(dt);pickT-=dt;if(pickT<=0||G.actors.some(a=>a.wait===undefined)){pickT=.4;choose()}
@@ -9100,8 +9112,9 @@ const _hp=G.hurtPlayer;G.hurtPlayer=(p,d,kind)=>{if(p.dead||p.inv>0)return _hp(p
   if(!FREE[kind]){const lim=DPS[G.fightLevel()],left=(p.fb==null?1:p.fb)*lim;if(left<=.2)return;d=Math.min(d,left);p.fb-=d/lim}return _hp(p,d,kind)};
 /* ---------- knocked out: who, and one tip ---------- */
 const tip=p=>{if(/ride going/.test(p.hitBy||''))return'Look both ways: rides on the road do not stop.';if(/water/.test(p.hitBy||''))return'Brake before the shore.';if(/Watch/.test(p.hitBy||''))return'Run and hide when you have stars, or buy a truce at a speaking stone.';
-  if(!(p.armor0>0))return'Wear a '+D.WEAP.armor.n+' from the Armory. It soaks up most of each hit.';if(!G.owned(p).some(k=>k!=='fist'&&!D.WEAP[k].melee))return'Buy something that hits from far away at the Armory.';return'Step behind a house: they must come round one by one.'};
-const _st=G.stepPlayer;G.stepPlayer=(p,dt)=>{if(!p.dead&&p.armor>0)p.armor0=8;else if(p.armor0>0&&!p.dead)p.armor0-=dt;return _st(p,dt)};
+  if(!(p.armor0>0)&&!p.hadVest)return'Wear a '+D.WEAP.armor.n+' from the Armory. It soaks up most of each hit.';if(!G.owned(p).some(k=>k!=='fist'&&!D.WEAP[k].melee))return'Buy something that hits from far away at the Armory.';return'Step behind a house: they must come round one by one.'};
+const _st=G.stepPlayer;G.stepPlayer=(p,dt)=>{if(!p.dead&&p.armor>0){p.armor0=8;p.hadVest=1}else if(p.armor0>0&&!p.dead)p.armor0-=dt;return _st(p,dt)};
+const _rsp=G.respawn;G.respawn=p=>{const r=_rsp(p);if(!p.dead)p.hadVest=0;return r};
 const _die=G.die;G.die=(p,k)=>{const was=p.dead;const w=p.hitBy||'bad luck',t=tip(p);if(!was&&p.id===0)G.lastKO={by:w,tip:t,at:G.time};const r=_die(p,k);if(!was&&p.dead&&p.id===0){const L=G.S.lives-1;G.big('KNOCKED OUT','By '+w+'. '+(L>=0?L+' heart'+(L===1?'':'s')+' left. ':'That was your last heart. ')+'Tip: '+t,'#ff6b5a',6)}else if(!was)G.lastKO=null;return r};
 /* ---------- early mission rides are sturdier against bumps ---------- */
 const SOFT=[.32,.45,.6,.75,.85];
@@ -9170,34 +9183,88 @@ const _card=G.card;G.card=E=>{if(G.firstLesson()){G.logLine&&G.logLine('EVENT: '
      Step aside and he trips: he is dizzy, and his shield is down.
    - A chief gives ground in parts (PARTS). After each part he lifts his shield for SHIELD seconds: hits do nothing and the bolts
      come back to you. A bar over his head shows the parts and the shield.
+   - A chief takes a breath (ROAR seconds) when the shield goes up, so there is time to read what to do.
+   - The shield is never just a wait: every kind of chief has one way to break it early by playing well (OPEN).
+       charger (and any chief without a kind): make him charge and step out of the red lane.
+       armored: he swings a slow slam at a red circle; step out of it and his armor cracks (full damage for a while).
+       pack leader: two of his pack hold the shield up (blue lines); knock them out.
+       trickster: three of him appear; only the real one wears the crown. Hit that one.
+     The bar at the top says it, and a few words stand over his head for the first two shields of a fight.
+   - Losing never makes a chief stronger. After two losses in a row to the same one he has a little less health.
+   - During a chief fight no banner, popup, event card or lesson offer covers the picture; they go to the Message Log.
    - Nobody can stand on top of you, and a shot or a punch always hits an enemy who touches you. Every enemy, not only chiefs. ===== */
 (()=>{
 const G=window.G,TC=G.TC,D=G.D,{VT}=TC,{hyp,clamp,angD}=G,R=Math.random;
-const C=G.CHIEF={PARTS:[5,5,5,6,7],SHIELD:[6.5,6.2,5.8,5,4.8],STOP:35,WARN:.85,RUN:430,FAR:260,DIZZY:2.2};
+const C=G.CHIEF={PARTS:[8,8,8,8,8],SHIELD:[8,7.8,7.6,7.4,7.2],ROAR:{charge:1.2,pack:1.2,armor:1.6,blink:1.7},MORE:{armor:2,blink:2},STOP:36,WARN:.85,RUN:460,LOCK:.26,FAR:260,DIZZY:2.2,SLAM:1.15,SLAMR:62,SLAMFAR:240,CRACK:3.5,QUICK:{armor:1,charge:1.8,pack:-.4},PACK:2,PACKHP:55,COPIES:2,EASE:.85};
 const chief=()=>{const m=G.mission;return m&&m.step&&m.step.k==='boss'&&m.st&&m.st.boss||null};
 /* ---------- parts and the shield ---------- */
 const lv=()=>clamp(G.fightLevel?G.fightLevel():0,0,4);
-G.chiefSetup=b=>{b.hp0=b.maxhp=b.hp;b.parts=C.PARTS[lv()];b.shieldT=C.SHIELD[lv()];b.left=b.parts;b.guard=0;b.wind=0;b.run=0};
+/* losses in a row to the same chief, kept with the quest */
+const lossKey=()=>{const m=G.mission,s=m&&m.step;return s?s.gang+(m.def.rematch?':rematch':':'+((G.S.quest||{}).ci||0)):null};
+const mem={},losses=()=>G.S.quest?G.S.quest.chiefLost=G.S.quest.chiefLost||{}:mem;
+const kind=b=>OPEN[b.bstyle]?b.bstyle:'charge';
+const OPEN={charge:['Dodge the next charge: leave the red lane','DODGE THE CHARGE'],armor:['Step out of the red circle when the slam comes','DODGE THE SLAM'],pack:['Knock out the pack mates on the blue lines','BEAT THE PACK'],blink:['Hit the one with the crown','HIT THE CROWN']};
+const STYLE={charge:'When the red lane shows, step out of it',armor:'Dodge the slam: that cracks the armor',pack:'The pack will hold up the shield',blink:'A trickster: poofs away, makes copies'};
+G.chiefOpen=OPEN;G.chiefOn=()=>{const b=G.mode==='play'&&chief();return!!(b&&!b.dead)};
+G.chiefSetup=b=>{b.eased=(losses()[lossKey()]||0)>=2;if(b.eased)b.hp=Math.round(b.hp*C.EASE);b.hp0=b.maxhp=b.hp;b.parts=C.PARTS[lv()]+(C.MORE[kind(b)]||0);b.shieldT=C.SHIELD[lv()]*(b.eased?C.EASE:1);b.left=b.parts;b.guard=0;b.wind=0;b.run=0;b.slam=0;b.t0=0;b.ups=0;
+  /* the last pack leader has six guards around him: they shoot one shot at a time */
+  if(kind(b)==='pack'&&lv()>3)for(const a of G.mission.st.list)if(a!==b&&a.wpn==='smg')a.wpn='pistol'};
 const low=b=>b.hp0*(b.left-1)/b.parts;
-G.chiefShield=(b,on)=>{if(on){b.guard=b.shieldT;b.spent=0;G.text(b,'SHIELD UP','#8fd8ff');G.tone('square',300,0,.12,.05,180);if(!b.told){b.told=1;G.msg('🛡 His shield is up and your hits do nothing. Keep moving, or fight his guards, until it drops.','#8fd8ff',4.5)}}
-  else if(b.guard>0){b.guard=0;G.text(b,'SHIELD DOWN','#ffd60a');G.tone('triangle',500,0,.15,.05,900)}};
-/* he drops a healing draught when a part is gone (every second part in the first two lands): the fight is longer, so you can mend */
-const drop=b=>{if(lv()<2&&(b.parts-b.left)%2)return;const f=G.free(b.x+(R()-.5)*50,b.y+(R()-.5)*50,'foot');G.addPick('health',f.x,f.y,{mk:1});if(!b.told3){b.told3=1;G.msg('He dropped a healing draught. Grab it!','#30d158',3)}};
-const _ha=G.hurtActor;G.hurtActor=(a,d,by,ang)=>{if(a.dead||a!==chief()||!a.parts)return _ha(a,d,by,ang);
+G.chiefShield=(b,on)=>{if(on){b.guard=b.shieldT;b.roar=C.ROAR[kind(b)];b.spent=0;b.ups++;b.hintT=b.ups<3?5:0;G.text(b,'SHIELD UP','#8fd8ff');G.tone('square',300,0,.12,.05,180);START[kind(b)](b)}
+  else if(b.guard>0){b.guard=0;b.pack=null;b.split=0;clearCopies();G.text(b,'SHIELD DOWN','#ffd60a');G.tone('triangle',500,0,.15,.05,900)}};
+/* broken by good play: he is dizzy too */
+const crack=(b,word)=>{const was=b.guard>0;b.stun=C.DIZZY;b.dz=C.DIZZY;G.chiefShield(b,0);G.text(b,word+(was?' SHIELD BROKEN':' DIZZY'),'#ffd60a');if(was)G.tone('triangle',700,.08,.2,.06,1200)};
+const clearCopies=()=>{for(const a of G.actors)if(a.copy&&!a.dead){a.dead=2;G.puff&&G.puff(a,'#e9b8ff',8,50)}};
+/* on the picture, and not behind the bars at the top */
+const clear=o=>{const vp=G.views()[0],s=G.onScreen(vp,o);return s.x>30&&s.x<vp.w-30&&s.y>Math.max(G.objB||0,G.hudB||0)+36&&s.y<vp.h-30};
+/* what each kind does when the shield goes up */
+const START={charge:b=>{b.chT=C.ROAR.charge+.3},armor:b=>{b.slT=C.ROAR.armor+.2},
+ pack:b=>{const L=G.mission.st.list,near=L.filter(a=>a!==b&&!a.dead).sort((q,w)=>hyp(q.x-b.x,q.y-b.y)-hyp(w.x-b.x,w.y-b.y)).slice(0,C.PACK);while(near.length<C.PACK){const an=R()*7,a=G.mkActor('target',b.x+Math.cos(an)*80,b.y+Math.sin(an)*80,{gang:b.gang,aggro:1,wpn:'pistol'});a.hp=C.PACKHP;a.wpn='pistol';L.push(a);near.push(a);G.text(b,'AWOO!','#ff9f0a')}b.pack=near},
+ blink:b=>{b.split=0}};
+/* the trickster spins while he takes his breath, then there are three of him; from that moment the right hit counts */
+const splitUp=b=>{const p=G.P[0],a0=R()*7,L=[b];b.split=1;for(let i=0;i<C.COPIES;i++){const c=G.mkActor('target',b.x,b.y,{gang:b.gang,aggro:1,wpn:b.wpn,copy:1,cd:1e9,hp:1});c.shirt=c.cap=c.skin='#e8ecf5';c.wait=0;L.push(c)}
+   L.sort(()=>R()-.5).forEach((a,i)=>{for(let k=0;k<12;k++){const an=a0+i*2.1+k*.5,x=p.x+Math.cos(an)*125,y=p.y+Math.sin(an)*125;if(!G.solid(x,y,'foot')&&G.los(p,{x,y})&&(k>9||clear({x,y}))){a.x=x;a.y=y;break}}G.puff&&G.puff(a,'#e9b8ff',10,60)})};
+/* he drops a healing draught with some shots tied to it (every third part; every second for a pack leader, every fourth for a charger): the fight is longer, so you can mend and reload */
+const drop=b=>{if((b.parts-b.left)%({pack:2,charge:4}[kind(b)]||3))return;const f=G.free(b.x+(R()-.5)*50,b.y+(R()-.5)*50,'foot');G.addPick('health',f.x,f.y,{mk:1,shots:.3})};
+const _co=G.collect;G.collect=(p,pk)=>{const r=_co(p,pk);if(pk.shots){const k=G.owned(p).filter(k=>k!=='fist'&&!D.WEAP[k].melee&&D.WEAP[k].ammo).sort((a,b)=>(b===p.cur)-(a===p.cur))[0];if(k){const n=Math.max(1,Math.round(D.WEAP[k].ammo*pk.shots));p.w[k]=(p.w[k]||0)+n;if(p.cur==='fist')p.cur=k;G.text(p,'+'+n+' SHOTS','#ffd60a')}}return r};
+const _ha=G.hurtActor;G.hurtActor=(a,d,by,ang)=>{if(a.copy){if(!a.dead){a.dead=2;G.puff&&G.puff(a,'#e9b8ff',12,60);G.text(a,'POOF! A COPY','#e9b8ff')}return}if(a.dead||a!==chief()||!a.parts)return _ha(a,d,by,ang);
+  if(a.guard>0&&a.split&&by&&by[0]==='p'){crack(a,'FOUND!');return}
   if(a.guard>0){if(by&&by[0]==='p'){const p=G.P[+by[1]];if(p&&a.spent>0&&p.w[a.spentK]!=null){a.spent--;p.w[a.spentK]++}if(!(a.clT>0)){a.clT=.5;G.text(a,'BLOCKED','#8fd8ff');G.tone('square',900,0,.05,.03,500)}}return}
-  if(a.bstyle==='armor')d*=.5;const f=low(a);if(a.left>1&&a.hp-d<=f){_ha(a,Math.max(0,a.hp-f),by,ang);if(!a.dead){a.hp=Math.max(1,f);a.left--;a.stun=0;G.chiefShield(a,1);drop(a)}return}return _ha(a,d,by,ang)};
+  if(a.bstyle==='armor'&&!(a.cr>0))d*=.5;const f=low(a);if(a.left>1&&a.hp-d<=f){_ha(a,Math.max(0,a.hp-f),by,ang);if(!a.dead){a.hp=Math.max(1,f);a.left--;a.stun=0;G.chiefShield(a,1);drop(a)}return}return _ha(a,d,by,ang)};
 /* ---------- the charge ---------- */
-const stepCharge=(b,p,dt)=>{if(b.wind>0){if(p.veh||p.dead){b.wind=0;return}b.stun=Math.max(b.stun||0,dt*2);b.wind-=dt;const a=Math.atan2(p.y-b.y,p.x-b.x);if(b.wind>.4)b.ca=a;b.ang=b.ca;if(b.wind<=0){b.wind=0;b.run=b.runL;G.tone('sawtooth',120,0,.3,.05,60)}return}
+const stepCharge=(b,p,dt)=>{if(b.wind>0){if(p.veh||p.dead){b.wind=0;return}b.stun=Math.max(b.stun||0,dt*2);b.wind-=dt;const a=Math.atan2(p.y-b.y,p.x-b.x);if(b.wind>C.LOCK)b.ca=a;b.ang=b.ca;if(b.wind<=0){b.wind=0;b.run=b.runL;G.tone('sawtooth',120,0,.3,.05,60)}return}
   if(b.run>0){b.stun=Math.max(b.stun||0,dt*2);const s=Math.min(b.run,C.RUN*dt),n=Math.ceil(s/6);b.step+=dt*20;b.ang=b.ca;for(let i=0;i<n;i++){const nx=b.x+Math.cos(b.ca)*s/n,ny=b.y+Math.sin(b.ca)*s/n;
-      if(hyp(p.x-nx,p.y-ny)<C.STOP&&!p.dead&&!p.veh){b.run=0;G.shake=Math.max(G.shake||0,.3);G.text(b,'WHAM!','#ff453a');p.hitBy=D.GANGS[b.gang]?String(D.GANGS[b.gang].boss).replace(/^The /,'the '):p.hitBy;G.hurtPlayer(p,10,'punch');b.stun=.35;return}
+      if(hyp(p.x-nx,p.y-ny)<C.STOP&&!p.dead&&!p.veh){b.run=0;G.shake=Math.max(G.shake||0,.3);G.text(b,'WHAM!','#ff453a');p.hitBy=D.GANGS[b.gang]?String(D.GANGS[b.gang].boss).replace(/^The /,'the '):p.hitBy;G.hurtPlayer(p,10,'punch');b.stun=.35;b.chT=b.guard>0?1.2:b.chT;return}
       if(G.solid(nx,ny,'foot')){b.run=0;break}b.x=nx;b.y=ny;b.run-=s/n}
-    if(b.run<=0){b.run=0;b.stun=C.DIZZY;b.dz=C.DIZZY;G.text(b,'MISSED! DIZZY','#ffd60a');G.chiefShield(b,0)}}};
-G.stepChief=dt=>{const b=chief(),p=G.P[0];if(!b||b.dead||!p)return;if(!b.parts)G.chiefSetup(b);if(b.clT>0)b.clT-=dt;if(b.dz>0)b.dz-=dt;if(b.guard>0){b.guard-=dt;if(b.guard<=0){b.guard=.01;G.chiefShield(b,0)}}
-  if(b.bstyle!=='charge')return;if(b.wind>0||b.run>0){stepCharge(b,p,dt);return}if(p.veh||p.dead||p.room||b.stun>0)return;b.chT=(b.chT==null?3:b.chT)-dt;if(b.chT>0)return;const d=hyp(p.x-b.x,p.y-b.y);if(d<60||d>C.FAR||!G.los(b,p))return;
-  b.chT=4.5+R()*2;b.wind=C.WARN;b.runL=Math.min(d+60,C.FAR);b.ca=Math.atan2(p.y-b.y,p.x-b.x);G.text(b,'⚠ CHARGE!','#ff453a');G.tone('sawtooth',180,0,.35,.06,420);if(!b.told2){b.told2=1;G.msg('⚠ He is about to charge. Step out of the red lane!','#ff8a7a',3.5)}};
+    if(b.run<=0){b.run=0;crack(b,'MISSED!')}}};
+/* ---------- the slam (armored chiefs) ---------- */
+const stepSlam=(b,p,dt)=>{if(p.veh||p.dead||p.room){b.slam=0;return}b.stun=Math.max(b.stun||0,dt*2);b.slam-=dt;b.ang=Math.atan2(b.sy-b.y,b.sx-b.x);
+  if(b.slam<.22){const k=Math.min(1,dt/Math.max(dt,b.slam+dt)),x=b.x+(b.sx-b.x)*k,y=b.y+(b.sy-b.y)*k;if(!G.solid(x,y,'foot')){b.x=x;b.y=y}}
+  if(b.slam>0)return;b.slam=0;G.shake=Math.max(G.shake||0,.35);G.puff&&G.puff({x:b.sx,y:b.sy},'#c9b28a',16,90);G.tone('sawtooth',90,0,.3,.07,50);
+  if(hyp(p.x-b.sx,p.y-b.sy)<C.SLAMR){G.text(b,'WHAM!','#ff453a');p.hitBy=D.GANGS[b.gang]?String(D.GANGS[b.gang].boss).replace(/^The /,'the '):p.hitBy;G.hurtPlayer(p,14,'punch');b.stun=.35;if(b.guard>0)b.slT=1.2}else{b.cr=C.CRACK;crack(b,'MISSED!')}};
+const slamTick=(b,p,dt)=>{if(b.slam>0){stepSlam(b,p,dt);return}if(p.veh||p.dead||p.room||b.stun>0)return;b.slT=(b.slT==null?3:b.slT)-dt;if(b.slT>0)return;if(hyp(p.x-b.x,p.y-b.y)>C.SLAMFAR||!G.los(b,p))return;
+  b.slT=4.5+R()*2;b.slam=C.SLAM;b.sx=p.x;b.sy=p.y;G.text(b,'⚠ SLAM!','#ff453a');G.tone('sawtooth',140,0,.45,.06,300)};
+G.stepChief=dt=>{const b=chief(),p=G.P[0];document.body.classList.toggle('chiefOn',G.chiefOn());if(!b||b.dead||!b.split)clearCopies();if(!b||b.dead||!p)return;if(!b.parts)G.chiefSetup(b);if(G.coach&&G.coach.offering())G.coach.reset();
+  b.t0+=dt;if(b.clT>0)b.clT-=dt;if(b.dz>0)b.dz-=dt;if(b.cr>0)b.cr-=dt;if(b.hintT>0)b.hintT-=dt;if(b.roar>0){b.roar-=dt;if(kind(b)==='blink'&&b.guard>0){b.stun=Math.max(b.stun||0,dt*2);b.ang+=dt*16;if(R()<.4&&G.puff)G.puff(b,'#e9b8ff',1,50);if(b.roar<=0)splitUp(b)}}/* he does not attack while he takes his breath, and a pack leader leaves it to the pack */if(b.roar>0||b.pack&&b.guard>0)b.cd=Math.max(b.cd,.3);if(b.guard>0){if(b.pack&&b.pack.every(a=>a.dead)){crack(b,'PACK BEATEN!');return}b.guard-=dt;if(b.guard<=0){b.guard=.01;G.chiefShield(b,0)}}
+  /* cut off from you for ten seconds (a fence, a canal)? He finds another way round */
+  b.lost=p.veh||p.room||p.dead||G.los(b,p)?0:(b.lost||0)+dt;if(b.lost>10){b.lost=0;for(let i=0;i<40;i++){const a=R()*7,q={x:p.x+Math.cos(a)*170,y:p.y+Math.sin(a)*170};if(G.solid(q.x,q.y,'foot')||!G.los(p,q))continue;b.wind=b.run=b.slam=0;b.x=q.x;b.y=q.y;G.puff&&G.puff(b,'#c9b28a',12,60);break}}
+  /* how fast the chief attacks, next to an ordinary guard; the last pack leader is slower, for a big pack stands around him */
+  const k=kind(b);if(!(b.roar>0)&&!(b.stun>0)&&b.cd>0&&(k!=='pack'||lv()>3))b.cd-=dt*(C.QUICK[k]||0);if(k==='armor'){slamTick(b,p,dt);return}if(k!=='charge')return;
+  if(b.wind>0||b.run>0){stepCharge(b,p,dt);return}if(p.veh||p.dead||p.room||b.stun>0)return;b.chT=(b.chT==null?3:b.chT)-dt;if(b.chT>0)return;const d=hyp(p.x-b.x,p.y-b.y);if(d<(b.guard>0?24:60)||d>C.FAR||!G.los(b,p))return;
+  b.chT=4.5+R()*2;b.wind=C.WARN;b.runL=Math.min(d+60,C.FAR);b.ca=Math.atan2(p.y-b.y,p.x-b.x);G.text(b,'⚠ CHARGE!','#ff453a');G.tone('sawtooth',180,0,.35,.06,420)};
+/* the Watch keeps out of a chief's fight: a stray shot there brings no stars */
+const _ah=G.addHeat;G.addHeat=h=>{if(h>0&&G.chiefOn()&&chief().t0>0)return;return _ah(h)};
+/* a loss is remembered, a win forgets it */
+const _die=G.die;G.die=(p,k)=>{if(p&&p.id===0&&!p.dead&&G.chiefOn()){const L=losses(),q=lossKey();L[q]=(L[q]||0)+1}return _die(p,k)};
+const _ns=G.nextStep;G.nextStep=()=>{const b=chief();if(b&&b.dead)delete losses()[lossKey()];return _ns()};
+/* the bar at the top: the one thing to do now */
+G.chiefHint=b=>{const p=G.P[0],k=kind(b),n=b.pack?b.pack.filter(a=>!a.dead).length:0;if((p.hp<55||p.w[p.cur]!=null&&p.cur!=='fist'&&p.w[p.cur]<15)&&G.pickups.some(q=>q.k==='health'&&q.mk&&!q.gone&&hyp(q.x-p.x,q.y-p.y)<260))return'Grab what the chief dropped: health and more shots';if(b.guard>0)return k==='blink'&&!b.split?'Shield up! Copies are coming: find the crown':'Shield up! '+OPEN[k][0]+(n?' ('+n+' left)':'');if(b.dz>0||b.cr>0)return'Now! Hit the chief';if(b.t0<4)return(D.GANGS[b.gang]?D.GANGS[b.gang].boss:'The chief')+' steps out to fight!';return'Beat the chief. '+STYLE[k]};
+const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p),b=chief();if(o&&b&&!b.dead&&b.parts)o.txt=G.chiefHint(b);return o};
 /* ---------- nobody stands on top of you ---------- */
 const NEAR=16;
-const _sa=G.stepActors;G.stepActors=dt=>{_sa(dt);for(const p of G.P){if(p.dead||p.veh||p.room||p.cut||p.ride)continue;for(const a of G.actors){if(a.dead)continue;const d=hyp(a.x-p.x,a.y-p.y);if(d>=NEAR)continue;let an=d>.5?Math.atan2(a.y-p.y,a.x-p.x):R()*7;for(let i=0;i<8;i++){const x=p.x+Math.cos(an)*NEAR,y=p.y+Math.sin(an)*NEAR;if(!G.solid(x,y,'foot')){a.x=x;a.y=y;break}an+=Math.PI/4}}}};
+const _sa=G.stepActors;G.stepActors=dt=>{_sa(dt);const cb=chief(),q0=G.P[0];/* nobody in a chief fight waits behind a house: they come round it */
+  if(cb&&!cb.dead&&q0&&!q0.dead&&!q0.veh&&!q0.room&&G.fields[0])for(const a of G.mission.st.list){if(a.dead||a.wait||a.stun>0||hyp(a.x-q0.x,a.y-q0.y)>152||G.los(a,q0))continue;const g=G.flowStep(G.fields[0],a.x,a.y,2),an=Math.atan2(g.y-a.y,g.x-a.x),s=95*dt,nx=a.x+Math.cos(an)*s,ny=a.y+Math.sin(an)*s;if(!G.solid(nx,ny,'foot')){a.x=nx;a.y=ny}else if(!G.solid(nx,a.y,'foot'))a.x=nx;else if(!G.solid(a.x,ny,'foot'))a.y=ny}
+  for(const p of G.P){if(p.dead||p.veh||p.room||p.cut||p.ride)continue;for(const a of G.actors){if(a.dead)continue;const d=hyp(a.x-p.x,a.y-p.y);if(d>=NEAR)continue;let an=d>.5?Math.atan2(a.y-p.y,a.x-p.x):R()*7;for(let i=0;i<8;i++){const x=p.x+Math.cos(an)*NEAR,y=p.y+Math.sin(an)*NEAR;if(!G.solid(x,y,'foot')){a.x=x;a.y=y;break}an+=Math.PI/4}}}};
 /* ---------- a shot or a punch hits whoever touches you ---------- */
 const foe=q=>q.fight>0||q.gang&&q.fight;const TOUCH=24;
 const _f=G.fire;G.fire=(p,dt)=>{if(p.veh||p.cd>0)return _f(p,dt);const W=D.WEAP[p.cur]||{},near=p.cur==='fist'||W.melee,b=chief(),k=p.cur,am=p.w[k],n0=G.shots.length,x0=G.xshots?G.xshots.length:0;
@@ -9212,9 +9279,15 @@ const _f=G.fire;G.fire=(p,dt)=>{if(p.veh||p.cd>0)return _f(p,dt);const W=D.WEAP[
 /* ---------- what you see: the lane, the shield, the bar ---------- */
 const _dd=G.drawDecor;G.drawDecor=(c,t,night)=>{_dd&&_dd(c,t,night);const b=chief();if(!b||b.dead||!b.parts)return;const cam=G.P[0]&&G.P[0].cam;c.save();
   if(b.wind>0||b.run>0){const L=b.wind>0?b.runL:b.run;c.save();c.translate(b.x,b.y);c.rotate(b.ca);c.fillStyle='rgba(255,60,40,'+(b.wind>0?.2+.18*Math.abs(Math.sin(t*14)):.16)+')';c.fillRect(0,-17,L,34);c.strokeStyle='#ff453a';c.lineWidth=2.5;c.strokeRect(0,-17,L,34);c.fillStyle='#ff453a';for(let x=24;x<L-8;x+=38){c.beginPath();c.moveTo(x+10,0);c.lineTo(x-5,-10);c.lineTo(x-5,10);c.fill()}c.restore()}
-  if(b.guard>0){c.strokeStyle='#000';c.lineWidth=7;c.beginPath();c.arc(b.x,b.y,21,0,7);c.stroke();c.strokeStyle='#8fd8ff';c.lineWidth=4;c.beginPath();c.arc(b.x,b.y,21,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(b.guard/b.shieldT,0,1));c.stroke()}
-  c.translate(b.x,b.y);if(cam)c.rotate(-cam.rot);const w=64,x=-w/2,y=-58;c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,11);c.fillStyle='#4a2320';c.fillRect(x,y,w,7);c.fillStyle=b.guard>0?'#8fd8ff':'#ff6b5a';c.fillRect(x,y,w*clamp(b.hp/b.hp0,0,1),7);c.fillStyle='#000';for(let i=1;i<b.parts;i++)c.fillRect(x+w*i/b.parts-.75,y,1.5,7);
-  if(b.guard>0||b.dz>0){c.font='15px sans-serif';c.textAlign='center';c.fillText(b.guard>0?'🛡':'💫',w/2+13,y+9)}c.restore()};
+  if(b.slam>0){const q=1-b.slam/C.SLAM;c.fillStyle='rgba(255,60,40,'+(.18+.16*Math.abs(Math.sin(t*14)))+')';c.beginPath();c.arc(b.sx,b.sy,C.SLAMR,0,7);c.fill();c.strokeStyle='#ff453a';c.lineWidth=3;c.stroke();c.lineWidth=5;c.beginPath();c.arc(b.sx,b.sy,C.SLAMR*q,0,7);c.stroke()}
+  if(b.guard>0&&b.pack)for(const a of b.pack){if(a.dead)continue;c.strokeStyle='#000';c.lineWidth=7;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(a.x,a.y);c.stroke();c.strokeStyle='#8fd8ff';c.lineWidth=3.5;c.stroke();c.beginPath();c.arc(a.x,a.y,17,0,7);c.stroke()}
+  if(b.guard>0)for(const a of b.split?[b].concat(G.actors.filter(q=>q.copy&&!q.dead)):[b]){c.strokeStyle='#000';c.lineWidth=7;c.beginPath();c.arc(a.x,a.y,21,0,7);c.stroke();c.strokeStyle='#8fd8ff';c.lineWidth=4;c.beginPath();c.arc(a.x,a.y,21,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(b.guard/b.shieldT,0,1));c.stroke()}
+  if(b.cr>0){c.strokeStyle='#ffd60a';c.lineWidth=3;c.setLineDash([7,6]);c.beginPath();c.arc(b.x,b.y,21,0,7);c.stroke();c.setLineDash([])}
+  c.translate(b.x,b.y);if(cam)c.rotate(-cam.rot);if(b.split&&b.guard>0){c.font='26px sans-serif';c.textAlign='center';c.fillStyle='#000';c.fillText('👑',0,-26);c.restore();return}const w=64,x=-w/2,y=-58;c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,11);c.fillStyle='#4a2320';c.fillRect(x,y,w,7);c.fillStyle=b.guard>0?'#8fd8ff':'#ff6b5a';c.fillRect(x,y,w*clamp(b.hp/b.hp0,0,1),7);c.fillStyle='#000';for(let i=1;i<b.parts;i++)c.fillRect(x+w*i/b.parts-.75,y,1.5,7);
+  if(b.guard>0||b.dz>0){c.font='15px sans-serif';c.textAlign='center';c.fillText(b.guard>0?'🛡':'💫',w/2+13,y+9)}
+  if(b.guard>0&&b.hintT>0){const h=OPEN[kind(b)][1];c.font='800 15px system-ui,sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#000';const vp=G.views()[0],q=G.onScreen(vp,b),hw=c.measureText(h).width*q.Z/2+6,hx=q.x<-40||q.x>vp.w+40?0:(clamp(q.x,hw,vp.w-hw)-q.x)/q.Z;/* whole words, also at the edge of a phone */c.strokeText(h,hx,y-9);c.fillStyle='#8fd8ff';c.fillText(h,hx,y-9)}c.restore()};
+const css=document.createElement('style');css.textContent='body.chiefOn #tlBanner,body.chiefOn #tlToast{display:none!important}';document.head.appendChild(css);
+const _card=G.card;G.card=E=>{if(G.chiefOn()){G.logLine&&G.logLine('EVENT: '+E.n+' · '+E.d,'notice');return}return _card(E)};
 })();
 
 </script>
@@ -9272,7 +9345,7 @@ const css=document.createElement('style');css.textContent=`#mcard .bhead{padding
      It never turns you, never holds on to anyone, and leaves townsfolk and the Watch out. Settings can turn it off.
    B every clan mission card shows the exact change in standing, and warns in plain words when a clan will attack on sight.
      While such a mission runs, knock-outs change nothing on top of it (def.exact), so the card is what you get.
-   C the very first delivery is about half as far: a rider meets you on the way. ===== */
+   C the very first delivery is always short: a rider meets you on the way, at most 600 steps of map from where you got the ride. ===== */
 (()=>{
 const G=window.G,D=G.D,ui=G.ui,{hyp,angD}=G,$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -9281,7 +9354,7 @@ const DEG=Math.PI/180,AIM=G.AIM={touch:{cone:26*DEG,bend:.9,reach:260},keys:{con
 const LAW={cop:1,swat:1,army:1};
 G.aimOn=()=>G.set.aim!==0;
 G.aimFoe=(p,k)=>{let b=null,bd=k.reach;const see=(a,c)=>{const d=hyp(a.x-p.x,a.y-p.y);if(d>=bd||d<2)return;if(Math.abs(angD(p.ang,Math.atan2(a.y-p.y,a.x-p.x)))>c||!G.los(p,a))return;bd=d;b=a};
-  for(const a of G.actors)if(!a.dead&&!LAW[a.role]&&a.role!=='war'&&!(a.guard>0)&&(a.aggro||a.role==='target'||a.role==='ambush'||a.role==='rampage'))see(a,k.cone);
+  for(const a of G.actors)if(!a.dead&&!LAW[a.role]&&a.role!=='war'&&!a.copy&&(!(a.guard>0)||a.split)&&(a.aggro||a.role==='target'||a.role==='ambush'||a.role==='rampage'))see(a,k.cone);
   for(const q of G.crit)if(q.gang&&q.fight>0)see(q,k.cone);return b};
 const _f=G.fire;G.fire=(p,dt)=>{const W=D.WEAP[p.cur]||{};if(!G.aimOn()||p.veh||p.cd>0||W.throw&&p.cur==='spikes')return _f(p,dt);const k=p.id===0&&G.touchUI&&!G.two?AIM.touch:AIM.keys,t=G.aimFoe(p,k);if(!t)return _f(p,dt);
   const a0=p.ang;p.ang=a0+angD(a0,Math.atan2(t.y-p.y,t.x-p.x))*k.bend;const a1=p.ang;try{_f(p,dt)}finally{if(p.ang===a1)p.ang=a0}};
@@ -9305,11 +9378,50 @@ const _sm=G.startMission;G.startMission=(def,g)=>{if(def&&moves(def,g))def.exact
 /* ---------- C. the first delivery ---------- */
 const first=def=>{const S=G.S,st=def.steps||[],i=st.findIndex(s=>s.k==='deliver');return S&&!S.done&&!S.sideDone&&!def.quest&&i>0&&st[i-1].k==='steal'&&typeof st[i].to==='string'?i:-1};
 const PLN={garage:'the hideaway stable',paint:'the paint shed',dock:'the pier',tow:'the ox yard'};
-G.firstDelivery=def=>{const i=first(def);if(i<0)return def;const d=Object.assign({},def,{steps:def.steps.map(s=>Object.assign({},s))}),s=d.steps[i];s.half=s.to;s.txt='Hand it over halfway, on the road to '+(PLN[s.to]||'the yard');return d};
+G.firstDelivery=def=>{const i=first(def);if(i<0)return def;const d=Object.assign({},def,{steps:def.steps.map(s=>Object.assign({},s))}),s=d.steps[i];s.half=s.to;s.txt='Hand it over close by, on the road to '+(PLN[s.to]||'the yard');return d};
 const _s2=G.startMission;G.startMission=(def,g)=>_s2(G.firstDelivery(def),g);
 const _ap=G.answerPhone;G.answerPhone=(p,ph)=>{const b=ui.brief;ui.brief=(o,yes,no)=>{ui.brief=b;const i=G.M.phones.indexOf(ph);if(i>=0&&i<3&&o.def){o.g=G.phoneGang(i);o.def=G.firstDelivery(o.def)}return b(o,yes,no)};try{return _ap(p,ph)}finally{ui.brief=b}};
-const _ns=G.nextStep;G.nextStep=()=>{const m=G.mission,s=m&&m.def.steps[m.si+1];if(s&&s.half&&s.k==='deliver'){const p=G.P[0],o=p.veh||p,t=G.resolve(s.half),q=G.nearestRoad(o.x+(t.x-o.x)*.5,o.y+(t.y-o.y)*.5,0,300);s.to={x:q.x,y:q.y};s.full=Math.round(hyp(t.x-o.x,t.y-o.y))}return _ns()};
+const _ns=G.nextStep;G.nextStep=()=>{const m=G.mission,s=m&&m.def.steps[m.si+1];if(s&&s.half&&s.k==='deliver'){const p=G.P[0],o=p.veh||p,t=G.resolve(s.half),far=hyp(t.x-o.x,t.y-o.y),f=Math.min(.5,600/Math.max(1,far)),q=G.nearestRoad(o.x+(t.x-o.x)*f,o.y+(t.y-o.y)*f,0,300);s.to={x:q.x,y:q.y};s.full=Math.round(hyp(t.x-o.x,t.y-o.y))}return _ns()};
 const css=document.createElement('style');css.textContent='.sightW{margin-top:6px;padding:6px 9px;border-left:5px solid #ff6b5a;background:rgba(150,40,25,.28);border-radius:6px;color:#ffd9d2;font-size:14px;line-height:1.4;font-weight:700}.sightW.near{border-color:#ffd60a}';document.head.appendChild(css);
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: a gentle start (third fresh review).
+   Until the first mission is WON:
+   - a yellow stone is always close by. One that is far off and out of sight moves to a curb near you, never while you can see it.
+   - the mission costs no standing with any clan (def.gentle). The card shows it, and what the card says is what you get.
+   - the ride you must bring is sturdier, and a parcel mission picks near places. The short delivery is in f6-picks.js.
+   Also here: one line about hostile clans at the top of a mission card, so a phone shows it without scrolling. ===== */
+(()=>{
+const G=window.G,TC=G.TC,D=G.D,{TS,N,DX,DY}=TC,{hyp}=G;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fresh=G.freshStart=()=>{const S=G.S;return!!(S&&!S.done&&!S.sideDone)};
+/* ---------- a stone nearby ---------- */
+const FAR=620,NEAR=[230,470];
+const seen=o=>G.views().some(vp=>{const s=G.onScreen(vp,o);return s.x>vp.x-40&&s.x<vp.x+vp.w+40&&s.y>vp.y-40&&s.y<vp.y+vp.h+40});
+G.nearStone=()=>{const p=G.P&&G.P[0],M=G.M;if(!p||!M||G.two||!fresh()||p.room||p.dead||G.mission||(G.S.jn&&G.S.jn.list||[]).length)return false;
+  let b=-1,bd=1e9;for(let i=0;i<3&&i<M.phones.length;i++){if(!G.ringing(i))continue;const d=hyp(M.phones[i].x-p.x,M.phones[i].y-p.y);if(d<bd){bd=d;b=i}}if(b<0||bd<FAR||seen(M.phones[b]))return false;
+  const f=G.field(p.x,p.y),doors=(G.places||[]).map(q=>q.door),L=[];
+  for(const cb of M.curbs){const q={x:(cb.tx+.5)*TS-DX[cb.d]*8,y:(cb.ty+.5)*TS-DY[cb.d]*8},d=hyp(q.x-p.x,q.y-p.y);if(d<NEAR[0]||d>NEAR[1])continue;const w=f[Math.floor(q.y/TS)*N+Math.floor(q.x/TS)];
+    if(!(w>=0)||G.solid(q.x,q.y,'foot')||!doors.every(o=>hyp(o.x-q.x,o.y-q.y)>60)||G.vehs.some(v=>hyp(v.x-q.x,v.y-q.y)<30)||M.phones.some((o,i)=>i!==b&&hyp(o.x-q.x,o.y-q.y)<120))continue;L.push([(seen(q)?1000:0)+d,q])}
+  if(!L.length)return false;L.sort((a,b)=>a[0]-b[0]);const q=L[0][1];M.phones[b]=Object.assign({},M.phones[b],q);return true};
+let t=0;const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play'||(t-=dt)>0)return;t=1.5;G.nearStone()};
+const _ec=G.enterCity;G.enterCity=(...a)=>{G.retryDue=0;const r=_ec(...a);if(G.mode==='play')t=0;else if(G.S&&fresh())t=.2;return r};
+/* ---------- no clan turns on you over the first mission ---------- */
+/* run something that changes standing, then take back every loss */
+const kind=fn=>{const S=G.S,was=Object.assign({},S.respect),msg=G.msg,names=Object.keys(D.GANGS).map(g=>D.GANGS[g].n);G.msg=(m,...r)=>names.some(n=>String(m).startsWith(n+': '))?undefined:msg(m,...r);
+  try{return fn()}finally{G.msg=msg;for(const g in S.respect)if(S.respect[g]<(was[g]||0))S.respect[g]=was[g]||0}};
+const soft=def=>def&&!def.quest&&(def.gentle||fresh());
+const _ms=G.missionStanding;G.missionStanding=(def,g)=>{const L=_ms(def,g);return L&&soft(def)?L.filter(q=>q.d>0):L};
+const near=s=>s.k==='go'&&s.to==='rand'?Object.assign({},s,{near:1}):s;
+const _sm=G.startMission;G.startMission=(def,g)=>_sm(g!=='tutorial'&&soft(def)?Object.assign({},def,{gentle:1,steps:(def.steps||[]).map(near)}):def,g);
+const _ns=G.nextStep;G.nextStep=()=>{const m=G.mission,s=m&&m.def.steps[m.si+1];if(s&&s.near&&s.to==='rand'){const p=G.P[0],q=G.nearestRoad(p.x,p.y,300,600);s.to={x:q.x,y:q.y}}return _ns()};
+const _cm=G.completeMission;G.completeMission=()=>{const m=G.mission;if(m)G.wonAt=performance.now();return m&&m.def&&m.def.gentle?kind(_cm):_cm()};
+/* ---------- a sturdier ride ---------- */
+const _dv=G.dmgVeh;G.dmgVeh=(v,d,by)=>{const m=G.mission;return _dv(v,m&&m.def.gentle&&(v===m.mv||G.P[0].veh===v)?d*.35:d,by)};
+/* ---------- which clans will attack on sight, in one line ---------- */
+G.warnTop=L=>{const W=L&&G.sightWarn?G.sightWarn(L):[];if(!W.length)return'';const n=W.map(w=>D.GANGS[w.g].n.replace(/^The /,''));return`<div class="sightW top${W.some(w=>w.here)?' near':''}">⚠ After this, the ${esc(n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0])} will attack you on sight.</div>`};
 })();
 
 </script>
