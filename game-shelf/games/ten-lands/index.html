@@ -594,7 +594,7 @@ const STORY={
    M('Trouble at the Net Lofts','Three guards of the Velvet Court block my net lofts. Knock them dizzy and send them home.',[{k:'kill',n:3,gang:'velvet',txt:'Knock out the 3 Velvet Court guards'},{k:'go',to:'phone',txt:'Report back at any speaking stone'}],7000),
    M('The Low Tide Bargain','One last errand. Take my boat out, lift the chest at the buoy, bring it back. Easy gold.',[{k:'boat',txt:'Get in the boat at the pier'},{k:'go',to:'buoy',txt:'Lift the chest at the buoy',veh:1},{k:'go',to:'dock',txt:'Bring it back to the pier',veh:1},{k:'ambush',n:4,gang:'rats',txt:'Betrayed! Old Magda\'s own guards attack. Stand your ground!'}],12000,'Old Magda gave you up to keep her own hands clean. The Velvet Court is suddenly very interested in you.')],
  velvet:[M('The Silk Glove Errand','A gentleman owes me a ride. A Dragon-Scale Racer, no less. Fetch it from his yard and leave it at my paint shed. Quietly.',[{k:'steal',vt:'super',txt:'Take the marked Dragon-Scale Racer'},{k:'deliver',to:'paint',txt:'Leave it at the paint shed'}],6000),
-   M('The Lady\'s Tribute','A strongbox wagon carries tribute that is mine by right. Stop it and bring me what falls out.',[{k:'destroy',vt:'armored',txt:'Stop the strongbox wagon'},{k:'collect',n:4,txt:'Gather the gold bags'}],9000),
+   M('The Lady\'s Tribute','A strongbox wagon carries tribute that is mine by right. Stop it and bring me what falls out.',[{k:'destroy',vt:'armored',txt:'Break open the wagon: ram it or hit it'},{k:'collect',n:4,txt:'Gather the gold bags'}],9000),
    M('The Masked Guest','One more favor: steer my grand carriage to the playhouse. A guest sits in the back. Do not ask. Do not slow down.',[{k:'steal',vt:'limo',txt:'Get in the marked grand carriage'},{k:'bomb',min:90,t:40,txt:'A powder keg under the seat! Stay above speed 90 for 40 s'},{k:'deliver',to:'tower',txt:'Reach the playhouse'}],15000,'The "guest" was a powder keg with your name on it. Lady Celestine was playing both sides. Tulloch the Broad wants a word.')],
  kings:[M('The Borrowed Watch Wagon','The Northgate Clan guards this side of town. Show me you can ride. Borrow a Watch wagon and bring it to my stable. Bell ringing, for style.',[{k:'steal',vt:'police',txt:'Take a Watch wagon'},{k:'deliver',to:'garage',txt:'Bring it to the hideaway stable'}],6000),
    M('Broken Wheels','The Saltmarsh Clan sells spoiled fish on my road. Break their wagons so they walk home.',[{k:'wreck',n:3,txt:'Wreck the 3 Saltmarsh wagons'},{k:'lose',txt:'Lose the Watch'}],8000),
@@ -604,7 +604,7 @@ const TPL=[
  g=>M('Prove Your Reins',`${g.boss} here. New to these parts? Prove your worth. Take the marked Iron Charger and bring it to my stable.`,[{k:'steal',vt:'muscle',txt:'Take the marked Iron Charger'},{k:'deliver',to:'garage',txt:'Bring it to the hideaway'}],6000),
  g=>M('Send Them Home',`${g.boss}: the ${g.rival} stand on our ground. Send them home, dizzy.`,[{k:'kill',n:4,gang:g.rivalId,txt:`Knock out 4 of the ${g.rival}`},{k:'lose',txt:'Lose the Watch'}],9000),
  g=>M('The Cold Road',`${g.boss}: a parcel must cross the land. Fast. The sand is running.`,[{k:'go',to:'rand',txt:'Fetch the parcel',t:60},{k:'go',to:'rand',txt:'Deliver the parcel',t:60,veh:1}],8000),
- g=>M('The Strongbox Wagon',`${g.boss}: a strongbox wagon rolls through at noon. I want what is inside.`,[{k:'destroy',vt:'armored',txt:'Stop the strongbox wagon'},{k:'collect',n:4,txt:'Gather the gold bags'},{k:'lose',txt:'Lose the Watch'}],11000),
+ g=>M('The Strongbox Wagon',`${g.boss}: a strongbox wagon rolls through at noon. I want what is inside.`,[{k:'destroy',vt:'armored',txt:'Break open the wagon: ram it or hit it'},{k:'collect',n:4,txt:'Gather the gold bags'},{k:'lose',txt:'Lose the Watch'}],11000),
  g=>M('The Broken Oath',`${g.boss}: ride this Elfin Racer to the meeting oak. Leave it there. Walk away.`,[{k:'steal',vt:'sports',txt:'Get in the marked Elfin Racer'},{k:'deliver',to:'rand',txt:'Ride to the meeting oak'},{k:'ambush',n:5,gang:g.id,txt:`Betrayed! ${g.boss}'s guards want you gone. Stand your ground!`}],14000,`${g.boss} broke an oath, loudly. The ${g.rival} will pay well to set it right.`),
  g=>M('The Racer in the Yard',`${g.boss}: a Dragon-Scale Racer stands in the wagon market. Get it to the ox yard before its owner wakes. He knows what he did.`,[{k:'steal',vt:'super',txt:'Take the marked Dragon-Scale Racer'},{k:'deliver',to:'tow',txt:'Take it to the ox yard'}],9000)];
 /* one great raid per land */
@@ -613,7 +613,7 @@ const HEISTS={
  sun:M('The Pirate King\'s Strongbox','The Pirate King keeps his strongbox on his ship. Bring a boat.',[{k:'boat',txt:'1/3 Get a boat'},{k:'go',to:'buoy',txt:'2/3 Climb aboard and open the strongbox',veh:1},{k:'wait',t:5,txt:'2/3 Picking the lock... stay close',heat:3},{k:'go',to:'dock',txt:'3/3 Escape to the pier',veh:1}],50000),
  iron:M('The Dwarf-King\'s Payday','The Dwarf-King sends the miners\' pay by mine cart tonight, and forgot to post a guard.',[{k:'steal',vt:'pickup',txt:'1/3 Get a farmer\'s wagon'},{k:'go',to:'depot',txt:'2/3 Reach the cart yard',veh:1},{k:'wait',t:6,txt:'2/3 Empty the mine cart',heat:3},{k:'deliver',to:'garage',txt:'3/3 Bring the pay home'}],55000),
  desert:M('The Sand-Queen\'s Treasury','The Sand-Queen opens her treasury at midnight to admire it. Nobody looks at the door.',[{k:'steal',vt:'limo',txt:'1/4 Arrive in style: get a grand carriage'},{k:'go',to:'tower',txt:'2/4 Pull up at the treasury',veh:1},{k:'wait',t:7,txt:'3/4 Empty the treasury',heat:5},{k:'lose',txt:'4/4 Lose the Watch'}],70000),
- snow:M('The Frozen Gold Wagon','A gold wagon leaves the ice docks tonight, frozen shut. It only needs a good knock.',[{k:'destroy',vt:'armored',txt:'1/3 Stop the gold wagon'},{k:'collect',n:5,txt:'2/3 Gather the gold'},{k:'deliver',to:'garage',txt:'3/3 Hide it at the hideaway',heat:4}],80000)};
+ snow:M('The Frozen Gold Wagon','A gold wagon leaves the ice docks tonight, frozen shut. It only needs a good knock.',[{k:'destroy',vt:'armored',txt:'1/3 Break open the gold wagon: ram it or hit it'},{k:'collect',n:5,txt:'2/3 Gather the gold'},{k:'deliver',to:'garage',txt:'3/3 Hide it at the hideaway',heat:4}],80000)};
 const EVENTS=[
  {k:'crackdown',n:'The Watch Rides Out',d:'Watchmen everywhere for 90 s. Stars stay longer.',col:'#3b7bff'},
  {k:'gangwar',n:'Clan Feud',d:'Two clans are brawling in the open. Stay out, or join in.',col:'#ff3b3b'},
@@ -683,8 +683,10 @@ G.solid=(x,y,mode)=>{if(x<2||y<2||x>W-2||y>W-2)return true;if(mode==='air')retur
   if(mode==='boat')return!(v===T.WATER||v===T.BRIDGE||v===T.DOCK&&false);if(mode==='hover')return v===T.BLD||v<0;
   if(G.dbAt(x,y))return true;if(G.barriers)for(const b of G.barriers)if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return true;return v===T.BLD||v===T.WATER};
 G.vmode=v=>{const V=VT[v.t];return V.air?'air':V.water?'boat':V.hover?'hover':'car'};
-G.free=(x,y,mode,maxR)=>{/* nearest free point (spiral over tile centers) */mode=mode||'foot';if(!G.solid(x,y,mode))return{x,y};
-  const tx=Math.floor(x/TS),ty=Math.floor(y/TS);for(let r=1;r<(maxR||30);r++){let best=null,bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const px=(tx+dx+.5)*TS,py=(ty+dy+.5)*TS;if(G.solid(px,py,mode))continue;const d=hyp(px-x,py-y);if(d<bd){bd=d;best={x:px,y:py}}}if(best)return best}return{x:W/2,y:W/2}};
+/* room for a whole walker here, and one step to somewhere */
+G.roomAt=(x,y)=>{for(const[a,b]of[[0,0],[-7,-7],[7,-7],[-7,7],[7,7]])if(G.solid(x+a,y+b,'foot'))return false;return[[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>!G.solid(x+a-7,y+b-7,'foot')&&!G.solid(x+a+7,y+b+7,'foot')&&!G.solid(x+a+7,y+b-7,'foot')&&!G.solid(x+a-7,y+b+7,'foot'))};
+G.free=(x,y,mode,maxR)=>{/* nearest free point (spiral over tile centers); on foot always one you can walk away from */mode=mode||'foot';const ft=mode==='foot';if(ft?G.roomAt(x,y):!G.solid(x,y,mode))return{x,y};
+  const tx=Math.floor(x/TS),ty=Math.floor(y/TS);for(let r=1;r<(maxR||30);r++){let best=null,bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const px=(tx+dx+.5)*TS,py=(ty+dy+.5)*TS;if(ft?!G.roomAt(px,py):G.solid(px,py,mode))continue;const d=hyp(px-x,py-y);if(d<bd){bd=d;best={x:px,y:py}}}if(best)return best}return{x:W/2,y:W/2}};
 G.freeVeh=v=>{const m=G.vmode(v),tx=Math.floor(v.x/TS),ty=Math.floor(v.y/TS);for(let r=0;r<9;r++){let best=null,bd=1e9;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const px=(tx+dx+.5)*TS,py=(ty+dy+.5)*TS;for(const a of[v.ang,0,Math.PI/2,Math.PI,-Math.PI/2]){if(G.fitsVeh(v,px,py,a)){const d=Math.hypot(px-v.x,py-v.y);if(d<bd){bd=d;best={x:px,y:py,ang:a}}break}}}if(best){v.x=best.x;v.y=best.y;v.ang=best.ang;v.vx=v.vy=0;v.spd=0;return true}}return false};
 G.fitsVeh=(v,x,y,ang)=>{const V=VT[v.t],m=G.vmode(v);if(m==='air')return true;return!TC.corners(x,y,ang,V.len,V.wid).some(([px,py])=>G.solid(px,py,m))};
 G.nearestRoad=(x,y,minD,maxD)=>{let best=null;for(let k=0;k<400;k++){const a=R()*7,d=(minD||0)+R()*((maxD||600)-(minD||0)),px=x+Math.cos(a)*d,py=y+Math.sin(a)*d,v=G.tile(px,py);if((v===T.ROAD)&&!G.dbAt(px,py)){const tx=Math.floor(px/TS),ty=Math.floor(py/TS);if(!G.M.isInt[ty*N+tx])return{x:(tx+.5)*TS,y:(ty+.5)*TS,ang:tx%PER<2?Math.PI/2:0}}}return best||{x:TS,y:TS,ang:0}};
@@ -708,7 +710,8 @@ G.killPed=(p,by,kind,a)=>{const i=G.crit.indexOf(p);if(i>=0)G.crit.splice(i,1);G
 G.panic=(x,y,r)=>{for(const p of G.crit){if(p.gang)continue;const d=hyp(p.x-x,p.y-y);if(d<r){const a=Math.atan2(p.y-y,p.x-x);const g=G.walkSpot(p.x+Math.cos(a)*200,p.y+Math.sin(a)*200,0,80);p.goto=g;p.run=1;p.pt=3+R()*2;if(!p.sayT){p.say=pick(['AAAH!','Run!','Help!','Not again!','My latte!']);p.sayT=1}}}};
 G.hurtActor=(a,d,by,ang)=>{if(a.dead)return;a.hp-=d;a.hit=.15;if(a.hp<=0){a.dead=1;G.bodies.push({x:a.x,y:a.y,ang:ang||0,shirt:a.shirt,hair:'#222',skin:a.skin,cap:a.cap,life:14,vx:Math.cos(ang||0)*60,vy:Math.sin(ang||0)*60});G.text(a,'KO!');
   if(by&&by[0]==='p'){G.S.stats.kills++;if(a.role==='cop'||a.role==='swat'||a.role==='army'){G.award(100,a);G.addHeat(.9)}else{G.award(60,a);if(a.gang)G.respect(a.gang,-5)}G.onActorDown&&G.onActorDown(a,by)}}else a.aggro=1};
-G.hurtPlayer=(p,d,kind)=>{if(p.dead||p.inv>0)return;d*=G.set.diff===0?.6:G.set.diff===2?1.4:1;if(p.armor>0){const ab=Math.min(p.armor,d*.66);p.armor-=ab;d-=ab}p.hp-=d;p.hurt=.25;if(p.hp<=0){p.hp=0;G.die(p,kind)}};
+/* indoors (shops, jail, the pound at night) nothing out in the street can hurt you: the street keeps moving where you left it */
+G.hurtPlayer=(p,d,kind)=>{if(p.dead||p.inv>0||p.room)return;d*=G.set.diff===0?.6:G.set.diff===2?1.4:1;if(p.armor>0){const ab=Math.min(p.armor,d*.66);p.armor-=ab;d-=ab}p.hp-=d;p.hurt=.25;if(p.hp<=0){p.hp=0;G.die(p,kind)}};
 G.respect=(g,d)=>{const r=G.S.respect;r[g]=clamp((r[g]||0)+d,-100,100)};
 G.addHeat=h=>{if(G.ev.crackdown>0)h*=1.4;const was=Math.floor(G.heat);G.heat=clamp(G.heat+h,0,6.99);G.heatCD=0;if(Math.floor(G.heat)>was&&Math.floor(G.heat)>=1)G.msg('The Watch is after you: '+Math.floor(G.heat)+' star'+(Math.floor(G.heat)>1?'s':'')+'!','#ff453a',2)};
 /* ---------------- players ---------------- */
@@ -719,6 +722,9 @@ G.walk=(p,I,dt)=>{let mx=(I.rt?1:0)-(I.lf?1:0),my=(I.dn?1:0)-(I.up?1:0);p.moving
   if(G.mode==='play'){const r=-(p.cam.rot||0),cr=Math.cos(r),sr=Math.sin(r);const ax=mx*cr-my*sr;my=mx*sr+my*cr;mx=ax}
   p.ang=Math.atan2(my,mx);p.step+=dt*13;const sp=(p.fireHeld?95:135)*dt,nx=p.x+mx*sp,ny=p.y+my*sp;
   const ok=(x,y)=>!G.solid(x-6,y-6,'foot')&&!G.solid(x+6,y+6,'foot')&&!G.solid(x+6,y-6,'foot')&&!G.solid(x-6,y+6,'foot');
+  /* thrown or pushed too close to a wall, no step is ever free: move to the nearest spot with room, then walk on */
+  if(!ok(p.x,p.y)){let q=null;for(let r=2;r<=48&&!q;r+=2)for(let i=0;i<16&&!q;i++){const x=p.x+Math.cos(i*Math.PI/8)*r,y=p.y+Math.sin(i*Math.PI/8)*r;if(ok(x,y)&&!G.solid(x,y,'foot'))q={x,y}}
+    if(!q){const f=G.free(p.x,p.y,'foot');if(ok(f.x,f.y))q=f}if(q){p.x=q.x;p.y=q.y;return}}
   if(ok(nx,ny)){p.x=nx;p.y=ny}else if(ok(nx,p.y))p.x=nx;else if(ok(p.x,ny))p.y=ny;
   /* don't walk through vehicles */
   for(const v of G.vehs){if(v.z>.3||VT[v.t].air&&v.ai==='player')continue;const V=VT[v.t],c=Math.cos(v.ang),s=Math.sin(v.ang),rx=p.x-v.x,ry=p.y-v.y,a=rx*c+ry*s,b=-rx*s+ry*c,hx=V.len/2+6,hy=V.wid/2+6;
@@ -742,19 +748,19 @@ G.stepShots=dt=>{for(let i=G.shots.length-1;i>=0;i--){const s=G.shots[i];s.life-
   const rad=s.k==='flame'?14:8;
   if(!hit)for(const q of G.crit){if(hyp(q.x-s.x,q.y-s.y)<rad){if(s.k==='water'){q.hop=q.hopT=.5;q.vx=s.vx*.3;q.vy=s.vy*.3;hit=true;break}G.killPed(q,s.by,s.k==='flame'?'flame':'shot',Math.atan2(s.vy,s.vx));hit=true;break}}
   if(!hit)for(const a of G.actors){if(!a.dead&&s.by!=='e'&&hyp(a.x-s.x,a.y-s.y)<rad+2){if(s.k==='water'){a.stun=1.2;hit=true;break}G.hurtActor(a,s.dmg,s.by,Math.atan2(s.vy,s.vx));hit=true;break}}
-  if(!hit)for(const p of G.P){if(p.dead||p.veh||s.by==='p'+p.id)continue;if(hyp(p.x-s.x,p.y-s.y)<rad+2){G.hurtPlayer(p,s.dmg*(s.by==='e'?1:.5),s.k);hit=true;break}}
+  if(!hit)for(const p of G.P){if(p.dead||p.veh||p.room||s.by==='p'+p.id)continue;if(hyp(p.x-s.x,p.y-s.y)<rad+2){G.hurtPlayer(p,s.dmg*(s.by==='e'?1:.5),s.k);hit=true;break}}
   if(!hit)for(const v of G.vehs){if(v.z>.5&&!VT[v.t].air)continue;if(VT[v.t].air&&v.ai!=='heli'&&(s.by[0]==='p'||v.ai!=='player'))continue;const V=VT[v.t],c=Math.cos(v.ang),sn=Math.sin(v.ang),rx=s.x-v.x,ry=s.y-v.y,a=rx*c+ry*sn,b=-rx*sn+ry*c;if(Math.abs(a)<V.len/2+2&&Math.abs(b)<V.wid/2+2){
       if(s.by==='p'+(G.P.find(p=>p.veh===v)||{id:-9}).id)continue;if(s.k==='water'){if(v.jobFire>0){v.jobFire-=.05;if(v.jobFire<=0){v.jobFire=0;G.puff(v,'#ddd',10,80);G.onFireOut&&G.onFireOut(v)}}if(v.fire>0&&v.hp<=0){v.fire=0;v.hp=1;v.out=1;G.puff(v,'#ddd',6,60);G.onFireOut&&G.onFireOut(v)}v.vx+=s.vx*.05/V.m;v.vy+=s.vy*.05/V.m;hit=true;break}
       G.dmgVeh(v,s.dmg*(s.k==='flame'?.6:1),s.by);if(s.k==='flame'&&R()<.05&&v.hp<v.maxhp*.5)v.burn=4;if(v.ai==='lane'&&s.k!=='flame'&&R()<.25){v.panic=1;v.cruise=200;v.noLights=1}hit=true;G.puff({x:s.x,y:s.y},'#ffd60a',2,40,2,.2);break}}
   if(hit||s.life<=0){if(s.k==='rocket'||s.k==='shell')G.explode(s.x,s.y,s.k==='shell'?80:D.WEAP.rocket.boom,s.dmg,s.by);else if(hit&&tv===T.BLD&&s.k!=='flame')G.puff({x:ox,y:oy},'#ccc',2,40,2,.25);G.shots.splice(i,1)}}};
 /* ---------------- vehicle driving physics ---------------- */
 G.grip=v=>{let g=G.weather==='snow'?.45:G.weather==='rain'||G.ev.storm>0?.65:1;const tl=G.tile(v.x,v.y);if(tl===T.SAND||tl===T.GR)g*=.85;
-  /* Newton (approved): each land has its own ground: Frostfjord snow and ice slide, Khem-Ra sand is loose, Mirewood mud drags, Cinderhold lava-rock grips; dirt lanes are a bit looser */
+  /* each land has its own ground: Frostfjord snow and ice slide, Khem-Ra sand is loose, Mirewood mud drags, Cinderhold lava-rock grips; dirt lanes are a bit looser */
   const id=G.city&&G.city.id,dirt=tl===T.ROAD&&TC.roadStyle&&TC.roadStyle(G.M,Math.floor(v.x/TS),Math.floor(v.y/TS))==='dirt';const LG={snow:dirt?.58:.7,desert:dirt?.7:.85,bayou:dirt?.68:.9,ember:1.08,crater:dirt?.8:.95};if(LG[id]!=null)g*=LG[id];else if(dirt)g*=.88;return Math.min(1.1,g)};
 G.drive=(v,I,dt)=>{const V=VT[v.t],mode=G.vmode(v);if(v.wreck)return;let top=V.top*(v.up.engine?1.15:1)*(v.ai==='cop'?(G.set.diff===2?1.08:G.set.diff===0?.85:1):1);
   if(mode==='car'&&!['monster','tank','kart','jeep'].includes(v.t)&&TC.slow(G.M,v.x,v.y))top*=.62;if(v.hp<v.maxhp*.25)top*=.75;
   if(v.boost>0){v.boost-=dt;top*=1.45;if(R()<.7)G.parts.push({x:v.x-Math.cos(v.ang)*V.len/2,y:v.y-Math.sin(v.ang)*V.len/2,vx:-Math.cos(v.ang)*60,vy:-Math.sin(v.ang)*60,life:.3,max:.3,col:'#5ac8fa',sz:6,glow:1})}
-  /* Newton (approved): weight matters: heavy rides are slow to start, slow to stop and coast further; light ones zip */const mk=mode==='air'?1:clamp(Math.pow(1.5/Math.max(.3,V.m),.35),.38,1.25);
+  /* weight matters: heavy rides are slow to start, slow to stop and coast further; light ones zip */const mk=mode==='air'?1:clamp(Math.pow(1.5/Math.max(.3,V.m),.35),.38,1.25);
   const acc=V.acc*(v.boost>0?1.6:1)*mk;
   if(I.up)v.spd+=acc*dt*(v.spd<0?2.6:1);else if(I.dn)v.spd-=(v.spd>0?acc*2.3:acc*.7)*dt;else{v.spd*=Math.pow(V.air?.5:.45,dt*(mode==='air'?1:Math.min(1.2,mk*1.1)));if(Math.abs(v.spd)<4)v.spd=0}
   if(I.hb&&mode!=='air')v.spd*=Math.pow(.3,dt);
@@ -821,9 +827,9 @@ G.collide=dt=>{const L=G.vehs.filter(v=>!(VT[v.t].air&&v.ai!=='park')&&v.z<.25&&
         const pl=G.P.find(p=>p.veh===a||p.veh===b);if(pl){const o=pl.veh===a?b:a;if(tot>90)G.text(o,pick(['CRUNCH','BAM','SMASH','WHAM']),'#fff');if(o.ai==='cop'||o.ai==='knock'&&o.wasCop)G.addHeat(.25);if(o.ai==='knock'&&o.driver!==0&&R()<.3){o.honk=1}}}}}};
 /* ---------------- traffic ---------------- */
 G.stepTraffic=dt=>{const blockers=G.blockers||[];const lane=G.vehs.filter(v=>v.ai==='lane');
-  const bl=blockers.concat(G.propBlockers||[],G.P.filter(p=>!p.veh&&!p.dead).map(p=>({x:p.x,y:p.y,r:9})),G.vehs.filter(v=>v.ai!=='lane'&&v.ai!=='heli'&&!VT[v.t].air&&!VT[v.t].water&&v.z<.3).map(v=>({x:v.x,y:v.y,r:VT[v.t].wid*.6})));
+  const bl=blockers.concat(G.propBlockers||[],G.P.filter(p=>!p.veh&&!p.dead&&!p.room).map(p=>({x:p.x,y:p.y,r:9})),G.vehs.filter(v=>v.ai!=='lane'&&v.ai!=='heli'&&!VT[v.t].air&&!VT[v.t].water&&v.z<.3).map(v=>({x:v.x,y:v.y,r:VT[v.t].wid*.6})));
   if(G.sirenOn){for(const c of lane){const s=G.sirenOn;if(hyp(c.x-s.x,c.y-s.y)<220)c.pull=2}}
-  for(const c of lane){/* a ride that comes back to the road may have lost its heading: give it one, or its place on the map breaks and the game stops */if(!isFinite(c.ang))c.ang=0;if(!(c.dir>=0&&c.dir<4))c.dir=((Math.round(c.ang/(Math.PI/2))%4)+4)%4;if(!isFinite(c.x+c.y)){c.gone=1;c.ai='park';c.x=c.y=TS;c.vx=c.vy=c.spd=0;continue}if(c.ignoreB>0)c.ignoreB-=dt;TC.stepCar(G.M,c,dt,G.lightTime(),lane,c.ignoreB>0?(G.blockers||[]):bl);if(c.stuck>6){c.ignoreB=2.5;c.ghost=2;c.stuck=0}c.vx=Math.cos(c.ang)*c.spd;c.vy=Math.sin(c.ang)*c.spd;if(G.dbAt(c.x,c.y)){/* on a lifting bridge: get off */c.ghost=1}}
+  for(const c of lane){/* a ride that comes back to the road may have lost its heading: give it one, or its place on the map breaks and the game stops */if(!isFinite(c.ang))c.ang=0;if(!(c.dir>=0&&c.dir<4))c.dir=((Math.round(c.ang/(Math.PI/2))%4)+4)%4;if(!isFinite(c.x+c.y)){c.gone=1;c.ai='park';c.x=c.y=TS;c.vx=c.vy=c.spd=0;continue}if(c.ignoreB>0)c.ignoreB-=dt;G.mindWalkers&&G.mindWalkers(c,dt);TC.stepCar(G.M,c,dt,G.lightTime(),lane,c.ignoreB>0?(G.blockers||[]):bl);if(c.stuck>6){c.ignoreB=2.5;c.ghost=2;c.stuck=0}c.vx=Math.cos(c.ang)*c.spd;c.vy=Math.sin(c.ang)*c.spd;if(G.dbAt(c.x,c.y)){/* on a lifting bridge: get off */c.ghost=1}}
   for(const v of G.vehs){if(v.ai==='knock'||v.ai==='park'){if(Math.abs(v.vx)+Math.abs(v.vy)<2&&!v.z&&!v.spin)continue;G.drive(v,{},dt);v.spd*=Math.pow(.2,dt);v.vx*=Math.pow(.25,dt);v.vy*=Math.pow(.25,dt);
       if(v.ai==='knock'&&hyp(v.vx,v.vy)<15){/* back into traffic if roughly in lane, else stalled */const d=Math.round(((v.ang%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/2))%4,ta=d*Math.PI/2;
         if(Math.abs(angD(v.ang,ta))<.35&&G.tile(v.x,v.y)===T.ROAD&&!v.wreck&&v.hp>0&&v.driver!==0){v.ai='lane';v.dir=d;v.ik=-1;v.plan=null;v.cruise=v.cruise||100}else{v.ai='park';v.driver=0}}}}};
@@ -905,8 +911,8 @@ G.busted=p=>{p.bust=0;if(p.veh){p.veh.ai='park';p.veh=null}G.big('CUFFED','Weapo
   const pl=G.M.places.police,s=G.free(pl.cx,pl.cy+20,'foot');p.x=s.x;p.y=s.y;p.inv=3;G.clearLaw()};
 G.clearLaw=()=>{for(const a of G.actors)if(a.role==='cop'||a.role==='swat'||a.role==='army')a.dead=2;for(const v of G.vehs)if(v.ai==='cop'){v.ai='park';v.siren=0}for(const v of G.vehs)if(v.ai==='heli')v.leave=1};
 G.die=(p,kind)=>{if(p.dead)return;p.dead=1;p.deadT=3.2;if(p.veh){const v=p.veh;p.veh=null;v.ai='park';p.x=v.x;p.y=v.y}G.bodies.push({x:p.x,y:p.y,ang:p.ang,shirt:p.shirt,hair:'#2b1d14',skin:'#d9a37a',life:4});
-  G.big('FLATLINED',G.S.lives>0?'Lives left: '+(G.S.lives-1)+'. Multiplier reset.':'Last life gone!','#ff453a',3);G.sfx.bad();G.failMission&&G.failMission('You were flatlined')};
-G.respawn=p=>{if(p.id===0){G.S.lives--;G.S.mult=Math.max(1,(G.S.mult||1)-1)/* one step, not all of it */}if(G.S.lives<0){G.gameOver();return}p.dead=0;p.hp=100;p.armor=0;p.w={fist:1};p.cur='fist';p.inv=3;p.bust=0;G.heat=0;G.clearLaw();const h=G.M.places.hospital,s=G.free(h.cx,h.cy+20,'foot');p.x=s.x;p.y=s.y;p.cam.x=s.x;p.cam.y=s.y};
+  G.big('FLATLINED',G.S.lives>0?'Lives left: '+(G.S.lives-1)+'. The pay bonus drops one step.':'Last life gone!','#ff453a',3);G.sfx.bad();G.failMission&&G.failMission('You were flatlined')};
+G.respawn=p=>{if(p.id===0){G.S.lives--;G.S.mult=Math.max(1,(G.S.mult||1)-1)/* one step, not all of it */}if(G.S.lives<0){G.gameOver();return}p.dead=0;p.room=null;p.hp=100;p.armor=0;p.w={fist:1};p.cur='fist';p.inv=3;p.bust=0;G.heat=0;G.clearLaw();const h=G.M.places.hospital,s=G.free(h.cx,h.cy+20,'foot');p.x=s.x;p.y=s.y;p.cam.x=s.x;p.cam.y=s.y};
 /* ---------------- pickups ---------------- */
 G.addPick=(k,x,y,o)=>{const p=Object.assign({k,x,y,ph:R()*6},o||{});G.pickups.push(p);return p};
 G.stepPickups=dt=>{for(const pk of G.pickups){if(pk.gone){pk.rt=(pk.rt||0)-dt;if(pk.rt<=0&&pk.re){pk.gone=0}continue}
@@ -952,9 +958,11 @@ G.stepFx=dt=>{for(const v of G.vehs){if(v.burn>0){v.burn-=dt;G.dmgVeh(v,dt*6,nul
 G.pedHits=dt=>{for(const v of G.vehs){const sp=hyp(v.vx||0,v.vy||0);if(sp<40||v.z>.3||VT[v.t].air||VT[v.t].water)continue;const V=VT[v.t],c=Math.cos(v.ang),s=Math.sin(v.ang),drv=G.P.find(p=>p.veh===v);
     for(const p of G.crit.slice()){if(p.hop>0)continue;const rx=p.x-v.x,ry=p.y-v.y;if(Math.abs(rx)>60||Math.abs(ry)>60)continue;const a=rx*c+ry*s,b=-rx*s+ry*c;if(Math.abs(a)<V.len/2+6&&Math.abs(b)<V.wid/2+9){if(sp>40)G.killPed(p,drv?'p'+drv.id:null,'car',Math.atan2(ry,rx));else{p.hop=p.hopT=.5;p.vx=v.vx*1.1+(b>0?-s:s)*100;p.vy=v.vy*1.1+(b>0?c:-c)*100;p.say=pick(['HEY!','Watch it!','Rude!']);p.sayT=1.2}}}
     for(const a of G.actors){if(a.dead)continue;const rx=a.x-v.x,ry=a.y-v.y;if(Math.abs(rx)>60||Math.abs(ry)>60)continue;const aa=rx*c+ry*s,b=-rx*s+ry*c;if(Math.abs(aa)<V.len/2+5&&Math.abs(b)<V.wid/2+5){G.hurtActor(a,sp*.6,drv?'p'+drv.id:null,Math.atan2(ry,rx));a.x+=v.vx*.08;a.y+=v.vy*.08}}
-    for(const p of G.P){if(p.dead||p.veh||p.inv>0||drv===p)continue;const rx=p.x-v.x,ry=p.y-v.y;if(Math.abs(rx)>60||Math.abs(ry)>60)continue;const aa=rx*c+ry*s,b=-rx*s+ry*c;if(Math.abs(aa)<V.len/2+6&&Math.abs(b)<V.wid/2+6){G.hurtPlayer(p,sp*.18,'car');p.inv=.6;const f=G.free(p.x+(b>0?-s:s)*22,p.y+(b>0?c:-c)*22,'foot');p.x=f.x;p.y=f.y;G.text(p,'OUCH','#ff453a')}}}};
+    for(const p of G.P){if(p.dead||p.veh||p.room||p.cut||p.ride||p.inv>0||drv===p)continue;const rx=p.x-v.x,ry=p.y-v.y;if(Math.abs(rx)>60||Math.abs(ry)>60)continue;const aa=rx*c+ry*s,b=-rx*s+ry*c;if(Math.abs(aa)<V.len/2+6&&Math.abs(b)<V.wid/2+6)G.bumped(p,v,sp,b>0?-s:s,b>0?c:-c)}}};
+/* a ride touches you: the numbers are in g5-streets.js */
+G.bumped=(p,v,sp,nx,ny)=>{G.hurtPlayer(p,Math.min(24,sp*.12),'car');p.inv=2;const f=G.free(p.x+nx*22,p.y+ny*22,'foot');p.x=f.x;p.y=f.y;G.text(p,'OUCH','#ff453a')};
 /* ---------------- anti-stuck watchdog ---------------- */
-G.unstick=dt=>{for(const p of G.P){if(p.dead)continue;if(p.veh){const v=p.veh;if(v.x<4||v.y<4||v.x>W-4||v.y>W-4){v.x=clamp(v.x,30,W-30);v.y=clamp(v.y,30,W-30);v.vx*=-.3;v.vy*=-.3}
+G.unstick=dt=>{for(const p of G.P){if(p.dead||p.room&&!p.veh)continue;if(p.veh){const v=p.veh;if(v.x<4||v.y<4||v.x>W-4||v.y>W-4){v.x=clamp(v.x,30,W-30);v.y=clamp(v.y,30,W-30);v.vx*=-.3;v.vy*=-.3}
       if(!G.fitsVeh(v,v.x,v.y,v.ang)&&v.z<.1){v.badT=(v.badT||0)+dt;if(v.badT>.8){G.freeVeh(v);v.badT=0}}else v.badT=0;
       const I=G.inp(p.id);if((I.up||I.dn)&&hyp(v.x-p.lastX,v.y-p.lastY)<.5)p.stillT+=dt;else p.stillT=0;if(p.stillT>2.2){p.stillT=0;const ox=v.x,oy=v.y;v.x-=Math.cos(v.ang)*TS;v.y-=Math.sin(v.ang)*TS;v.ang+=Math.PI/2;if(!G.fitsVeh(v,v.x,v.y,v.ang)){v.x=ox;v.y=oy;G.freeVeh(v)}v.spd=0;v.vx=v.vy=0;G.msg('Nudged free','#aaa',1.2)}
       p.lastX=v.x;p.lastY=v.y}
@@ -1068,10 +1076,11 @@ G.stepPlaces=dt=>{for(const p of G.P){if(p.dead||p.room||p.cut)continue;p.doorCD
       G.driveIn(p,pl,dk);break}
     for(const m of G.markers)if(m.k==='hwy'&&hyp(v.x-m.x,v.y-m.y)<50){p.doorCD=3;G.travelMenu('highway',p)}}
   else{for(const pl of G.places){if(inR(p,pl.foot)&&WALKIN[pl.k]){G.enterRoom(p,pl);break}}}}};
-G.useWorld=p=>{for(const pl of G.places){if(hyp(p.x-pl.door.x,p.y-pl.door.y)<46){if(WALKIN[pl.k]){G.enterRoom(p,pl);return true}G.msg(DRIVEIN[pl.k]?'Drive a car in here':'Keep out','#aaa',1.5);return true}}
-  for(const m of G.markers)if(hyp(p.x-m.x,p.y-m.y)<50){if(m.k==='ferry'){G.travelMenu('ferry',p);return true}if(m.k==='hwy'){G.msg('You need a car for the highway','#aaa',1.5);return true}}
-  if(G.useAct&&G.useAct(p))return true;
-  if(G.answerPhone){for(const ph of G.M.phones)if(hyp(p.x-ph.x,p.y-ph.y)<30&&G.answerPhone(p,ph))return true}
+/* USE does what the prompt names: G.useK is set for one press (g6-clear.js) */G.may=k=>!G.useK||G.useK===k;/* places you enter on foot; the others want you to ride in */G.walkIn=pl=>!!WALKIN[pl.k];
+G.useWorld=p=>{if(G.may('door'))for(const pl of G.places){if(G.useK&&!G.walkIn(pl))continue;if(hyp(p.x-pl.door.x,p.y-pl.door.y)<46){if(WALKIN[pl.k]){G.enterRoom(p,pl);return true}G.msg(DRIVEIN[pl.k]?'Drive a car in here':'Keep out','#aaa',1.5);return true}}
+  if(G.may('ferry'))for(const m of G.markers)if(hyp(p.x-m.x,p.y-m.y)<50){if(m.k==='ferry'){G.travelMenu('ferry',p);return true}if(m.k==='hwy'){G.msg('You need a car for the highway','#aaa',1.5);return true}}
+  if(G.may('act')&&G.useAct&&G.useAct(p))return true;
+  if(G.may('stone')&&G.answerPhone){for(const ph of G.M.phones)if(hyp(p.x-ph.x,p.y-ph.y)<30&&G.answerPhone(p,ph))return true}
   return false};
 /* ---------------- drive-ins ---------------- */
 G.driveIn=(p,pl,k)=>{const v=p.veh,S=G.S;p.doorCD=3;
@@ -1618,7 +1627,7 @@ ui.title=()=>{G.mode='title';$('title').style.display='flex';$('hud').style.disp
   if(sv)$('tC').onclick=()=>go(sv,false);$('tN').onclick=()=>{if(sv&&!confirm('Start over? Your saved game will be replaced when you next save.'))return;go(G.newSave(),false)};$('t2').onclick=()=>go(sv||G.newSave(),true);$('tS').onclick=()=>ui.settings();$('tH').onclick=()=>ui.help()};
 ui.help=()=>{ui.dismissable=1;ui.open(`<h2>How to play</h2><div class="list">
  ${[['Move / drive','WASD or arrow keys'],['Steal / enter / exit car, doors, payphones','E (or Enter)'],['Shoot on foot','Space, F or Ctrl'],['Handbrake','Space'],['Vehicle action (nitro, siren, cannon, water, hop...)','F'],['Switch weapon','Q next · Shift+Q previous · 1-9 pick a slot · hold Q = weapon wheel'],['Mission Journal','O (or the 📖 button)'],['Message Log','N (or the 🧾 button)'],['Pause','Esc or P'],['Touch','Stick = walk, or point where to steer · ⚔️ attack / 🛑 rein in · ✋ use · ★ ride action · tap the prompt to do it'],['Satchel (body, outfit, weapons, items, ride)','I or Tab (or the 🎒 button)'],['Gadgets: pop Gum Drops, drop spikes from a car','X'],['Long Hauler: drop / re-hitch the trailer','F'],['Start a work shift in a service wagon (people, towing, scrap, building, treats, sweeping...) or a race','J'],['Horn','H'],['Radio station','R'],['What can I do?','Tab or ☰'],['Pause','Esc or P'],['Camera','Hold left mouse + drag = rotate · Wheel / + − = zoom · Right-drag = pan · C = recenter'],['Touch','One-finger drag = rotate · Pinch = zoom · Two-finger drag = pan'],['2-Player','P1: WASD, F/Space shoot, E enter, Q weapon · P2: arrows, / shoot, . action, Enter enter, , weapon']].map(([a,b])=>`<div class="it"><span>${a}</span><small>${b}</small></div>`).join('')}</div>
- <p>Score points to clear each city (target at the top). Missions raise your multiplier; dying resets it. Ringing payphones give gang jobs; the hideout has your garage, workbench, heist board and bed (save).</p><div class="row"><button class="b p" id="ok">Got it</button></div>`);bind('#ok',()=>ui.close())};
+ <p>Score points to clear each city (target at the top). Missions raise your multiplier; a knock-out takes one step off. Ringing payphones give gang jobs; the hideout has your garage, workbench, heist board and bed (save).</p><div class="row"><button class="b p" id="ok">Got it</button></div>`);bind('#ok',()=>ui.close())};
 ui.settings=()=>{const s=G.set;ui.dismissable=1;ui.open(`<h2>Settings</h2>
  <label class="set">🎵 Music <input type="range" min="0" max="1" step=".05" value="${s.mus==null?.5:s.mus}" id="sM"></label>
  <label class="set">🔔 Sound effects <input type="range" min="0" max="1" step=".05" value="${s.vol}" id="sV"></label>
@@ -1677,7 +1686,7 @@ ui.drawer=(page)=>{const S=G.S,p=G.P[0],C=D.CITIES[S.city];ui.dismissable=1;let 
     const rp=G.pickups.filter(k=>k.k==='rampage'&&!k.gone);rp.forEach(k=>T2('Rampage token','Red skull: grab it for a timed rampage',dist(k)+' m',()=>setGps(k,'Rampage')));
     T2('Armored truck','Track a cash truck in traffic. Stop it, grab the bags. (Brings heat.)','Spawns a target',()=>{ui.close();G.chaseWagon(G.spawnArmored(false),1)});
     const rm=G.M.ramps.find(r=>!S.jumps[S.city+':'+Math.round(r.x)+','+Math.round(r.y)]);T2('Daring leaps',Object.keys(S.jumps).filter(k=>k.startsWith(S.city+':')).length+'/'+G.M.ramps.length+' unique jumps here',rm?'Nearest new ramp: '+dist(rm)+' m':'All done!',()=>rm&&setGps(rm,'Stunt ramp'))}
-  if(page==='places'){title='Services';for(const pl of G.places||[])T2(pl.label,{paint:'Drive in: new color, cops lose you (250, or 1000 when wanted)',wash:'Drive in: full repair, keeps your paint, 10 min clean-car bonus (100)',tow:'Drive in: crush the car for points',garage:'Your hideout: walk in, or drive in to store a car',news:'Walk in: weapons and armor',pizza:'Walk in: heal up',hospital:'Walk in: full heal. You respawn here.',police:'Walk in: pay fines to clear your stars',depot:'Walk in: trains, planes, freight robbery',fire:'Fire trucks parked outside'}[pl.k]||'',dist(pl.out)+' m - tap for GPS',()=>setGps(pl.out,pl.label))}
+  if(page==='places'){title='Services';for(const pl of G.places||[])T2(pl.label,{paint:'Drive in: new color, cops lose you (250, or 1000 when wanted)',wash:'Drive in: full repair, keeps your paint, 10 min clean-car bonus (100)',tow:'Drive in: crush the car for points',garage:'Your hideout: walk in, or drive in to store a car',news:'Walk in: weapons and armor',pizza:'Walk in: heal up',hospital:'Walk in: full heal. You respawn here.',police:'Walk in: pay fines to clear your stars',depot:'Walk in: caravan coaches and wyverns to other lands, and a freight robbery',fire:'Fire trucks parked outside'}[pl.k]||'',dist(pl.out)+' m - tap for GPS',()=>setGps(pl.out,pl.label))}
   if(page==='travel'){title='Travel';const st=G.placeOf('depot');T2('Central Station','Caravan coaches ('+G.travelCost.train+' gold) and wyvern flights ('+G.travelCost.plane+' gold) to open cities',dist(st.out)+' m',()=>setGps(st.out,'Station'));if(G.ferry)T2('Ferry pier','Ships to other coastal cities ('+G.travelCost.ferry+' gold)',dist(G.ferry)+' m',()=>setGps(G.ferry,'Ferry'));T2('Highway on-ramp','Drive in with any car - arrive with it. Free.',dist(G.hwy)+' m',()=>setGps(G.hwy,'Highway'));
     D.CITIES.forEach((c,i)=>T2(c.n,c.tag,i===S.city?'You are here':S.unlocked.includes(i)?(S.cleared.includes(i)?'Cleared':'Open'):'Locked - clear more cities',()=>{},true))}
   if(page==='progress'){title='Progress';const gs=C.gangs;const rows=gs.map(g=>{const r=S.respect[g]||0;return`<div class="it"><span><b style="color:${D.GANGS[g].col}">${esc(D.GANGS[g].n)}</b> <small>jobs ${S.mis[g]||0}/${G.chain(g).length}</small></span><span class="resp"><i style="left:${r<0?50+r/2:50}%;width:${Math.abs(r)/2}%;background:${r<0?'#ff453a':'#30d158'}"></i></span></div>`}).join('');
@@ -1690,11 +1699,11 @@ const hud={city:$('hCity'),clock:$('hClock'),pts:$('hPts'),tgt:$('hTarget'),mult
 ui.hud=()=>{const S=G.S,C=D.CITIES[S.city];hud.city.textContent=C.n;const h=Math.floor(S.tod),m=Math.floor((S.tod%1)*60);hud.clock.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'  ·  '+({clear:'clear',rain:'rain',fog:'fog',snow:'snow',dust:'dust storm'}[G.ev.storm>0?'rain':G.weather]||'')+(G.radio?'  ·  📯 '+G.station().n:'');
   hud.pts.textContent=fmt(S.pts[S.city]);hud.tgt.textContent=' / '+fmt(C.target);hud.mult.textContent='x'+G.mult();hud.lives.textContent='♥'.repeat(Math.max(0,Math.min(8,S.lives)));hud.bar.style.width=Math.min(100,S.pts[S.city]/C.target*100)+'%';
   /* context prompt */
-  const p=G.P[0];let t='';if(G.set.hints&&p&&!p.dead&&!p.cut){if(p.room){}else if(p.veh){const v=p.veh;if(G.jobFor(v)&&!G.job){const k=G.jobFor(v);t='<b>J</b> start '+({taxi:'taxi shift',amb:'ambulance shift',fire:'firefighter shift',vig:'vigilante patrol'}[k]||G.GIGS[k].n.toLowerCase())+'  ·  <b>F</b> '+(VT[v.t].actN||'action')}const a=(G.acts||[]).find(a=>hyp(a.x-p.x,a.y-p.y)<70);if(a&&!G.act)t='<b>J</b> start '+a.label.toLowerCase()}
+  const p=G.P[0];let t='',k_='';if(G.set.hints&&p&&!p.dead&&!p.cut){if(p.room){}else if(p.veh){const v=p.veh;if(G.jobFor(v)&&!G.job){const k=G.jobFor(v);t='<b>J</b> start '+({taxi:'taxi shift',amb:'ambulance shift',fire:'firefighter shift',vig:'vigilante patrol'}[k]||G.GIGS[k].n.toLowerCase())+'  ·  <b>F</b> '+(VT[v.t].actN||'action')}const a=(G.acts||[]).find(a=>hyp(a.x-p.x,a.y-p.y)<70);if(a&&!G.act)t='<b>J</b> start '+a.label.toLowerCase()}
     else{let best=null,bd=1e9;for(const v of G.vehs){if(v.wreck||v.ai==='heli'||G.P.some(q=>q.veh===v))continue;const V=VT[v.t],d=hyp(v.x-p.x,v.y-p.y)-V.len/2;if(d<(G.useReach?G.useReach(v):V.water?60:36)&&d<bd){bd=d;best=v}}
-      const pl=(G.places||[]).find(pl=>hyp(p.x-pl.door.x,p.y-pl.door.y)<46);const ph=G.M.phones.findIndex(ph=>hyp(p.x-ph.x,p.y-ph.y)<30);const a=(G.acts||[]).find(a=>hyp(a.x-p.x,a.y-p.y)<70);const mk=(G.markers||[]).find(m=>hyp(p.x-m.x,p.y-m.y)<50);
-      if(ph>=0)t='<b>E</b> '+(G.ringing(ph)?'answer the phone':'payphone (silent)');else if(pl)t='<b>E</b> enter '+pl.label.toLowerCase();else if(a)t='<b>E</b> start '+a.label.toLowerCase();else if(mk&&mk.k==='ferry')t='<b>E</b> take the ferry';else if(best)t='<b>E</b> '+(best.ai==='lane'?'take':VT[best.t].water?'board':best.owned||best===p.myRide?'get on your':'steal')+' '+VT[best.t].n}}
-  if(t!==prompt._t){prompt._t=t;prompt.innerHTML=t;prompt.style.display=t?'block':'none'}};
+      const pl=(G.places||[]).find(pl=>G.walkIn(pl)&&hyp(p.x-pl.door.x,p.y-pl.door.y)<46);const ph=G.M.phones.findIndex(ph=>hyp(p.x-ph.x,p.y-ph.y)<30);const a=(G.acts||[]).find(a=>hyp(a.x-p.x,a.y-p.y)<70);const mk=(G.markers||[]).find(m=>hyp(p.x-m.x,p.y-m.y)<50);
+      k_=ph>=0?'stone':pl?'door':a?'act':mk&&mk.k==='ferry'?'ferry':best?'ride':'';if(ph>=0)t='<b>E</b> '+(G.ringing(ph)?'answer the phone':'payphone (silent)');else if(pl)t='<b>E</b> enter '+pl.label.toLowerCase();else if(a)t='<b>E</b> start '+a.label.toLowerCase();else if(mk&&mk.k==='ferry')t='<b>E</b> take the ferry';else if(best)t='<b>E</b> '+(best.ai==='lane'?'take':VT[best.t].water?'board':best.owned||best===p.myRide?'get on your':'steal')+' '+VT[best.t].n}}
+  prompt._k=k_;if(t!==prompt._t){prompt._t=t;prompt.innerHTML=t;prompt.style.display=t?'block':'none'}};
 /* ---------- keys ---------- */
 G.onKey=(k,e)=>{if(G.mode!=='play')return;if(ui.isOpen()){if(k==='Escape'&&ui.dismissable)ui.close();return}
   if(k==='Escape'||k==='KeyP')ui.pause();if(k==='Tab'){e.preventDefault();ui.drawer()}
@@ -1872,7 +1881,7 @@ const HOW=[['🏆','The goal','Earn gold (one purse for every land) and Land Rep
   ['🗿','Speaking stones: yellow and teal','YELLOW speaking stones give gang missions. TEAL ones give quick townsfolk missions. Walk up, press E (touch: ✋), read the scroll, Accept. You can take many at once.'],
   ['🧭','Mission Journal (O, 📖)','Every mission you accept is listed here. Track one and the big arrow follows it. The others wait. The bar at the top always says what to do next, how far it is, and the time left. '],
   ['🐎','J = work shift','In a hire carriage, healers\' wagon, bucket-brigade wagon, Watch wagon or work cart, press J for a shift. Steady gold. The multiplier (x2, x3...) multiplies what you are paid: big missions add 0.2, townsfolk missions 0.05, up to x3.'],
-  ['🛡','The Watch','Top of the screen: 6 stars, a heat bar (how close the next star is) and a LOSING THEM countdown once the Watch lose sight. Hearts are your lives: you lose one when you are knocked out, and gain one when you free a land. A thief takes things while you sleep: catch him (the glove on the map) or buy them back at the pledge shop. Hide, or steer into a paint shed for fresh colours.'],
+  ['🛡','The Watch','Top of the screen: 6 stars, a heat bar (how close the next star is) and a LOSING THEM countdown once the Watch lose sight. Hearts are your lives: you lose one when you are knocked out, and gain one when you free a land. A thief takes things while you sleep and mixes with the people in the street. For 5 minutes, keep your eyes open: come close and his name shows. Beat him and you get it all back. After that, some of it turns up at the pledge shop. Hide, or steer into a paint shed for fresh colours.'],
   ['👊','Punch + rob','On foot with fists: Space punches (knocks folk dizzy, they drop gold). G = rob someone up close: gold, and sometimes a gang clue. They pay up, run, call the Watch, or (tough ones) punch back.'],
   ['🏰','Hideout + your stable','Steer into your hideout to keep the ride (any wagon, beast or boat you steer). Workbench = upgrades. The bed saves. The heist board opens after 2 gang jobs.'],
   ['🔧','Ride damage','Every crash hurts your ride: smoke, broken wheels, then it gives up. A paint shed or wagon wash repairs it. Jump off (E) if it catches fire!'],
@@ -2064,7 +2073,7 @@ const M=d=>Math.round(d/TS*5);
 const CATS={obj:['🎯','Current objective'],story:['📞','Story missions (payphones)'],jobs:['🚕','Vehicle jobs'],side:['🏁','Side activities'],shops:['🛒','Shops + services'],home:['🏠','Hideout + garage'],travel:['🚆','Travel'],stunt:['🛹','Daring leaps'],coll:['⭐','Collectibles']};
 let filt={};try{filt=JSON.parse(localStorage.getItem('neonAsphalt.mapFilt')||'{}')||{}}catch(e){}
 const saveF=()=>{try{localStorage.setItem('neonAsphalt.mapFilt',JSON.stringify(filt))}catch(e){}};
-const PL={paint:['🎨','Respray','Drive in: new paint, full repair, cops lose you'],wash:['🧽','Car wash','Drive in: full repair for 100, keeps your paint, 10 min clean-car bonus (witnesses notice you less)'],tow:['🗜','Crusher','Drive in: crush a car for points'],news:['🔫','Gun shop','Walk in: weapons and armor'],pizza:['🍔','Diner','Walk in: heal up. Drone deliveries start here'],hospital:['🏥','Hospital','Walk in: full heal. Ambulances parked outside'],police:['👮','Police station','Walk in: pay fines. Police cars outside'],fire:['🚒','Fire station','Fire trucks for the firefighter job']};
+const PL={paint:['🎨','Respray','Drive in: new paint, full repair, cops lose you'],wash:['🧽','Car wash','Drive in: full repair for 100, keeps your paint, 10 min clean-car bonus (witnesses notice you less)'],tow:['🗜','Crusher','Drive in: crush a car for points'],news:['🔫','The Armory','Walk in: weapons and armor'],pizza:['🍔','Diner','Walk in: heal up. Drone deliveries start here'],hospital:['🏥','Hospital','Walk in: full heal. Ambulances parked outside'],police:['👮','Police station','Walk in: pay fines. Police cars outside'],fire:['🚒','Fire station','Fire trucks for the firefighter job']};
 const JOBV={taxi:['🚕','Taxi','Get in, press J: taxi shift'],ambulance:['🚑','Ambulance','Get in, press J: rescue patients'],fire:['🚒','Fire truck','Get in, press J: firefighter shift'],police:['🚓','Police car','Get in, press J: vigilante patrol']};
 G.mapIcons=()=>{const L=[],p=G.P[0],add=(cat,x,y,ic,label,desc,o)=>L.push(Object.assign({cat,x,y,ic,label,desc},o||{}));if(!G.M||!p)return L;
   const g=G.gpsTarget();if(g)add('obj',g.x,g.y,'🎯','Current objective',(G.objInfo&&G.objInfo()||{}).txt||g.label||'',{big:1,col:g.col});
@@ -2074,7 +2083,7 @@ G.mapIcons=()=>{const L=[],p=G.P[0],add=(cat,x,y,ic,label,desc,o)=>L.push(Object
   for(const a of G.acts||[])add('side',a.x,a.y,{race:'🏁',derby:'💥',smuggle:'🚤'}[a.k]||'🏁',a.label,{race:'Bring a car, press J. 7 checkpoints.',derby:'Press E/J here. Wreck 4 cars.',smuggle:'Boat, crate, coast guard.'}[a.k],{imp:1});
   for(const k of G.pickups){if(k.gone)continue;if(k.k==='rampage')add('side',k.x,k.y,'💀','Rampage','Grab it for a timed rampage');if(k.k==='reel')add('coll',k.x,k.y,'🎞','Film reel','Hidden collectible');if(k.k==='token')add('coll',k.x,k.y,'⭐','Bonus token','Collectible: points bonus')}
   if(G.gps&&G.gps.v&&G.gps.v.t==='armored')add('side',G.gps.v.x,G.gps.v.y,'💰','Armored truck','Stop it, grab the cash bags (brings heat)');
-  for(const pl of G.places||[]){if(pl.k==='garage'){add('home',pl.out.x,pl.out.y,'🏠','Your hideout','Garage, workbench, heist board, bed (save)',{imp:1});continue}if(pl.k==='depot'){add('travel',pl.out.x,pl.out.y,'🚆','Central Station','Trains + airport shuttle to other cities');continue}const P=PL[pl.k];if(P)add('shops',pl.out.x,pl.out.y,P[0],P[1],P[2])}
+  for(const pl of G.places||[]){if(pl.k==='garage'){add('home',pl.out.x,pl.out.y,'🏠','Your hideout','Garage, workbench, heist board, bed (save)',{imp:1});continue}if(pl.k==='depot'){add('travel',pl.out.x,pl.out.y,'🚆','Central Station','Caravan coaches and wyverns to other lands');continue}const P=PL[pl.k];if(P)add('shops',pl.out.x,pl.out.y,P[0],P[1],P[2])}
   if(G.ferry)add('travel',G.ferry.x,G.ferry.y,'⛴','Ferry pier','Ferry to coastal cities');if(G.hwy)add('travel',G.hwy.x,G.hwy.y,'🛣','Highway on-ramp','Drive in: travel with your car, free');
   const S=G.S;for(const r of G.M.ramps||[]){const done=S.jumps[S.city+':'+Math.round(r.x)+','+Math.round(r.y)];add('stunt',r.x,r.y,'🛹',done?'Daring leap (done)':'Daring leap','Hit it fast for a bonus',{dim:!!done})}
   return L};
@@ -2095,7 +2104,7 @@ ui.bigMap=()=>{ui.dismissable=1;const legend=Object.keys(CATS).map(k=>`<label st
     const p=G.P[0];c.save();c.translate(p.x*sc,p.y*sc);c.rotate(p.ang);c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=3;c.beginPath();c.moveTo(26,0);c.lineTo(-16,-16);c.lineTo(-16,16);c.closePath();c.stroke();c.fill();c.restore();
     c.font='bold 22px system-ui,sans-serif';c.fillStyle='#fff';c.textAlign='left';c.fillText('N ↑',12,28);if(ui.isOpen()&&$('bm')===cv)requestAnimationFrame(draw)};draw();
   cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,my=(e.clientY-r.top)*cv.height/r.height;let b=null,bd=44;for(const i of icons){const d=hyp(i.x*sc-mx,i.y*sc-my);if(d<bd){bd=d;b=i}}sel=b;const inf=$('bmInfo');
-    if(!b){inf.innerHTML='Tap an icon to see what it is and set your arrow.';return}const p=G.P[0];inf.innerHTML=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:28px">${b.ic}</span><span style="flex:1;min-width:180px"><b style="color:var(--ink);font-size:16px">${esc(b.label)}</b> · ${M(hyp(b.x-p.x,b.y-p.y))} m<br>${esc(b.desc||'')}</span><button class="b p" id="bmG">Set GPS arrow</button></div>`;
+    if(!b){inf.innerHTML='Tap an icon to see what it is and set your arrow.';return}const p=G.P[0];inf.innerHTML=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:28px">${b.ic}</span><span style="flex:1;min-width:180px"><b style="color:var(--ink);font-size:16px">${esc(b.label)}</b> · ${M(hyp(b.x-p.x,b.y-p.y))} m<br>${esc(b.desc||'')}</span><button class="b p" id="bmG">Point the arrow here</button></div>`;
     $('bmG').onclick=ev=>{ev.stopPropagation();G.gps={x:b.x,y:b.y,label:b.label,v:b.veh||null};G.gpsDock=0;G.msg('GPS: '+b.label,'#5ac8fa',2);sel=null;ui.close()}};
   card.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{filt[el.dataset.c]=el.checked?1:0;saveF()});$('bmC').onclick=()=>ui.close()};
 /* M key + map button */
@@ -2387,12 +2396,12 @@ G.foamShot=(x,y,a)=>{G.foam.push({x,y,vx:Math.cos(a)*380,vy:Math.sin(a)*380,life
 const stepFoam=dt=>{for(const f of G.foam){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(R()<.6)G.parts.push({x:f.x,y:f.y,vx:(R()-.5)*30,vy:(R()-.5)*30,life:.6,max:.6,col:'rgba(255,255,255,.85)',sz:6});
     if(G.tile(f.x,f.y)===T.BLD){f.life=0;splat(f);continue}
     for(const v of G.vehs){if(v.t==='siege'||VT[v.t].air||v.z>.3||isCop(v))continue;if(hyp(v.x-f.x,v.y-f.y)<VT[v.t].len/2+6){const k=clamp(4/VT[v.t].m,.3,1.2);v.vz=170*k;v.vx+=f.vx*.5*k;v.vy+=f.vy*.5*k;v.spin=(R()<.5?-1:1)*7*k;v.spd*=.2;v.foamT=4;G.dmgVeh(v,6,null);G.text(v,'FLIPPED!','#fff');f.life=0;splat(f);break}}
-    for(const p of G.P){if(p.dead||p.veh||p.inv>0)continue;if(hyp(p.x-f.x,p.y-f.y)<16){p.foamT=2.2;p.inv=.5;G.text(p,'FOAMED!','#fff');f.life=0;splat(f)}}}
+    for(const p of G.P){if(p.dead||p.veh||p.room||p.inv>0)continue;if(hyp(p.x-f.x,p.y-f.y)<16){p.foamT=2.2;p.inv=.5;G.text(p,'FOAMED!','#fff');f.life=0;splat(f)}}}
   G.foam=G.foam.filter(f=>f.life>0)};
 const splat=f=>{for(let k=0;k<14;k++)G.parts.push({x:f.x,y:f.y,vx:(R()-.5)*160,vy:(R()-.5)*160,life:1.2,max:1.2,col:'rgba(250,250,255,.9)',sz:6+R()*5});G.decals.push({x:f.x,y:f.y,r:22,t:'foam',life:20})};
 /* foam + nets + darts slow or stop the player (cartoon) */
 const _walk=G.walk;G.walk=(p,I,dt)=>{if(p.netT>0||p.dartT>0){p.moving=0;return}_walk(p,I,(p.foamT>0?.45:1)*dt)};
-const _hurt=G.hurtPlayer;G.hurtPlayer=(p,d,kind)=>{if(kind==='net'){if(p.veh||p.inv>0)return;p.netT=1.6;G.text(p,'NETTED!','#fff');G.sfx.bad();return}if(kind==='dart'){if(p.veh||p.inv>0)return;p.dartT=1.4;G.text(p,'zzz... DART!','#bf5af2');return}_hurt(p,d,kind)};
+const _hurt=G.hurtPlayer;G.hurtPlayer=(p,d,kind)=>{if(p.room)return;if(kind==='net'){if(p.veh||p.inv>0)return;p.netT=1.6;G.text(p,'NETTED!','#fff');G.sfx.bad();return}if(kind==='dart'){if(p.veh||p.inv>0)return;p.dartT=1.4;G.text(p,'zzz... DART!','#bf5af2');return}_hurt(p,d,kind)};
 /* enemy weapons get bigger: shotgun spreads, rifles fly faster, nets catch you */
 const tagShots=()=>{for(const s of G.shots){if(s.by!=='e'||s.tg)continue;s.tg=1;const a=Math.atan2(s.vy,s.vx),v=hyp(s.vx,s.vy);
     if(s.k==='shotgun'){s.dmg=7;s.life=.32;for(const j of[-.16,.16])G.shots.push({x:s.x,y:s.y,vx:Math.cos(a+j)*v,vy:Math.sin(a+j)*v,life:.32,dmg:7,by:'e',k:'shotgun',tg:1})}
@@ -2493,7 +2502,7 @@ G.collide=dt=>{stepTrailers(dt);const L=G.vehs.filter(v=>!(VT[v.t].air&&v.ai!=='
         else if(v.ai!=='trailer'){v.vx+=dvx;v.vy+=dvy;v.spd=Math.cos(v.ang)*v.vx+Math.sin(v.ang)*v.vy;const side=-Math.sin(v.ang)*dvx+Math.cos(v.ang)*dvy;v.spin=(v.spin||0)+clamp(side*.012*clamp(2/V.m,.4,2),-5,5)}
         /* light cars getting slammed by something heavy hop and spin (cartoon) */
         if(dv>170&&V.m<2.5&&!V.water&&v.ai!=='trailer'){v.vz=Math.max(v.vz||0,Math.min(170,dv*.35));if(dv>230)G.text(v,pick(['SHOVED!','BOUNCED!','YEET!']),'#ffd60a')}
-        /* Newton (approved): harder, speed-scaled ram damage; head-on hits add spin; heavy rammers hurt more */const om=v===a?mb:ma,mr=clamp(Math.pow(om/Math.max(.3,V.m),.3),.6,1.4),dmg=Math.max(0,imp*share*mr-28)*.22;if(dmg>0)G.dmgVeh(v,dmg,null);
+        /* harder, speed-scaled ram damage; head-on hits add spin; heavy rammers hurt more */const om=v===a?mb:ma,mr=clamp(Math.pow(om/Math.max(.3,V.m),.3),.6,1.4),dmg=Math.max(0,imp*share*mr-28)*.22;if(dmg>0)G.dmgVeh(v,dmg,null);
         if(v.ai!=='trailer'&&!V.water&&dv>80){v.spin=(v.spin||0)+(R()<.5?-1:1)*Math.min(4.5,dv/110)*clamp(2/V.m,.3,1.6)}
         if(dv>110&&!V.water){const n=Math.min(6,dv/60|0);for(let k=0;k<n;k++)G.parts.push({x:v.x,y:v.y,vx:(R()-.5)*240+dvx*.4,vy:(R()-.5)*240+dvy*.4,life:1.4,max:1.4,col:R()<.6?'#8a6440':'#2a1a10',sz:R()<.5?5:3})}
         if(G.HORSES&&G.HORSES[v.t]&&dv>60){v.rearT=G.time;if(R()<.5)G.text(v,pick(['NEIGH!','WHINNY!','HOOF IT!']),'#f3e2b0')}};
@@ -2704,12 +2713,12 @@ G.openSale=p=>{const sa=G.sale;const L=sa.items.map((it,i)=>{if(it.sold)return{l
   G.ui.menu('🏷 Yard sale · '+Math.round(sa.off*100)+'% off, cash only, no refunds',L.concat([{label:'Just looking',sub:'',fn:()=>{}}]))};
 const stepShops=dt=>{if(!G.M)return;if(G.dealer){G.dealer.t-=dt;if(G.dealer.t<=0&&G.P.every(p=>hyp(p.x-G.dealer.x,p.y-G.dealer.y)>600)){G.placeDealer();G.msg('🕶 Rumor: the shady dealer\'s van moved (check the map)','#bf5af2',2.5)}}else G.placeDealer();
   G.saleT=(G.saleT==null?60:G.saleT)-dt;if(G.sale){G.sale.t-=dt;const far=G.P.every(p=>hyp(p.x-G.sale.x,p.y-G.sale.y)>1400);if(G.sale.t<=0&&far||G.sale.items.every(i=>i.sold)&&far)G.sale=null}else if(G.saleT<=0){G.saleT=240+R()*90;G.placeSale()}};
-const _use=G.useWorld;G.useWorld=p=>{if(G.dealer&&hyp(p.x-G.dealer.x,p.y-G.dealer.y)<46){G.openDealer(p);return true}if(G.sale&&hyp(p.x-G.sale.x,p.y-G.sale.y)<46){G.openSale(p);return true}return _use(p)};
+const _use=G.useWorld;G.useWorld=p=>{if(G.may('dealer')&&G.dealer&&hyp(p.x-G.dealer.x,p.y-G.dealer.y)<46){G.openDealer(p);return true}if(G.may('dealer')&&G.sale&&hyp(p.x-G.sale.x,p.y-G.sale.y)<46){G.openSale(p);return true}return _use(p)};
 const _en=G.enterCity;G.enterCity=(...a)=>{G.dealer=null;G.sale=null;G.saleT=60;G.xshots=[];G.clouds=[];G.gum=[];_en(...a)};
 const _up=G.update;G.update=dt=>{_up(dt);stepX(dt);stepShops(dt)};
 /* prompts + drawing for peddler and sale */
 const _uh=G.ui.hud;G.ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.veh||p.room||p.cut||!G.set.hints||pr._t)return;let t='';
-  if(G.dealer&&hyp(p.x-G.dealer.x,p.y-G.dealer.y)<46)t='<b>E</b> talk to the shady dealer';else if(G.sale&&hyp(p.x-G.sale.x,p.y-G.sale.y)<46)t='<b>E</b> browse the yard sale';if(t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
+  if(G.dealer&&hyp(p.x-G.dealer.x,p.y-G.dealer.y)<46)t='<b>E</b> talk to the shady dealer';else if(G.sale&&hyp(p.x-G.sale.x,p.y-G.sale.y)<46)t='<b>E</b> browse the yard sale';if(t){pr._k='dealer';pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 const _pr=G.drawProps;G.drawProps=(c,vis,t)=>{_pr&&_pr(c,vis,t);const d=G.dealer;
   if(d&&vis(d)){TC.drawVeh(c,{t:'van',col:'#2b2d33',x:d.x+26,y:d.y-4,ang:Math.PI/2,z:0},t,{});c.save();c.translate(d.x,d.y);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(2,4,8,5,0,0,7);c.fill();c.fillStyle='#4a3b2a';c.beginPath();c.arc(0,0,8,0,7);c.fill();c.fillStyle='#111';c.fillRect(-6,-3,12,3);c.restore();
     if(G.P[0]&&hyp(G.P[0].x-d.x,G.P[0].y-d.y)<260)G.label('🕶 SHADY DEALER',d.x,d.y-22,'#bf5af2','rgba(10,10,14,.85)',10)}
@@ -2880,7 +2889,7 @@ const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi();for(const ic of L)if(ic.cat==
   if(G.M)G.M.phones.forEach((ph,i)=>{if(i>=3&&tealRinging(i))L.push({cat:'story',x:ph.x,y:ph.y,ic:'☎️',label:'Side job payphone (teal)'+(ph.island?' · island':''),desc:'Quick paid job: courier, repo, sprint, smash gang rides or escort. Walk up, press E.',col:TEAL,imp:1})});return L};
 const _oi=G.objInfo;G.objInfo=p=>{const o=_oi(p);if(!o||!o.idle||/payphone|stone/.test(o.txt)||G.mission)return o;p=p||G.P[0];let b=null,bd=1e9;for(const i in G.teal){const q=G.M.phones[i];if(!q)continue;const d=hyp(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}
   if(b)return Object.assign({},o,{head:'NEXT',txt:'🗿 Townsfolk mission (gold, upsets no gang): teal stone, '+Math.round(bd/TS*5)+' m. Press E there',g:b,col:TEAL});return o};
-const _uh=G.ui.hud;G.ui.hud=()=>{_uh();const p=G.P[0],pr=document.getElementById('prompt');if(!p||p.dead||p.veh||p.room||!G.M)return;const i=G.M.phones.findIndex(ph=>hyp(p.x-ph.x,p.y-ph.y)<30);if(i<3)return;const t='<b>E</b> '+(tealRinging(i)?'answer: side job':'payphone (silent)');if(pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
+const _uh=G.ui.hud;G.ui.hud=()=>{_uh();const p=G.P[0],pr=document.getElementById('prompt');if(!p||p.dead||p.veh||p.room||!G.M)return;const i=G.M.phones.findIndex(ph=>hyp(p.x-ph.x,p.y-ph.y)<30);if(i<3)return;pr._k='stone';const t='<b>E</b> '+(tealRinging(i)?'answer: side job':'payphone (silent)');if(pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 })();
 
 </script>
@@ -2944,7 +2953,7 @@ const _un=G.unstick;G.unstick=dt=>{const off=G.P.filter(p=>!p.dead&&!inside(p.x,
 /* ---------- the island: stash box + island side job ---------- */
 G.pryStash=(p,hx,hy,w)=>{const s=G.stashBox;if(!s||s.open||hyp(s.x-hx,s.y-hy)>30)return false;if(w!=='crowbar'){G.text(s,'CLONK','#aaa');G.msg('Locked tight. Pry it with The Can Opener (crowbar)','#ff9f0a',2);return true}openStash(p);return true};
 const openStash=p=>{const s=G.stashBox,S=G.S;s.open=1;(S.stash=S.stash||[]).push('Stash opened · '+CO.isle.name);const cash=1500+(R()*1500|0);G.award(cash,s,'Island stash');const w=pick(['rifle','net','drum','gum']);p.w[w]=(p.w[w]||0)+D.WEAP[w].ammo;G.msg('Inside: $'+cash.toLocaleString()+' and '+D.WEAP[w].n+'!','#ffd60a',3.5);G.text(s,'SPROING!','#ffd60a');G.sfx.good();if(G.set.autosave)G.save(true)};
-const _use=G.useWorld;G.useWorld=p=>{const s=G.stashBox;if(s&&!s.open&&hyp(p.x-s.x,p.y-s.y)<40){if(p.w.crowbar>0)openStash(p);else G.msg('An old stash box, locked tight. Pry it open with The Can Opener (crowbar). Yard sales sell them cheap.','#ff9f0a',3.2);return true}return _use(p)};
+const _use=G.useWorld;G.useWorld=p=>{const s=G.stashBox;if(G.may('stash')&&s&&!s.open&&hyp(p.x-s.x,p.y-s.y)<40){if(p.w.crowbar>0)openStash(p);else G.msg('An old stash box, locked tight. Pry it open with The Can Opener (crowbar). Yard sales sell them cheap.','#ff9f0a',3.2);return true}return _use(p)};
 G.islandJob=ph=>({title:CO.isle.name+' Supply Run',intro:'The keeper out on '+CO.isle.name+' needs a crate picked up from a buoy offshore and run to the city pier. Boat\'s at the dock. Mind the breakwater.',
   steps:[{k:'go',to:{x:CO.buoy.x,y:CO.buoy.y},veh:1,t:70,txt:'Boat out to the marked buoy and grab the crate'},{k:'go',to:{x:CO.pierEnd.x+40,y:CO.pierEnd.y-40},veh:1,t:70,txt:'Bring the crate to the city pier'}],pts:3500,who:'The keeper of '+CO.isle.name,side:1});
 const _ec=G.enterCity;G.enterCity=(...a)=>{CO=null;_ec(...a);setupCoast()};
@@ -2990,7 +2999,7 @@ const _dec=G.drawDecor;G.drawDecor=(c,t,night)=>{_dec&&_dec(c,t,night);if(!CO)re
   const s=G.stashBox;if(s&&!s.open&&hyp(p.x-s.x,p.y-s.y)<200)G.label('LOCKED STASH',s.x,s.y-16,'#ff9f0a','rgba(10,10,14,.85)',10)};
 const _mx=G.miniExtra;G.miniExtra=(c,dot,t,sc,p)=>{if(CO){const I=CO.isle;c.fillStyle=sandCol();c.beginPath();c.ellipse(I.cx/TS*2,I.cy/TS*2,I.rx/TS*2,I.ry/TS*2,0,0,7);c.fill();c.fillStyle='#8a6a48';for(const q of CO.piers)c.fillRect(q.x0/TS*2,q.y0/TS*2,(q.x1-q.x0)/TS*2,(q.y1-q.y0)/TS*2)}_mx&&_mx(c,dot,t,sc,p)};
 const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi();if(CO){const I=CO.isle,mp=CO.piers.find(q=>q.boat);L.push({cat:'side',x:clamp(I.cx,30,W-30),y:W-30,ic:'🏝',label:I.name+' (offshore, south)',desc:'Island with a dock, a locked stash box and a teal side-job payphone. Take a boat from the city pier.',imp:1});if(mp)L.push({cat:'travel',x:(mp.x0+mp.x1)/2,y:W-40,ic:'⚓',label:'Boat pier',desc:'Speedboat and fishing trawler. Sail to '+I.name+'.'})}return L};
-const _uh=G.ui.hud;G.ui.hud=()=>{_uh();const p=G.P[0],pr=document.getElementById('prompt');if(!p||p.dead||p.veh||!G.stashBox||pr._t)return;const s=G.stashBox;if(!s.open&&hyp(p.x-s.x,p.y-s.y)<40){const t='<b>E</b> '+(p.w.crowbar>0?'pry open the stash':'stash box (locked)');pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
+const _uh=G.ui.hud;G.ui.hud=()=>{_uh();const p=G.P[0],pr=document.getElementById('prompt');if(!p||p.dead||p.veh||!G.stashBox||pr._t)return;const s=G.stashBox;if(!s.open&&hyp(p.x-s.x,p.y-s.y)<40){const t='<b>E</b> '+(p.w.crowbar>0?'pry open the stash':'stash box (locked)');pr._k='stash';pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 })();
 
 </script>
@@ -3265,7 +3274,7 @@ const destList=p=>{const L=[],add=(label,o,sub)=>{if(!o)return;const d=hyp(o.x-p
   const j=G.nearestJob&&G.nearestJob();if(j)add('Nearest job',j,j.label);
   const h=G.placeOf&&G.placeOf('garage');if(h)add('Your hideout',h.out);
   const L2=G.city&&G.city.districts;if(L2)L2.forEach((d,z)=>{const r=G.zoneRect(z);const s=(G.lineStops&&G.lineStops()[z])||{x:r.cx,y:r.cy};add(d.n,s,'District')});
-  for(const k of['hospital','news','pizza','paint','depot']){const pl=G.placeOf&&G.placeOf(k);if(pl)add({hospital:'Hospital',news:'Gun shop',pizza:'Diner',paint:'Respray',depot:'Central Station'}[k],pl.out)}
+  for(const k of['hospital','news','pizza','paint','depot']){const pl=G.placeOf&&G.placeOf(k);if(pl)add({hospital:'Hospital',news:'The Armory',pizza:'Diner',paint:'Respray',depot:'Central Station'}[k],pl.out)}
   return L};
 const chooseDest=()=>{const c=G.cab,p=c.p;const L=destList(p);ui.menu('Taxi - where to?  ('+fmt(pts())+' pts)',L.map(o=>({label:o.label,sub:o.fare+' pts · '+o.sub,disabled:pts()<o.fare,fn:()=>chooseMode(o)})).concat([{label:'Never mind',sub:'Get out of the cab',fn:()=>leaveCab('Maybe next time.')}]))};
 const chooseMode=o=>{ui.menu('Taxi to '+o.label+' · '+o.fare+' pts',[{label:'🐎 Ride along',sub:'Watch the city go by. Press E any time to skip.',fn:()=>startRide(o,false)},{label:'⏩ Skip the ride',sub:'Quick fade, you are there.',fn:()=>startRide(o,true)},{label:'◀ Pick another stop',sub:'',fn:()=>chooseDest()}])};
@@ -3297,7 +3306,7 @@ const riders=fn=>{const L=G.P.filter(p=>p.ride);L.forEach(p=>p.dead=p.dead||2);t
 const _pl=G.stepPlaces;G.stepPlaces=dt=>riders(()=>_pl(dt));const _pk=G.stepPickups;G.stepPickups=dt=>riders(()=>_pk(dt));
 const _up=G.update;G.update=dt=>{_up(dt);stepCab(dt);for(const v of G.vehs)if(v.cabCool&&v.ai==='lane'){v.cabCool=0}};
 /* E at the cab (before the normal "steal a car") */
-const _uw=G.useWorld;G.useWorld=p=>{const c=G.cab;if(c&&c.p===p&&!p.veh&&(c.stage==='wait'||c.stage==='coming')&&hyp(c.v.x-p.x,c.v.y-p.y)<VT.taxi.len/2+34){c.stage='wait';c.v.spd=0;c.v.vx=c.v.vy=0;G.sfx.door();chooseDest();return true}return _uw(p)};
+const _uw=G.useWorld;G.useWorld=p=>{const c=G.cab;if(G.may('cab')&&c&&c.p===p&&!p.veh&&(c.stage==='wait'||c.stage==='coming')&&hyp(c.v.x-p.x,c.v.y-p.y)<VT.taxi.len/2+34){c.stage='wait';c.v.spd=0;c.v.vx=c.v.vy=0;G.sfx.door();chooseDest();return true}return _uw(p)};
 /* the cab can't be ride taking while it's yours */
 const _ev=G.enterVeh;G.enterVeh=(p,v)=>{if(G.cab&&G.cab.v===v){if(G.cab.p===p&&G.cab.stage!=='ride'){chooseDest();return}return}return _ev(p,v)};
 /* speaking stone that aren't ringing: call a cab */
@@ -3311,7 +3320,7 @@ const bt=document.createElement('button');bt.className='btn';bt.id='bTaxi';bt.ti
 /* ---------- prompts + hud ---------- */
 const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.room)return;let t='';const c=G.cab;
   if(p.ride)t='🐎 Taxi to '+(c?c.label:'')+'  ·  <b>E</b> skip the ride';
-  else if(c&&c.p===p&&!p.veh&&hyp(c.v.x-p.x,c.v.y-p.y)<VT.taxi.len/2+34)t='<b>E</b> get in the cab';
+  else if(c&&c.p===p&&!p.veh&&hyp(c.v.x-p.x,c.v.y-p.y)<VT.taxi.len/2+34)t='<b>E</b> get in the cab',pr._k='cab';
   else if(!p.veh&&!pr._t){const i=G.M.phones.findIndex(ph=>hyp(p.x-ph.x,p.y-ph.y)<30);if(i>=0&&!(G.ringing(i)||G.tealRinging&&G.tealRinging(i))&&!G.mission)t='<b>E</b> payphone: call a cab'}
   if(t&&t!==pr._t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 const _dh=G.drawHud;G.drawHud=(vp,p)=>{_dh(vp,p);const c=G.cab;if(!c)return;const cx=G.c;
@@ -3356,7 +3365,7 @@ const unlocked=()=>{const S=G.S;S.line=S.line||{};return S.line[G.city.id]=S.lin
 const nearStop=p=>G.M&&(G.M.lineStops||[]).find(s=>hyp(s.x-p.x,s.y-p.y)<44);
 const _up=G.update;G.update=dt=>{_up(dt);const p=G.P[0];if(!p||p.veh||p.ride||p.dead||p.room||!G.M||!G.M.lineStops)return;const s=nearStop(p);if(!s)return;const u=unlocked();
   if(!u.includes(s.z)){u.push(s.z);G.sfx.good();G.msg(line().n+': '+s.name+' stop unlocked ('+u.length+'/6). E to ride.','#5ac8fa',3.5);if(G.set.autosave)G.save(true)}};
-const _uw=G.useWorld;G.useWorld=p=>{const s=!p.veh&&nearStop(p);if(s){openLine(p,s);return true}return _uw(p)};
+const _uw=G.useWorld;G.useWorld=p=>{const s=G.may('line')&&!p.veh&&nearStop(p);if(s){openLine(p,s);return true}return _uw(p)};
 const openLine=(p,from)=>{const Ln=line(),u=unlocked(),h=Math.floor(G.heat);
   if(h>=2){G.msg(Ln.n+': station closed. Too much heat (2+ stars).','#ff453a',2.5);G.sfx.bad();return}
   const stops=G.lineStops();const items=[];for(let z=0;z<6;z++){const s=stops[z];if(!s||s===from)continue;const ok=u.includes(z);
@@ -3393,7 +3402,7 @@ const _pr=G.drawProps;G.drawProps=(c,vis,t)=>{_pr&&_pr(c,vis,t);if(!G.M||!G.M.li
 const _mx=G.miniExtra;G.miniExtra=(c,dot,t,sc,p)=>{_mx&&_mx(c,dot,t,sc,p);if(!G.M||!G.M.lineStops)return;const Ln=line(),u=unlocked();for(const s of G.M.lineStops)dot(s,u.includes(s.z)?Ln.col:'#888',3)};
 const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi();if(G.M&&G.M.lineStops){const Ln=line(),u=unlocked();for(const s of G.M.lineStops){const ok=u.includes(s.z);L.push({cat:'travel',x:s.x,y:s.y,ic:'🚇',label:Ln.n+' · '+s.name+(ok?'':' (locked)'),desc:ok?'City line stop. E to ride to any unlocked stop for '+FARE+' pts.':'Walk into this stop once to unlock it.',dim:!ok&&false,col:ok?Ln.col:null})}}return L};
 const _dme=G.drawMapExtra;G.drawMapExtra=(c,S)=>{_dme&&_dme(c,S);if(!G.M||!G.M.lineStops)return;const Ln=line(),st=G.lineStops(),order=[0,1,2,5,4,3].filter(z=>st[z]);c.strokeStyle=Ln.col;c.globalAlpha=.6;c.lineWidth=6;c.setLineDash([]);c.beginPath();order.forEach((z,i)=>{const s=st[z],x=s.x/W*S,y=s.y/W*S;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.stroke();c.globalAlpha=1};
-const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.room||p.veh||p.ride)return;const s=nearStop(p);if(!s)return;const t='<b>E</b> '+line().n+' · '+s.name+(Math.floor(G.heat)>=2?' (closed: 2+ stars)':'');if(t!==pr._t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
+const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.room||p.veh||p.ride)return;const s=nearStop(p);if(!s)return;pr._k='line';const t='<b>E</b> '+line().n+' · '+s.name+(Math.floor(G.heat)>=2?' (closed: 2+ stars)':'');if(t!==pr._t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 })();
 /* ---------- How to play: the new Session 1 controls ---------- */
 (()=>{const G=window.G,ui=G.ui;const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list');if(!L)return;
@@ -3446,7 +3455,10 @@ const patchTitle=()=>{const m=$('tMenu');if(!m)return;const c=$('tC'),L=G.saveSl
   const n=$('tN');if(n){const orig=n.onclick;n.onclick=()=>{const free=L.findIndex(s=>!s);if(free>=0){G.slot=free;forceEmpty=true;_title();forceEmpty=false;const b=$('tN');if(b)b.click();return}slotsMenu('title')}}
   if(!$('tSl')){const b=document.createElement('button');b.className='b';b.id='tSl';b.textContent='Save slots ('+L.filter(Boolean).length+'/3)';b.onclick=()=>{G.audio();slotsMenu('title')};const ref=$('t2');m.insertBefore(b,ref)}
   if(store.migrated&&!store.told){store.told=1;const o=readAll();if(o){o.told=1;delete o.migrated;writeAll(o)}const t=document.createElement('div');t.className='sub';t.style.cssText='text-align:center;color:#5ac8fa;font-weight:800;max-width:320px';t.textContent='Your old save moved to Slot 1. Nothing was lost.';m.appendChild(t)}};
-ui.title=()=>{_title();patchTitle()};
+/* never hide a save: if the slot played last is empty, Continue takes the newest one; and a title drawn without Continue looks again */
+const pickSlot=()=>{const L=G.saveSlots();if(L[G.slot])return;let b=-1;L.forEach((q,i)=>{if(q&&(b<0||(q.savedAt||0)>(L[b].savedAt||0)))b=i});if(b>=0)G.slot=b};
+ui.title=()=>{pickSlot();_title();patchTitle()};
+setInterval(()=>{if(G.mode==='title'&&!$('tC')&&!ui.isOpen()&&readAll()&&G.saveSlots().some(Boolean))ui.title()},1500);
 /* ---------- pause menu: save to any slot ---------- */
 const _pause=ui.pause;ui.pause=()=>{_pause();const g=$('mcard').querySelector('.grid');if(!g)return;const b=document.createElement('button');b.className='tile';b.innerHTML='<span class="t">Save slots</span><span class="d">Save into Slot 1, 2 or 3 (playing: Slot '+(G.slot+1)+')</span>';b.onclick=e=>{e.stopPropagation();G.audio();slotsMenu('save')};g.insertBefore(b,g.children[2]||null)};
 /* ---------- the title screen was drawn before this file; redraw it, and rebuild the title map with districts ---------- */
@@ -3733,7 +3745,7 @@ const _rn=G.render;G.render=()=>{const now=performance.now(),dt=last?now-last:16
 /* ---------- Graphics setting ---------- */
 const _st=ui.settings;ui.settings=()=>{_st();const row=document.querySelector('#mcard .row');if(!row)return;const L=document.createElement('label');L.className='set';
   const now=R3.active()?'3D · '+R3.QN[R3.q]+(R3.fps3d?' · '+Math.round(R3.fps3d)+' fps':''):R3.state==='loading'?'3D loading…':R3.fell?'Painted (3D was too slow)':R3.state==='failed'?'2D (3D unavailable: '+R3.why+')':'Painted (2D)';
-  L.innerHTML=`<span>View<br><small style="color:var(--dim)">Painted: a hand-drawn map with thatch, timber and trees. Smooth on every phone. Models: solid 3D buildings, rides and shadows. Plainer, and needs a stronger device.<br>Now: ${now}</small></span><select id="sG"><option value="2d">Painted (2D)</option><option value="3d">Models (3D)</option></select>`;
+  L.innerHTML=`<span>View<br><small style="color:var(--dim)">Painted: a hand-drawn map with thatch, timber and trees. Runs smoothly everywhere. Models: solid 3D buildings, rides and shadows. Plainer, and needs a stronger device.<br>Now: ${now}</small></span><select id="sG"><option value="2d">Painted (2D)</option><option value="3d">Models (3D)</option></select>`;
   row.parentNode.insertBefore(L,row);const s=$('sG');s.value=G.set.gfx;s.onchange=()=>{G.setGfx(s.value)}};
 /* debug/test hook */
 G.r3stats=()=>({mode:G.gfxMode(),state:R3.state,q:R3.q,qn:R3.QN[R3.q],fps:Math.round(R3.fps),fps3d:Math.round(R3.fps3d),fps2d:Math.round(R3.fps2d),dc:R3.dc,dcMax:R3.dcMax||0,soft:R3.soft,fell:R3.fell,chunks:R3.W&&R3.W.count?R3.W.count():0,err:R3.err||null});
@@ -4645,7 +4657,7 @@ G.revealT=0;
 const A={
  favor:{l:s=>'Do a favour for the '+D.GANGS[s.gang].n,sub:s=>{const r=(S().respect||{})[s.gang]||0;return'Gang standing '+Math.round(r)+' · helping them angers their rivals'},run:(p,s)=>G.gangFavor&&G.gangFavor(p,s)},
  word:{l:()=>'Ask what they think of you',sub:()=>'Respect, turf and any bounty',run:(p,s)=>G.gangWord&&G.gangWord(s.gang)},
- pawnCase:{l:()=>'Browse the glass case',sub:()=>'A used weapon, 20% under the gun shop',run:(p,s)=>{const L=['bat','crowbar','pistol','taser','revolver','shotgun'].filter(k=>D.WEAP[k]);const k=L[((S().playT/120)|0)%L.length],Wd=D.WEAP[k],cost=Math.round((Wd.cost||400)*.8);
+ pawnCase:{l:()=>'Browse the glass case',sub:()=>'A used weapon, 20% under the Armory',run:(p,s)=>{const L=['bat','crowbar','pistol','taser','revolver','shotgun'].filter(k=>D.WEAP[k]);const k=L[((S().playT/120)|0)%L.length],Wd=D.WEAP[k],cost=Math.round((Wd.cost||400)*.8);
    ui.menu('Pawn & Pray · glass case',[{label:Wd.ic+' '+Wd.n,sub:'$'+fmt(cost)+(Wd.ammo?' · '+Wd.ammo+' ammo':''),fn:()=>{if(!pay(cost,Wd.n))return;p.w[k]=(p.w[k]||0)+(Wd.ammo||1);p.cur=k;G.msg('Bought '+Wd.n+'. Sold as it stands.','#30d158',2.5);ui.close()}}])}},
  pawnStereo:{l:()=>'Pledge a saddle bell',sub:()=>'From the ride you left out front',run:(p,s)=>{const v=p.lastVeh&&G.vehs.includes(p.lastVeh)&&hyp(p.lastVeh.x-s.cx,p.lastVeh.y-s.cy)<380?p.lastVeh:null;
    if(!v||VT[v.t].water||VT[v.t].air){G.msg('Park a car out front first. The lender wants to see the bell.','#aaa',2.6);return}if(v.stereo){G.msg('That ride\'s bell is already in the window.','#aaa',2);return}if(v.owned){G.msg('That is YOUR car. Even the lender thinks that is a bad idea.','#aaa',2.4);return}
@@ -4735,7 +4747,7 @@ G.siteNear=siteNear;
 const ASKS=new Set(['favor','word','pawnCase','jacket','stocks','ferry','air','boatBuy','planeRent','doorbell','dealer','chopList','contact','mythShop','hoardSell','riddle','outfits','help']);
 const openSite=(p,s)=>{const L=s.acts.filter(a=>A[a]);if(L.length===1&&ASKS.has(L[0])){A[L[0]].run(p,s);return}ui.menu(s.ic+' '+s.n,L.map(a=>({label:A[a].l(s),sub:typeof A[a].sub==='function'?A[a].sub(s):A[a].sub||'',fn:()=>{ui.close();A[a].run(p,s)}})))};
 G.openSite=openSite;G.SITE_ACTS=A;
-const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const c=contactNear(p);if(c){talk(p,c);return true}const s=siteNear(p);if(s){openSite(p,s);return true}}return _uw(p)};
+const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const c=G.may('person')&&contactNear(p);if(c){talk(p,c);return true}const s=G.may('site')&&siteNear(p);if(s){openSite(p,s);return true}}return _uw(p)};
 /* ---------- extra vehicle actions: tram bell, forklift forks, party lights ---------- */
 const _va=G.vehAction;G.vehAction=(p,v)=>{const a=VT[v.t].act;if(a==='bell'){[1318,1318].forEach((f,i)=>G.tone('triangle',f,i*.18,.14,.06));G.panic(v.x,v.y,60);return}
   if(a==='lift'){v.forks=!v.forks;G.msg(v.forks?'Forks up':'Forks down','#fff',1);return}if(a==='lights'){v.party=!v.party;G.msg(v.party?'Party lights ON':'Party lights off','#ff4fa3',1.2);return}if(a==='ram'){v.boost=1.2;return}return _va(p,v)};
@@ -4748,7 +4760,7 @@ let ct=0;const _up=G.update;G.update=dt=>{_up(dt);stepLifts(dt);if(G.revealT>0)G
 const _sb=G.stepBridge;G.stepBridge=dt=>{const f=G.dbForce,d=G.db;if(f&&d){f.t-=dt;if(f.k==='up'){if(d.st==='down'||d.st==='opening')d.st='closing';if(d.st==='up')d.t=0}else{if(d.st==='up'||d.st==='lifting'){d.st='lowering'}}if(f.t<=0)G.dbForce=null;
   if(f.k==='up'){d.gate=d.st==='closing'?Math.min(1,d.gate+dt*.8):d.gate;if(d.st==='closing'&&d.gate>=1)d.st='lifting';if(d.st==='lifting'){d.lift=Math.min(1,d.lift+dt*.4);if(d.lift>=1)d.st='up'}const xs=(d.x0+.5)*TS,xn=(d.x1+.5)*TS;G.blockers=d.gate>.3?[{x:xs,y:(d.y0-2.4)*TS,r:12},{x:xs,y:(d.y0+.4)*TS,r:12},{x:xn,y:(d.y1+.6)*TS,r:12},{x:xn,y:(d.y1+3.4)*TS,r:12}]:[];return}}_sb(dt)};
 /* ---------- HUD prompt ---------- */
-const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.veh||p.room||p.ride||G.mode!=='play')return;const c=contactNear(p);const s=!c&&siteNear(p);if(!c&&!s)return;
+const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.veh||p.room||p.ride||G.mode!=='play')return;const c=contactNear(p);const s=!c&&siteNear(p);if(!c&&!s)return;pr._k=c?'person':'site';
   const t=c?'<b>E</b> talk to '+c.n+' <small>('+G.city.districts[c.z].n+' contact)</small>':'<b>E</b> '+s.ic+' '+s.n+(s.acts.length>1?' <small>('+s.acts.length+' things to do)</small>':' · '+A[s.acts[0]].l(s).toLowerCase());if(pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 /* ---------- map icons ---------- */
 const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi();const M=G.M;if(M&&M.sites)for(const s of M.sites){const gang=s.gang&&D.GANGS[s.gang];L.push({cat:gang?'story':'shops',x:s.door.x,y:s.door.y,ic:s.ic,label:s.n+(gang?' ('+gang.n+' stronghold)':''),desc:s.acts.filter(a=>A[a]).map(a=>A[a].l(s)).join(' · '),col:gang?gang.col:null})}
@@ -5125,8 +5137,8 @@ const stepShips=dt=>{const p=G.P[0];if(!p||!G.city)return;G.shipT=(G.shipT||1)-d
   for(const v of G.vehs){if(v.ai!=='cutterChase')continue;if(G.heat<1||!p.veh||v.hp<=0){v.ai='park';v.siren=0;v.keep=0;continue}G.aiDrive(v,p.x,p.y,dt,{})}};
 /* ---------- E on island spots ---------- */
 const near=p=>G.isleSpots.find(s=>hyp(p.x-s.x,p.y-s.y)<44);
-const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const s=near(p);if(s){use(p,s);return true}}return _uw(p)};
-const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.veh||p.room||G.mode!=='play')return;const s=near(p);if(!s)return;const t='<b>E</b> '+s.ic+' '+s.n;if(pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
+const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const s=G.may('coast')&&near(p);if(s){use(p,s);return true}}return _uw(p)};
+const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||p.dead||p.veh||p.room||G.mode!=='play')return;const s=near(p);if(!s)return;pr._k='coast';const t='<b>E</b> '+s.ic+' '+s.n;if(pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 const _ec=G.enterCity;G.enterCity=(...a)=>{G.lanes=null;_ec(...a);setup()};
 const _up=G.update;G.update=dt=>{_up(dt);stepShips(dt);stepGuards()};
 /* ---------- drawing (2D): the extra islands; labels in both modes ---------- */
@@ -5513,7 +5525,7 @@ let parkT=30;const parkOne=()=>{const p=G.P[0],M=G.M;if(!p||!M||!M.sites)return;
   const d=(M.docks||[]).sort((a,b)=>hyp(a.lx-p.x,a.ly-p.y)-hyp(b.lx-p.x,b.ly-p.y))[0];if(d&&hyp(d.lx-p.x,d.ly-p.y)<1400&&(WATER[c]||[]).length){for(let r=40;r<400;r+=30)for(let k=0;k<12;k++){const a=k/12*Math.PI*2,x=d.lx+Math.cos(a)*r,y=d.ly+Math.sin(a)*r;if(!G.solid(x,y,'boat')&&!G.solid(x+20,y,'boat')&&!G.solid(x-20,y,'boat')){const v=_mk(pick(WATER[c]),x,y,0,{});v.ai='park';v.libPark=1;return}}}};
 /* ---------- library tracking ---------- */
 const lib=()=>{const S=G.S;S.lib=S.lib||{seen:{},driven:{},fav:[]};S.lib.seen=S.lib.seen||{};S.lib.driven=S.lib.driven||{};S.lib.fav=S.lib.fav||[];return S.lib};
-const _ev=G.enterVeh;G.enterVeh=(p,v)=>{const r=_ev(p,v);if(p.veh&&p.id===0){const L=lib();if(!L.driven[p.veh.t]){L.driven[p.veh.t]=1;L.seen[p.veh.t]=1;if(VT[p.veh.t].wacky||Object.keys(L.driven).length%5===0)G.msg('📚 New in your Vehicle Library: '+VT[p.veh.t].n+' (L)','#c9b8ff',2.6)}}return r};
+const _ev=G.enterVeh;G.enterVeh=(p,v)=>{const r=_ev(p,v);if(p.veh&&p.id===0){const L=lib();if(!L.driven[p.veh.t]){L.driven[p.veh.t]=1;L.seen[p.veh.t]=1;if(VT[p.veh.t].wacky||Object.keys(L.driven).length%5===0)G.msg('📚 New in your Vehicle Library: '+VT[p.veh.t].n+' (🎒, Library)','#c9b8ff',2.6)}}return r};
 let seeT=1;const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play')return;seeT-=dt;if(seeT<=0){seeT=1;const p=G.P[0];if(p){const L=lib();for(const v of G.vehs)if(!L.seen[v.t]&&hyp(v.x-p.x,v.y-p.y)<420)L.seen[v.t]=1}}
   parkT-=dt;if(parkT<=0){parkT=25+R()*20;parkOne()}};
 /* ---------- the library screen ---------- */
@@ -5720,7 +5732,7 @@ G.safeTotal=()=>{let n=0;for(const c in S().hide||{})n+=(S().hide[c].safe||0);re
 const armory=p=>{const h=H(),s=S();const day=Math.floor((s.playT||0)/480);const items=[];
   const got=(h.orders||[]).length;items.push({label:'📦 Collect courier orders',sub:got?got+' waiting':'Nothing waiting',disabled:!got,fn:()=>{for(const k of h.orders){const Wd=D.WEAP[k];if(!Wd)continue;p.w[k]=(p.w[k]||0)+(Wd.ammo||1)}G.msg('Collected '+got+' courier order'+(got>1?'s':''),'#30d158',2);h.orders=[]}});
   items.push({label:'🔄 Free daily ammo refill',sub:h.refillDay===day?'Used today':'Every gun you carry',disabled:h.refillDay===day,fn:()=>{h.refillDay=day;for(const k in p.w){const Wd=D.WEAP[k];if(Wd&&Wd.ammo)p.w[k]=Math.max(p.w[k],Wd.ammo)}G.msg('Locked and loaded (cartoon style)','#30d158',2)}});
-  items.push({label:'💻 Courier: order a weapon',sub:'Gun-shop price +15%, delivered here',fn:()=>courier(p)});ui.menu('🗄 Armory locker',items)};
+  items.push({label:'💻 Courier: order a weapon',sub:'Armory price +15%, delivered here',fn:()=>courier(p)});ui.menu('🗄 Armory locker',items)};
 const courier=p=>{const h=H();h.orders=h.orders||[];const L=Object.keys(D.WEAP).filter(k=>D.WEAP[k].cost&&k!=='fist');ui.menu('💻 Courier order · wallet $'+fmt(S().cash),L.map(k=>{const Wd=D.WEAP[k],c=Math.round(Wd.cost*1.15/10)*10;return{label:(Wd.ic||'')+' '+Wd.n,sub:'$'+fmt(c),fn:()=>{if(!pay(c,Wd.n))return;h.orders.push(k);G.msg(Wd.n+' ordered: pick it up from the armory locker','#30d158',2.5)}}}))};
 const repair=p=>{const v=p.lastVeh&&G.vehs.includes(p.lastVeh)?p.lastVeh:null;let n=0;for(const c of S().garage)n++;if(v&&!v.wreck){v.hp=v.maxhp;v.dmg=0;v.fire=0;G.msg('Your '+VT[v.t].n+' is good as new','#30d158',2);return}G.msg(n?'Stored cars are always kept in shape. Bring your last car close to repair it.':'No car to repair','#aaa',2.5)};
 const tunnel=p=>{const z0=G.zone==null?0:G.zone,z=(z0+3)%6,r=G.zoneRect(z);const s=G.nearestRoad(r.cx,r.cy,0,600);if(G.exitRoom)G.exitRoom(p);const f=G.free(s.x,s.y,'foot');p.x=f.x;p.y=f.y;p.cam.x=p.x;p.cam.y=p.y;if(G.heat>0){G.heat=Math.max(0,Math.ceil(G.heat)-1-.01);if(G.heat<.05){G.heat=0;G.clearLaw&&G.clearLaw()}}G.msg('You crawl out of a manhole in '+(G.city.districts?G.city.districts[z].n:'another district'),'#30d158',3)};
@@ -5845,7 +5857,7 @@ const _bu=G.busted;G.busted=p=>{if(G.two||p.id!==0||!G.startJail)return _bu(p);c
   let car=p.veh||null;if(!car&&p.lastVeh&&G.vehs.includes(p.lastVeh)&&hyp(p.lastVeh.x-p.x,p.lastVeh.y-p.y)<300)car=p.lastVeh;
   p.bust=0;if(p.veh){p.veh.ai='park';p.veh=null}G.failMission&&G.failMission('You got cuffed');
   const lost=s.cash;s.cash=0;const lock={gold:lost,armor:p.armor>0?Math.round(p.armor):0},props={};for(const k in p.w)if(k!=='fist'&&p.w[k])props[k]=p.w[k];p.w={fist:1};p.cur='fist';p.armor=0;s.mult=Math.max(1,(s.mult||1)-1);
-  let towed='';if(car&&!car.wreck&&!VT[car.t].water&&!VT[car.t].air&&!VT[car.t].big&&car.t!=='trailer'&&car.ai!=='cop'&&!['police','swat','bulldog','siege','tank','helper'].includes(car.t)){held().push({t:car.t,col:car.col,since:s.playT||0,owned:car.owned?1:0});const i=G.vehs.indexOf(car);if(i>=0)G.vehs.splice(i,1);if(p.lastVeh===car)p.lastVeh=null;towed=' Your '+VT[car.t].n+' was towed to the impound lot (upgrades and trunk gone).'}
+  let towed='';if(car&&!car.wreck&&!VT[car.t].water&&!VT[car.t].air&&!VT[car.t].big&&car.t!=='trailer'&&car.ai!=='cop'&&!['police','swat','bulldog','siege','tank','helper'].includes(car.t)){held().push({t:car.t,col:car.col,since:s.playT||0,owned:car.owned?1:0});const i=G.vehs.indexOf(car);if(i>=0)G.vehs.splice(i,1);if(p.lastVeh===car)p.lastVeh=null;towed=' Your '+VT[car.t].n+' was towed to the Watch Pound (upgrades and trunk gone).'}
   G.heat=0;G.clearLaw&&G.clearLaw();G.sfx.bad&&G.sfx.bad();G.ctrlAdd&&G.ctrlAdd(z,-8);
   G.big('CUFFED','The Watch locks your things away: weapons'+(lost?' and '+fmt(lost)+' gold':'')+'. They are in the jail locker.'+towed,'#3b7bff',4.5);G.startJail(stars,false,props,lock)};
 /* ---------- the lot actions ---------- */
@@ -5932,7 +5944,7 @@ let wasOn=false;const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play')retu
 const _mi=G.mapIcons;if(_mi)G.mapIcons=()=>{const L=_mi();const s=lot();if(s){const n=held().length;L.push({cat:'shops',x:s.door.x,y:s.door.y,ic:'🚧',label:n?'Your '+held().map(h=>VT[h.t].n).join(', ')+' '+(n>1?'are':'is')+' impounded':s.n})}return L};
 const _ec=G.enterCity;G.enterCity=(...a)=>{G.tow=null;if(LOT){LOT=null;const p=G.P[0];if(p&&p.room&&p.room.k==='lot')p.room=null}_ec(...a)};
 const _uh=ui.hud;ui.hud=()=>{_uh();const T=G.tow;if(!T)return;const pr=$('prompt');if(!pr||pr._t)return;const t=T.stage==='guards'?'POUND RAID: knock out the guards ('+T.guards.filter(a=>!a.dead).length+' left)':T.stage==='car'?'POUND RAID: get in your '+VT[T.h.t].n:'POUND RAID: lose the cops';pr._t=t;pr.innerHTML=t;pr.style.display='block'};
-const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list');if(!L)return;[['Busted','Your weapons and gold go into the jail locker, your ride to the pound. Escape, or call your advocate. You get your things back, less one or two small ones. Open the locker yourself and nothing goes missing'],['Impound lots','Pay the fine, sneak in at night, or break it out (Pound Raid)']].forEach(([a,b])=>{const el=document.createElement('div');el.className='it';el.innerHTML=`<span>${a}</span><small>${b}</small>`;L.appendChild(el)})};
+const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list');if(!L)return;[['Busted','Your weapons and gold go into the jail locker, your ride to the pound. Escape, or call your advocate. You get your things back, less one or two small ones. Less goes missing if you open the locker yourself'],['Impound lots','Pay the fine, sneak in at night, or break it out (Pound Raid)']].forEach(([a,b])=>{const el=document.createElement('div');el.className='it';el.innerHTML=`<span>${a}</span><small>${b}</small>`;L.appendChild(el)})};
 })();
 
 </script>
@@ -6013,7 +6025,7 @@ const gen=(J)=>{const rnd=TC.rng(J.seed|0),rp=a=>a[Math.floor(rnd()*a.length)],s
     if(e==='sewer')L.spots.push({x:x+75,y:y+75,id:'exit',ex:e,label:'Sewer grate',sub:'Screwdriver or crowbar',room:r});
     if(e==='laundry')L.spots.push({x:x+40,y:y+(r.row===0?40:110),id:'exit',ex:e,label:'Laundry cart',sub:'Hide inside until the truck backs up',room:r});
     if(e==='front')L.spots.push({x:x+75,y:y+CH-16,id:'exit',ex:e,label:'Front door',sub:'Walk out in a '+(twist==='inspector'?'visitor\'s coat':'guard uniform')+' at shift change',room:r})}
-  const pr=R_('property');if(pr)L.spots.push({x:pr.col*CW+75,y:pr.row*CH+75,id:'property',label:'Your locker',sub:'Everything the Watch took from you',room:pr});
+  const pr=R_('property');if(pr)L.spots.push({x:pr.col*CW+75,y:pr.row*CH+75,id:'property',label:'Your locker',sub:'Most of what the Watch took from you',room:pr});
   if(rnd()<.5){const r=rp(open);L.spots.push({x:r.col*CW+120,y:r.row*CH+75,id:'stash',label:'💵 Loose floor tile',sub:'Someone hid cash here',room:r})}
   const desk=R_('desk');L.spots.push({x:desk.col*CW+75+(desk.col<3?60:-60),y:CH*1.5,id:'phone',label:'☎ Lawyer payphone',sub:'$2,500 x stars from your hideout safes',room:null});
   L.spots.push({x:desk.col*CW+75,y:2*CH+108,id:'key',label:'Guard\'s key',sub:'Lift it while he dozes',room:desk});
@@ -6090,7 +6102,7 @@ const use=(p,s)=>{const msg=(t,c)=>G.msg(t,c||'#fff',2.6);
   case'celldoor':if(J.shift>0||J.used.celldoor){msg('The door is open: go!');return}if(has('wire')||has('key')){J.used.celldoor=1;msg(has('key')?'The guard key turns. Click.':'A little jiggle with the bent wire... click!','#30d158')}else msg('Locked. Pick it with a bent wire, or wait for the shift change.');break;
   case'key':{const g=L.guards.find(q=>q.k==='desk');if(has('key')){msg('You already have it');return}if(g&&g.doze>0&&!g.away){J.got.push('key');msg('You lift the key off his belt. He mumbles about pies.','#30d158');save()}else msg(g&&g.away?'The key went with him on his break.':'He is awake. Wait until he dozes off (Zzz).');break}
   case'phone':lawyer();break;
-  case'property':{const w=J.prop||{},l=J.lock||{};const n=Object.keys(w).length;if(!n&&!(l.gold>0)&&!(l.armor>0)){msg('Your locker is empty');return}for(const k in w)p.w[k]=(p.w[k]||0)+w[k];if(l.gold>0)S().cash+=l.gold;if(l.armor>0)p.armor=Math.max(p.armor||0,l.armor);J.prop={};J.lock=null;msg('You open your locker and take everything: '+[n?n+' weapon'+(n>1?'s':''):'',l.armor>0?'your gambeson':'',l.gold>0?fmt(l.gold)+' gold':''].filter(Boolean).join(', ')+'. Nothing goes missing now.','#30d158');save();break}
+  case'property':{const w=J.prop||{},l=J.lock||{};const n=Object.keys(w).length;if(!n&&!(l.gold>0)&&!(l.armor>0)){msg('Your locker is empty');return}const bag={w:Object.assign({},w),gold:l.gold||0,armor:l.armor||0},gone=G.goneFrom?G.goneFrom(bag,1):[];for(const k in w)w[k]=bag.w[k];l.gold=bag.gold;for(const k in w)p.w[k]=(p.w[k]||0)+w[k];if(l.gold>0)S().cash+=l.gold;if(l.armor>0)p.armor=Math.max(p.armor||0,l.armor);J.prop={};J.lock=null;G.lastLocker={b:bag,gone};msg('You open your locker and take back: '+[n?n+' weapon'+(n>1?'s':''):'',l.armor>0?'your gambeson':'',l.gold>0?fmt(l.gold)+' gold':''].filter(Boolean).join(', ')+'. Missing: '+gone.join(' and ')+'. A note inside says: '+(G.lockerLine?G.lockerLine():''),'#30d158');save();break}
   case'stash':s.gone=1;S().cash+=300;msg('A roll of coins under the tile: +$300','#30d158');break;
   case'inmate':inmate(p,s);break;
   case'exit':exit(p,s);break}};
@@ -6475,7 +6487,7 @@ let dispT=0,dispCd=0,dispV=null;
 const stepDispatch=dt=>{const p=P0();dispCd-=dt;if(G.mission)dispCd=Math.max(dispCd,25);if(!p||!p.veh||G.mission||dispCd>0||ui.isOpen()||G.job){dispT=0;return}if(!WORK.has(p.veh.t)){dispT=0;return}if(dispV!==p.veh){dispV=p.veh;dispT=0}dispT+=dt;
   if(dispT>2.5&&!(G.lesson&&G.lesson())){dispCd=120;const z=G.zone;const c=cid();const L=deckOf(c,z);const cand=L.map((e,i)=>[e,i]).filter(([e])=>[2,3,17].includes(e.t));const pk=cand.length?pick(cand)[1]:pickIdx(c,z);G.autoBox(()=>offer(make(c,z,pk,'The work caller'),'WORK CALL','#ff9f0a','📯'))}};
 /* E: contacts and strangers */
-const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const q=stranger();if(q&&hyp(q.x-p.x,q.y-p.y)<36){q.sideBang=0;q.spd=q.spd0||40;q.pt=0;const z=G.zone,c=cid();offer(make(c,z,pickIdx(c,z),'A stranger'),'WALK-UP','#ffd60a','❗');return true}
+const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh&&G.may('person')){const q=stranger();if(q&&hyp(q.x-p.x,q.y-p.y)<36){q.sideBang=0;q.spd=q.spd0||40;q.pt=0;const z=G.zone,c=cid();offer(make(c,z,pickIdx(c,z),'A stranger'),'WALK-UP','#ffd60a','❗');return true}
     const ct=contactNear(p);if(ct){ui.menu('🗣 '+ct.n+' · '+G.city.districts[ct.z].n,[{label:'What\'s the word?',sub:'District news, who runs it, a nearby payphone job',fn:()=>_uw(p)},{label:'Got any work?',sub:'The '+G.city.districts[ct.z].n+' side-job deck',fn:()=>deckMenu(ct.z,ct.n)}]);return true}}return _uw(p)};
 /* draw "!" over strangers and "?" over the bounty target (2D and 3D overlay via the decor hook) */
 const _dd=G.drawDecor;G.drawDecor=(c,t,night)=>{_dd&&_dd(c,t,night);const q=stranger();const cam=G.P[0]&&G.P[0].cam;const lab=(x,y,txt,col)=>{c.save();c.translate(x,y);if(cam)c.rotate(-cam.rot);c.font='bold 20px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#000';c.strokeText(txt,0,0);c.fillStyle=col;c.fillText(txt,0,0);c.restore()};
@@ -6483,7 +6495,7 @@ const _dd=G.drawDecor;G.drawDecor=(c,t,night)=>{_dd&&_dd(c,t,night);const q=stra
   if(m&&m.step&&m.step.k==='checkpoint'&&m.st.pts){const q2=m.st.pts[m.st.i];if(q2){c.save();c.strokeStyle=m.step.heat?'#ff453a':'#ffd60a';c.lineWidth=5;c.globalAlpha=.7;c.beginPath();c.arc(q2.x,q2.y,40+Math.sin(t*5)*4,0,7);c.stroke();c.restore()}}
   if(m&&m.step&&m.step.k==='photo'){const q2=m.step.pts[m.st.i];if(q2){c.save();c.strokeStyle='#fff';c.setLineDash([6,5]);c.lineWidth=3;c.beginPath();c.arc(q2.x,q2.y,60,0,7);c.stroke();c.restore()}}};
 /* prompts */
-const _uh=ui.hud;ui.hud=()=>{_uh();const p=P0(),pr=$('prompt');if(!p||!pr||p.room||p.veh||G.mode!=='play')return;const q=stranger();let t='';if(q&&hyp(q.x-p.x,q.y-p.y)<36)t='<b>E</b> talk to the stranger (side job)';else{const ct=contactNear(p);if(ct)t='<b>E</b> talk to '+esc(ct.n)+' <small>(word on the street · side jobs)</small>'}if(t&&pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
+const _uh=ui.hud;ui.hud=()=>{_uh();const p=P0(),pr=$('prompt');if(!p||!pr||p.room||p.veh||G.mode!=='play')return;const q=stranger();let t='';if(q&&hyp(q.x-p.x,q.y-p.y)<36)t='<b>E</b> talk to the stranger (side job)';else{const ct=contactNear(p);if(ct)t='<b>E</b> talk to '+esc(ct.n)+' <small>(word on the street · side jobs)</small>'}if(t)pr._k='person';if(t&&pr._t!==t){pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 /* map icons: Help Wanted + contacts */
 const _mi=G.mapIcons;if(_mi)G.mapIcons=()=>{const L=_mi();const M=G.M;if(M&&M.sites)for(const s of M.sites)if(s.acts&&s.acts.includes('help'))L.push({cat:'jobs',x:s.door.x+14,y:s.door.y,ic:'🪧',label:'Help Wanted · '+s.n});return L};
 /* ticks */
@@ -6919,7 +6931,7 @@ const envoyMenu=(p,e)=>{const g=e.g,Gg=ALL[g];if(!Gg)return;const v=st(g);
     {label:'Gear',sub:'Weapon (Friendly), vehicle (Allied), tech (Blood-sworn)',fn:()=>gearMenu(p,g)},
     {label:'Talk',sub:'Who they are',fn:()=>G.siteCard&&G.siteCard(Gg.ic+' '+Gg.n,`<p class="sub">${esc(Gg.kind)} · boss ${esc(Gg.boss)}</p><p>"${esc(pick(Gg.lines))}"</p><p><b>What they want:</b> ${esc(Gg.motive)}</p><p><b>Grudge:</b> ${esc(ALL[Gg.grudge]?ALL[Gg.grudge].n:'-')}</p><p><b>Lieutenants:</b> ${esc((lts()[g]||[]).map(l=>l.n+(l.rank?' ('+l.title+')':'')).join(', ')||'-')}</p>`,Gg.col)}])};
 const _cm=G.completeMission;G.completeMission=()=>{const m=G.mission;const g=m&&m.def&&m.def.gangJob;_cm();if(g){G.respect(g,10);const s=S();s.gjobs=s.gjobs||{};s.gjobs[g]=(s.gjobs[g]||0)+1;G.msg(ALL[g].n+' standing: '+G.standingName(st(g)),D.GANGS[g].col,2.5)}};
-const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const e=envNear(p);if(e){envoyMenu(p,e);return true}}return _uw(p)};
+const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh&&G.may('envoy')){const e=envNear(p);if(e){envoyMenu(p,e);return true}}return _uw(p)};
 /* ---------- Vera: champions (nemesis) ---------- */
 const FIRST=['Grim','Aldric','Fang','Rurik','Velmira','Mossa','Sunniva','Frosta','Howla','Nib','Echo','Gorm','Corwen','Cogwin','Pebble','Bramble','Horn','Scales','Boulder','Wick','Inka','Tessaly','Riddle','Gallan','Squint','Panwyn','Coilen','Staren'];
 const LAST=['the Loud','Two-Teeth','the Grudge-Keeper','the Patient','Longboots','the Lucky','the Polite','the Crooked','the Tall','Quickfoot','Stoutneck','the Fine'];
@@ -6944,7 +6956,7 @@ let et=0;const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play')return;tick
 const _dd=G.drawDecor;G.drawDecor=(c,t,night)=>{_dd&&_dd(c,t,night);const vw=G.vw||{x0:-1e9,y0:-1e9,x1:1e9,y1:1e9},cam=G.P[0]&&G.P[0].cam;const badge=(o,txt,big)=>{if(o.x<vw.x0||o.x>vw.x1||o.y<vw.y0||o.y>vw.y1)return;c.save();c.translate(o.x,o.y-(big?30:22));if(cam)c.rotate(-cam.rot);c.font=(big?'16':'12')+'px sans-serif';c.textAlign='center';c.fillText(txt,0,0);c.restore()};
   for(const q of G.crit)if(q.gang&&ALL[q.gang])badge(q,q.envoy?'★'+ALL[q.gang].ic:ALL[q.gang].ic,q.envoy);for(const a of G.actors)if(!a.dead&&a.gang&&ALL[a.gang])badge(a,a.boss?'👑'+ALL[a.gang].ic:ALL[a.gang].ic,a.boss)};
 /* prompts + map */
-const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||!pr||p.room||p.veh||G.mode!=='play')return;const e=envNear(p);if(e&&!pr._t){const t='<b>E</b> '+ALL[e.g].ic+' '+esc(ALL[e.g].n)+' envoy <small>(jobs · gear · talk)</small>';pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
+const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0],pr=$('prompt');if(!p||!pr||p.room||p.veh||G.mode!=='play')return;const e=envNear(p);if(e&&!pr._t){const t='<b>E</b> '+ALL[e.g].ic+' '+esc(ALL[e.g].n)+' envoy <small>(jobs · gear · talk)</small>';pr._k='envoy';pr._t=t;pr.innerHTML=t;pr.style.display='block'}};
 const _mi=G.mapIcons;if(_mi)G.mapIcons=()=>{const L=_mi();for(const e of G.envoys)L.push({cat:'story',x:e.x,y:e.y,ic:ALL[e.g].ic,label:ALL[e.g].n+' envoy'});return L};
 const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list');if(!L)return;const el=document.createElement('div');el.className='it';el.innerHTML='<span>Mythic gangs</span><small>Each quest brings 4 (sometimes 5) gangs from a library of 20. Envoys (★) give endless jobs and sell gear by standing. Lieutenants who beat you get promoted</small>';L.appendChild(el)};
 if(S()&&S().quest)apply();
@@ -7022,7 +7034,7 @@ const peopleMenu=(z)=>{const hp=help(),m=Math.round(G.morale(z)),d=G.city.distri
     {label:'Arm a militia (cartoon, rubber everything)',sub:hp.mil[z]?'Running: harassment here mostly fails':!hp.watch[z]||m<50?'Needs a watch and morale 50+':'4,000 gold · +20 morale',disabled:!!hp.mil[z]||!hp.watch[z]||m<50,fn:()=>{if(!pay(4000))return;hp.mil[z]=1;G.moraleAdd(z,20);G.msg('The militia drills in the park. With foam bats.','#30d158',3)}},
     {label:'Back the Lantern Order',sub:hp.lantern?'Done in '+G.city.n:'3,000 gold · harassment halves city-wide, +8 morale everywhere',disabled:!!hp.lantern,fn:()=>{if(!pay(3000))return;hp.lantern=1;for(let k=0;k<6;k++)G.moraleAdd(k,8);if(D.GANGS.lantern)G.respect('lantern',15);G.msg('Lanterns go up on every lamppost. The monster hunters are grateful.','#f6e05e',3.5)}}])};
 const contactNear=p=>(G.contacts||[]).find(c=>hyp(p.x-(c.ped?c.ped.x:c.x),p.y-(c.ped?c.ped.y:c.y))<34);
-const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const v=vendorNear(p);if(v){vendorMenu(p);return true}const c=contactNear(p);if(c){ui.menu('🗣 '+c.n+' · '+G.city.districts[c.z].n,[{label:'Help the people',sub:'Morale '+Math.round(G.morale(c.z))+'%: watch, militia, the Lantern Order',fn:()=>peopleMenu(c.z)},{label:'Something else',sub:'The word on the street, side jobs',fn:()=>_uw(p)}]);return true}}return _uw(p)};
+const _uw=G.useWorld;G.useWorld=p=>{if(!p.veh){const v=G.may('vendor')&&vendorNear(p);if(v){vendorMenu(p);return true}const c=G.may('person')&&!(G.crit||[]).some(q=>q.sideBang&&!q.dead&&hyp(q.x-p.x,q.y-p.y)<36)&&contactNear(p);if(c){ui.menu('🗣 '+c.n+' · '+G.city.districts[c.z].n,[{label:'Help the people',sub:'Morale '+Math.round(G.morale(c.z))+'%: watch, militia, the Lantern Order',fn:()=>peopleMenu(c.z)},{label:'Something else',sub:'The word on the street, side jobs',fn:()=>_uw(p)}]);return true}}return _uw(p)};
 /* Help Wanted closes on low morale; side jobs pay more on high morale */
 const H=G.SITE_ACTS&&G.SITE_ACTS.help;if(H){const run=H.run;H.run=(p,s)=>{if(G.morale(s.z)<30){G.siteCard('🚪 Closed','<p>A hand-written sign: "Closed until the streets are safe. Sorry."</p><p class="sub">Raise this district\'s morale (stop harassment, fund a watch) to reopen it.</p>','#ff9f0a');return}return run(p,s)}}
 const _aw=G.award;G.award=(p,at,label)=>{if(G.mission&&G.mission.def&&G.mission.def.side&&G.zone!=null&&G.city&&G.city.districts&&G.morale(G.zone)>70)p*=1.1;return _aw(p,at,label)};
@@ -7034,7 +7046,7 @@ const _dd=G.drawDecor;G.drawDecor=(c,t,night)=>{_dd&&_dd(c,t,night);const cam=G.
   /* shutters on Help Wanted doors when morale is low */const M=G.M;if(M&&M.sites&&G.city&&G.city.districts)for(const s of M.sites){if(!s.acts||!s.acts.includes('help'))continue;if(G.morale(s.z)>=30)continue;c.save();c.fillStyle='rgba(60,60,66,.85)';c.fillRect(s.door.x-24,s.door.y-22,48,12);c.fillStyle='#ff9f0a';c.font='bold 9px sans-serif';c.textAlign='center';c.fillText('CLOSED',s.door.x,s.door.y-13);c.restore()}};
 let chip=null;const _uh=ui.hud;ui.hud=()=>{_uh();const p=G.P[0];if(!chip){const box=$('hCity')&&$('hCity').parentNode;if(!box)return;chip=document.createElement('div');chip.id='hMorale';chip.className='sub';chip.style.cssText='font-size:11px;margin-top:1px';box.appendChild(chip)}
   if(!p||!G.city||!G.city.districts||G.zone==null){chip.textContent='';return}const m=Math.round(G.morale(G.zone));const t=G.moodWords(m);if(chip.textContent!==t){chip.textContent=t;chip.style.color=m<30?'#ff9f0a':m>70?'#30d158':'#9aa0ab'}
-  const pr=$('prompt');if(pr&&!pr._t&&!p.veh&&!p.room){const v=vendorNear(p);if(v){const t2='<b>E</b> street vendor <small>(snacks · ammo)</small>';pr._t=t2;pr.innerHTML=t2;pr.style.display='block'}}};
+  const pr=$('prompt');if(pr&&!pr._t&&!p.veh&&!p.room){const v=vendorNear(p);if(v){const t2='<b>E</b> street vendor <small>(snacks · ammo)</small>';pr._k='vendor';pr._t=t2;pr.innerHTML=t2;pr.style.display='block'}}};
 const _h=ui.help;ui.help=()=>{_h();const L=document.querySelector('#mcard .list');if(!L)return;[['Humans and morale','Gangs harass people ("HELP" over their heads). Knock the harassers dizzy. Low morale closes shops; high morale brings vendors'],['Help the people','Ask a district contact: neighborhood watch, militia, back the Lantern Order'],['Gold','Cash is gold coins now, one wallet for every city']].forEach(([a,b])=>{const el=document.createElement('div');el.className='it';el.innerHTML=`<span>${a}</span><small>${b}</small>`;L.appendChild(el)})};
 G.humansDebug={mor,help,peopleMenu};
 })();
@@ -7125,7 +7137,7 @@ const _msg=G.msg;G.msg=(t,c,d)=>{const L=G.msgs||[];const m=L.find(q=>q.t===t&&q
 /* ---------- Hud: phone-size HUD ---------- */
 const st=document.createElement('style');st.textContent='@media (max-width:900px),(max-height:430px){#hQuest,#hMorale{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px!important}.cityb .sub{font-size:10px}}';document.head.appendChild(st);
 /* ---------- Otto: a car you are touching wins over a nearby door ---------- */
-const _tu=G.tryUse;G.tryUse=p=>{if(!p.veh&&!p.room){let best=null,bd=1e9;for(const v of G.vehs){if(v.wreck||v.ai==='heli'||G.P.some(q=>q.veh===v))continue;const V=VT[v.t];if(V.air||V.water)continue;const d=hyp(v.x-p.x,v.y-p.y)-V.len/2;if(d<bd){bd=d;best=v}}
+const _tu=G.tryUse;G.tryUse=p=>{if(!p.veh&&!p.room&&G.may('ride')){let best=null,bd=1e9;for(const v of G.vehs){if(v.wreck||v.ai==='heli'||G.P.some(q=>q.veh===v))continue;const V=VT[v.t];if(V.air||V.water)continue;const d=hyp(v.x-p.x,v.y-p.y)-V.len/2;if(d<bd){bd=d;best=v}}
     let dd=1e9;for(const pl of G.places||[])dd=Math.min(dd,hyp(p.x-pl.door.x,p.y-pl.door.y));if(best&&bd<22&&bd<dd-8&&!(G.siteNear&&G.siteNear(p,24))){G.enterVeh(p,best);return}}return _tu(p)};
 /* ---------- Frankie: visible consequences ---------- */
 const take=(g,why)=>{if(!G.city||!G.city.districts||G.zone==null)return;const z=G.zone,c=G.city.id,was=G.ownerOf(c,z);if(was===g||was==='crew')return;G.setOwner(c,z,g);const F=G.FACTIONS[g]||G.FACTIONS.none;
@@ -7587,7 +7599,7 @@ const summon=i=>{const c=GR.cars[i],p=G.P[0];if(!c||!p||p.room)return;if((GR.t||
 const _di=G.driveIn;G.driveIn=(p,pl,k)=>{const v=p.veh;const r=_di(p,pl,k);if(k==='store'&&v&&!p.veh&&!G.vehs.includes(v))G.foreverSave(v);return r};
 /* the L screen */
 const _lp=G.libraryPanel;G.libraryPanel=()=>{_lp();const card=$('mcard'),p=G.P[0];if(!card)return;const box=document.createElement('div');box.style.cssText='margin:10px 0;padding:10px;border:1px solid #2a2f3a;border-radius:10px';
-  box.innerHTML=`<h3 style="margin:0 0 6px">💾 Forever garage <small class="sub">${GR.cars.length}/${MAX} · kept across every game</small></h3>${p&&p.veh?`<button class="b p" id="fgSave">Save this ride (${esc(p.veh.vaultN||VT[p.veh.t].n)})</button>`:'<p class="sub" style="margin:0 0 6px">Get in any ride and open L to save it.</p>'}
+  box.innerHTML=`<h3 style="margin:0 0 6px">💾 Forever garage <small class="sub">${GR.cars.length}/${MAX} · kept across every game</small></h3>${p&&p.veh?`<button class="b p" id="fgSave">Save this ride (${esc(p.veh.vaultN||VT[p.veh.t].n)})</button>`:'<p class="sub" style="margin:0 0 6px">Get on any ride, then open this Library again to save it.</p>'}
    <div class="grid" style="margin-top:6px">${GR.cars.map((c,i)=>`<button class="tile" data-fg="${i}" style="border-left:5px solid ${c.col}"><span class="t">${esc(c.name)}</span><span class="k">${Object.keys(c.up).length?Object.keys(c.up).length+' upgrades · ':''}tap to summon · <a data-fx="${i}" style="color:#ff453a">remove</a></span></button>`).join('')}</div>`;
   const h=card.querySelector('h2');if(h)h.after(box);const sv=$('fgSave');if(sv)sv.onclick=e=>{e.stopPropagation();if(G.foreverSave(p.veh))G.libraryPanel()};
   box.querySelectorAll('[data-fx]').forEach(el=>el.onclick=e=>{e.stopPropagation();GR.cars.splice(+el.dataset.fx,1);write();G.libraryPanel()});
@@ -7671,7 +7683,7 @@ G.propsDebug={NM};
 
 </script>
 <script>
-/* ===== TALES OF THE TEN LANDS - medieval look (approved 2026-12-23): "the first thing people see must look like a storybook fantasy".
+/* ===== TALES OF THE TEN LANDS - medieval look.
    - Per-land building style: timber-framed, stone, log, adobe or plaster walls; thatch, slate, tile, ground, stone or flat clay roofs.
    - 2D buildings redrawn: small leaded windows (warm at night), beams and stone courses, pitched roofs with texture,
      keeps with merlons and corner turrets, barns, market awnings, wooden hanging signs, torches instead of neon.
@@ -7783,7 +7795,7 @@ const tg=document.querySelector('#title .tag');if(tg)tg.textContent='Mythical la
 
 </script>
 <script>
-/* ===== TALES OF THE TEN LANDS - every ride gets a fantasy body (approved 2026-12-23: "give ALL 82 rides fantasy shapes, not just names").
+/* ===== TALES OF THE TEN LANDS - every ride gets a fantasy body.
    Data-driven: SPEC[key] picks an archetype (wagon, coach, cart, chariot, ship, flyer, siege, mine, beast) and its details
    (team of horses, oxen, goats or ponies; canvas, plank, barrel, stall, cage or log loads). One 2D painter and one 3D model
    builder per archetype. Stats, sizes and handling don't change: only the look. Rides that already had a fantasy body keep it.
@@ -7932,7 +7944,7 @@ const RL={bay:['Gloomharbor Coach Line','🐎','#7a2a2a'],sun:['Corsair Mule Lin
   bayou:['Mirewood Ferry Line','⛵','#6b8e23'],crater:['Starfall Rock-Hopper Line','🪨','#4fd1c5'],sky:['Skyreach Gondola Line','🚡','#ffd166'],fog:['Fogmouth Night Coach Line','🏮','#b794f4'],ember:['Cinderhold Ash-Wagon Line','🔥','#ff5a1f']};
 G.rideLine=()=>{const r=RL[G.city&&G.city.id]||RL.bay;return{n:r[0],ic:r[1],col:r[2]}};
 G.rideLineKind=()=>'tram';
-/* Newton (approved): horse-drawn rides trot (bob) and the team rears up when hit (2D here, 3D in 42-render3d-actors.js) */
+/* horse-drawn rides trot (bob) and the team rears up when hit (2D here, 3D in 42-render3d-actors.js) */
 G.HORSES={taxi:1,police:1,hearse:1,van:1,pickup:1};for(const k in SPEC){const S=SPEC[k];if((S.a==='wagon'||S.a==='coach'||S.a==='chariot')&&S.n||S.a==='cart'&&S.an&&S.an!=='none'||S.a==='siege'&&S.k==='plow')G.HORSES[k]=1}
 const _dv=TC.drawVeh;TC.drawVeh=(c,v,t,o)=>{if(!G.HORSES[v.t]||v.wreck||!v.x)return _dv(c,v,t,o);const sp=Math.abs(v.spd||0),bob=sp>15?Math.sin(t*Math.min(16,5+sp/22))*Math.min(1.1,sp/150):0,r=v.rearT&&(G.time-v.rearT)<.7?Math.sin((G.time-v.rearT)/.7*Math.PI):0;
   if(!bob&&!r)return _dv(c,v,t,o);c.save();c.translate(v.x,v.y);c.scale(1+r*.08,1+r*.08);c.translate(-v.x,-v.y);const ox=v.x,oy=v.y;v.x+=-Math.sin(v.ang)*bob;v.y+=Math.cos(v.ang)*bob;try{_dv(c,v,t,o)}finally{v.x=ox;v.y=oy;c.restore()}};G.rideLineCol=()=>G.rideLine().col;
@@ -7940,7 +7952,7 @@ const _dv=TC.drawVeh;TC.drawVeh=(c,v,t,o)=>{if(!G.HORSES[v.t]||v.wreck||!v.x)ret
 
 </script>
 <script>
-/* ===== TALES OF THE TEN LANDS - HIDDEN MOTIVES, THE SKY STRANGERS, CLUES, TURNCOATS (approved 2026-12-23)
+/* ===== TALES OF THE TEN LANDS - HIDDEN MOTIVES, THE SKY STRANGERS, CLUES, TURNCOATS
    - Every clan has a SECRET motive (what it really wants, who it secretly serves, when it will turn on you). It is rolled
      per save and never shown until you solve it.
    - THE SKY STRANGERS: a mysterious faction in every land. Their plan (one of three) advances in stages over play time.
@@ -7950,11 +7962,11 @@ const _dv=TC.drawVeh;TC.drawVeh=(c,v,t,o)=>{if(!G.HORSES[v.t]||v.wreck||!v.x)ret
      a wrong guess costs gold and standing). Solving unlocks counter-moves: expose them, a better deal, or turn the tables.
    - TURNCOATS: a friendly clan with a treacherous motive will betray you when its trigger is met (an ambush plus a
      motive-specific blow). Tells come first, and each tell is a clue. Solved clans warn you, so you can strike first.
-   - Jax ask (approved): "EVERYTHING GOES WRONG" nights - a district crisis where a fire, a flood, a canal lurker and a
+   - "EVERYTHING GOES WRONG" nights - a district crisis where a fire, a flood, a canal lurker and a
      Watch raid pile up on a timer; allied clan helpers pitch in until some of them decide to save themselves.
-   - Jax ask (approved): GATE INSPECTIONS - arriving in a land with something to hide, the gate guard searches one of
+   - GATE INSPECTIONS - arriving in a land with something to hide, the gate guard searches one of
      three hiding places; read his tell, hide it, bluff, bribe or run the gate.
-   - Frankie (approved): a short horn sting when you arrive in a land, and the arrival tips arrive one at a time.
+   - a short horn sting when you arrive in a land, and the arrival tips arrive one at a time.
    Comic tone, no gore, no witchcraft: the strangers are visitors from the sky, not magic. ===== */
 (()=>{
 const G=window.G,TC=G.TC,D=G.D,ui=G.ui,{R,clamp,hyp,pick}=G;
@@ -8005,7 +8017,7 @@ let lastLine='',gossipCD=40;
 /* sources: search spots near landmarks */
 const spots=()=>{const M=G.M;if(!M)return[];if(M.secretSpots)return M.secretSpots;const L=[],sites=(M.sites||[]).filter(s=>s.door);const r=TC.rng((M.D.seed|0)+4242);for(let i=0;i<Math.min(7,sites.length);i++){const s=sites[(r()*sites.length)|0];if(L.some(q=>hyp(q.x-s.door.x,q.y-s.door.y)<200))continue;const a=r()*6.28;L.push({x:s.door.x+Math.cos(a)*40,y:s.door.y+Math.sin(a)*40+24,k:(G.city.id)+':'+i,n:s.n})}M.secretSpots=L;return L};
 const spotNear=p=>spots().find(q=>!st().found[q.k]&&hyp(q.x-p.x,q.y-p.y)<34);
-const _uw=G.useWorld;G.useWorld=p=>{if(p&&!p.veh){const q=spotNear(p);if(q){st().found[q.k]=1;const ok=addClue(null,'searched near '+q.n);if(!ok){G.award(120,p,'Found a few coins');}else G.text(p,'🔎 Found something!','#f3e2b0');return true}}return _uw?_uw(p):false};
+const _uw=G.useWorld;G.searchNear=p=>spotNear(p);G.sluiceNear=p=>!!(CR&&CR.sluice&&!CR.done.flood&&hyp(CR.sluice.x-p.x,CR.sluice.y-p.y)<40);G.useWorld=p=>{if(p&&!p.veh&&G.may('search')){const q=spotNear(p);if(q){st().found[q.k]=1;const ok=addClue(null,'searched near '+q.n);if(!ok){G.award(120,p,'Found a few coins');}else G.text(p,'🔎 Found something!','#f3e2b0');return true}}return _uw?_uw(p):false};
 const _lb=G.drawDecor;G.drawDecor=(c,t,night)=>{_lb&&_lb(c,t,night);const p=G.P&&G.P[0];if(!p||!G.M)return;for(const q of spots()){if(st().found[q.k])continue;const d=hyp(q.x-p.x,q.y-p.y);if(d<260)G.label(d<34?'🔎 E: search':'🔎',q.x,q.y-10,'#c9a227','rgba(30,20,10,.85)',10)}};
 const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi?_mi():[];if(G.M)for(const q of spots())if(!st().found[q.k])L.push({cat:'jobs',x:q.x,y:q.y,ic:'🔎',label:'Search spot',desc:'Something is hidden here. Walk up and press E: it may be a clue.'});return L};
 /* ---------------- journal (B) ---------------- */
@@ -8074,7 +8086,7 @@ const crisisStep=dt=>{if(!CR)return;const p=G.P[0];CR.t+=dt;const T=CR.t;
   if(CR.lurker&&!CR.done.lurker&&(CR.lurker.dead||!G.actors.includes(CR.lurker))){CR.done.lurker=1;G.text(p,'LURKER DOWN!','#7cc35a')}
   if(CR.fireB&&!CR.done.fire&&G.bfires){const f=G.bfires.find(f=>f.b===CR.fireB);if(f&&f.out)CR.done.fire=1}
   if(T>120){const n=Object.keys(CR.done).length,pay=300+n*500;G.big(n>=3?'CRISIS AVERTED!':n?'WELL, IT COULD BE WORSE':'WHAT A NIGHT',n+'/3 problems fixed · +'+pay+' gold','#e8b84a');G.award(pay,p,'Survived the crisis');if(G.moraleAdd)try{G.moraleAdd(CR.z,n>=2?8:-6)}catch(e){}if(CR.ally&&CR.fled===0)G.respect(CR.ally,8);CR=null}};
-const _uw2=G.useWorld;G.useWorld=p=>{if(CR&&CR.sluice&&!CR.done.flood&&p&&hyp(CR.sluice.x-p.x,CR.sluice.y-p.y)<40){CR.done.flood=1;G.text(p,'SLUICE SHUT!','#5ac8fa');G.sfx&&G.sfx.good&&G.sfx.good();return true}return _uw2?_uw2(p):false};
+const _uw2=G.useWorld;G.useWorld=p=>{if(G.may('sluice')&&CR&&CR.sluice&&!CR.done.flood&&p&&hyp(CR.sluice.x-p.x,CR.sluice.y-p.y)<40){CR.done.flood=1;G.text(p,'SLUICE SHUT!','#5ac8fa');G.sfx&&G.sfx.good&&G.sfx.good();return true}return _uw2?_uw2(p):false};
 const _dc=G.drawDecor;G.drawDecor=(c,t,night)=>{_dc&&_dc(c,t,night);if(!CR)return;if(CR.sluice&&!CR.done.flood){const s=CR.sluice;c.fillStyle='rgba(90,200,250,.25)';c.beginPath();c.arc(s.x,s.y,70+Math.sin(t*2)*6,0,7);c.fill();G.label('🚰',s.x,s.y,'#5ac8fa','rgba(20,14,8,.85)',12)}};
 const _mi2=G.mapIcons;G.mapIcons=()=>{const L=_mi2?_mi2():[];if(CR&&CR.sluice&&!CR.done.flood)L.push({cat:'story',x:CR.sluice.x,y:CR.sluice.y,ic:'🚰',label:'Burst sluice',desc:'Press E here to close it.',imp:1});return L};
 const _gt2=G.gpsTarget;G.gpsTarget=(...a)=>_gt2?_gt2(...a):null;
@@ -8471,13 +8483,13 @@ const _uh=ui.hud;ui.hud=()=>{_uh();if(!pr||G.two)return;const h=pr.innerHTML;con
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: popups and the Message Log (Justin's addition 9). The machine is js/kit/msglog.js; this file
+/* ===== Tales of the Ten Lands: popups and the Message Log. The machine is js/kit/msglog.js; this file
    feeds it: G.msg and G.big, mission offers and story lines. 🧾 button or N opens the log. Saved as G.S.mlog. ===== */
 (()=>{
 const G=window.G,ui=G.ui,$=id=>document.getElementById(id);
 const fx=t=>{t=G.fantasyText?G.fantasyText(t):t;return G.keysToTouch?G.keysToTouch(t):t};
 const log=window.ShelfLog.create({quiet:(k,t)=>G.chiefOn&&G.chiefOn()&&!(k!=='banner'&&G.userAsked&&G.userAsked())?true:k==='banner'?!!(G.firstLesson&&G.firstLesson()&&G.city&&!G.mission&&!/^(LESSON|KNOCKED)/i.test(t)):G.firstLesson&&G.firstLesson()?k!=='mission'&&!(k==='notice'&&G.userAsked&&G.userAsked()&&!G.ambientNow):k==='tip'&&!!(G.lesson&&G.lesson()),lines:()=>G.S?(G.S.mlog=G.S.mlog||[]):null,playing:()=>G.mode==='play',isOpen:()=>ui.isOpen(),
- top:()=>{const r=G.P[0]&&G.P[0].room;return r&&G.roomTop?G.roomTop()+((r.k==='jail'?16:0)+(innerHeight<500&&G.touchUI?20:0)):Math.max(G.objB||0,G.hudB||0,G.coachB||0,G.sideB||0)},format:fx,clock:()=>G.S&&G.S.tod!=null?String(Math.floor(G.S.tod)).padStart(2,'0')+':'+String(Math.floor((G.S.tod%1)*60)).padStart(2,'0'):'',
+ top:()=>{const r=G.P[0]&&G.P[0].room;return r&&G.roomTop?G.roomTop()+((r.k==='jail'?16:0)+(innerHeight<500&&G.touchUI?20:0)):Math.max(G.objB||0,G.hudB||0,G.coachB||0,G.sideB||0,G.chipB||0)},format:fx,clock:()=>G.S&&G.S.tod!=null?String(Math.floor(G.S.tod)).padStart(2,'0')+':'+String(Math.floor((G.S.tod%1)*60)).padStart(2,'0'):'',
  types:{tip:['💡','Tips'],talk:['💬','Talk'],mission:['📜','Missions'],notice:['📣','Notices']},
  kindOf:t=>/^(Tip|💡|Long walk|No quest yet)/i.test(t)?'tip':/^["“]|^📞|^🗣|crier|notice:/i.test(t)?'talk':/^(Quest|Mission|STEP|Now tracking|Added to your)/i.test(t)?'mission':'notice'});
 G.toastNow=log.now;G.lineNow=log.nowLine;G.dropLines=log.drop;G.toastPush=(t,c,d,k)=>log.push(t,{color:c,secs:d,kind:k});G.logLine=log.note;
@@ -8501,7 +8513,7 @@ add();setInterval(add,1000);
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: the Mission Journal (Justin's additions 7 and 8).
+/* ===== Tales of the Ten Lands: the Mission Journal .
    - Any number of missions (up to 12) can be accepted together: Main Quest, Clan, Shop and Townsfolk missions.
    - ONE is tracked. Only the tracked mission runs; the arrow, the minimap marker and the top line follow it.
      The others wait at the step they had reached (timers do not run) until they are tracked.
@@ -8566,7 +8578,7 @@ let open=false;
 const stepHtml=(e,on)=>`<ol class="steps">${e.def.steps.map((s,i)=>`<li class="${i<e.si?'done':i===e.si?'now':''}">${esc(s.txt||'')}${s.t&&!G.holdStep(s.k)?`<small>⏱ ${s.t}s</small>`:''}</li>`).join('')}</ol>`;
 const draw=focus=>{const j=J(),tr=G.mission&&G.mission.jid;ui.dismissable=1;
   const sec=k=>{const L=j.list.filter(e=>e.type===k),q=G.S.quest;return`<h3 style="margin:14px 0 4px;color:${TYPES[k][2]}">${TYPES[k][0]} ${TYPES[k][1]} (${L.length})</h3>`+
-    (L.length?L.map(e=>{const on=e.id===tr,far=e.city!==G.S.city;return`<div class="actv" data-mid="${e.id}" style="border-color:${on?'var(--acc)':'var(--line)'};border-left:6px solid ${TYPES[k][2]}"><div class="lbl">${on?'➤ TRACKED · ':far?'WAITS IN '+esc(D.CITIES[e.city].n).toUpperCase()+' · ':'WAITING · '}STEP ${e.si+1} OF ${e.def.steps.length}</div><b style="font-size:17px">${esc(e.def.title)}</b> <span class="sub">· ${esc(e.def.who||'')}${e.def.pts?' · '+Math.round(e.def.pts).toLocaleString()+' gold':''}</span>${stepHtml(e,on)}
+    (L.length?L.map(e=>{const on=e.id===tr,far=e.city!==G.S.city;return`<div class="actv" data-mid="${e.id}" style="border-color:${on?'var(--acc)':'var(--line)'};border-left:6px solid ${TYPES[k][2]}"><div class="lbl">${on?'➤ TRACKED · ':far?'WAITS IN '+esc(D.CITIES[e.city].n).toUpperCase()+' · ':'WAITING · '}STEP ${e.si+1} OF ${e.def.steps.length}</div><b style="font-size:17px">${esc(e.def.title)}</b> <span class="sub">· ${esc(e.def.who||'')}${e.def.pts?' · '+Math.round(e.def.pts*G.multOf()).toLocaleString()+' gold':''}</span>${stepHtml(e,on)}
       <div class="row">${on?'<button class="b p" data-go="1">Follow the arrow</button>':far?'':`<button class="b p" data-tr="${e.id}">➤ Track this</button>`}<button class="b r" data-ab="${e.id}">Abandon (tap twice)</button></div></div>`}).join(''):`<p class="sub" style="margin:0">${{quest:q&&!q.done?(q.route[q.ci]!==G.S.city?'The next part is in '+esc(D.CITIES[q.route[q.ci]].n)+'. Follow the purple arrow to travel there.':'Go to the purple light to get the next part.'):'No quest chosen yet.',gang:'Yellow speaking stones, envoys and gang strongholds have these.',shop:'Look for Help Wanted signs in shops.',folk:'Teal speaking stones and people with a “!” have these.'}[k]}</p>`)
     +(k==='quest'?'<div class="row" style="margin-top:6px"><button class="b" id="jQ">🜂 Quest book</button></div>':'')};
   const old=(G.S.log||[]).slice(0,8);
@@ -8666,8 +8678,8 @@ const H=G.HELP=[
 ['over',/GAME OVER/,'You ran out of lives.','Try again keeps your missions and half of this land\'s gold. Free a land to earn a life.'],
 ['questDone',/Quest complete/,'You finished all 25 parts. The reward is now in your vault.','Start a new quest to earn a different kind of reward.'],
 ['story',/Plot twist/,'What happened because of your mission.','It is a hint about the next mission in the chain.'],
-['jailLocker',/guard opens your locker|grab your sack/,'What you get back after the Watch held you, and what went missing.','Open the locker yourself during an escape and nothing goes missing.'],
-['thief',/wake up at the healers/,'Who knocked you out, who took what, and what you kept.','Catch the thief (the glove on the map) to get it all back. If you leave it, buy the things back at the pledge shop.'],
+['jailLocker',/guard opens your locker|grab your sack/,'What you get back after the Watch held you, and what went missing.','Something always goes missing. Open the locker yourself during an escape and you lose less.'],
+['thief',/wake up at the healers/,'Who knocked you out, who took what, and what you kept.','You have 5 minutes. The thief walks the streets like anyone else. Come close and the name shows: beat the thief and you get it all back. When the time is up, some of it turns up at the pledge shop and the rest is gone.'],
 ['road',/riders block the road/,'Three ways to get past two riders: fight, outrun or trick them.','The second clue you found says which trick works. A wrong trick only means a fight.'],
 ['workbench',/Workbench/,'Upgrades and paint for rides in your stable, with prices.','Buy running gear for races, armor for chases. Upgrades stay on that ride.'],
 ['decor',/(Hideout|Hideaway) exterior/,'Looks for the front of your hideout.','Just for show: make the place yours.'],
@@ -8776,7 +8788,7 @@ const LES=[
  {t:()=>`This box is the Watch. More stars, more watchmen. The bar shows how close the next star is.`,el:'#hWanted',tap:1},
  {t:()=>`Practice! One star. Ride out of sight until “LOSING THEM” runs out, or reach a paint shed.`,el:'#hWanted',target:()=>at(place(['paint']),'Paint shed'),in:m=>{G.heat=Math.max(G.heat,1.1);m.h=0},ok:m=>(m.h=m.h||G.heat>0)&&G.heat<=0},
  {t:()=>`If they catch you, you wake in jail and must sneak out. Your things are in the jail locker: open it on the way. Your ride goes to the pound.`,tap:1},
- {t:()=>`Knocked out? You lose a heart and a thief takes some things. You always keep one weapon. Catch the thief (🧤 on the map) to get it all back.`,el:'#hLives',tap:1},
+ {t:()=>`Knocked out? You lose a heart and a thief takes some things. You always keep one weapon. For 5 minutes the thief walks the streets: come close, the name shows, beat the thief and it is all yours again.`,el:'#hLives',tap:1},
  {t:()=>`Gangs watch you too. Open ☰, then Gangs.`,el:'#bMenu',ok:m=>open('gangs')},
  {t:()=>`Helping one gang angers its rival. High standing: cheap gear, safe streets. Low: ambushes. Choose friends, then close this.`,ok:m=>!open()}],
  end:'You know how to stay free and who to be friends with.'},
@@ -8834,7 +8846,7 @@ let seen=null;const _up=G.update;G.update=dt=>{_up(dt);if(G.S!==seen){seen=G.S;G
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: the five approved additions (2026-12-29).
+/* ===== Tales of the Ten Lands: five additions.
    1 a robbed purse sometimes holds a clan clue  2 townsfolk missions add 0.25 to the pay multiplier (24-payphones.js)
    3 a closing scene when every land is free  4 one colour + icon per mission type (d3-journal.js TYPES), here on the maps and
    the top line  5 a mission line in the Message Log opens the Journal at that mission. ===== */
@@ -9095,7 +9107,7 @@ let was=null,crowdT=0;const _u2=G.update;G.update=dt=>{_u2(dt);for(const p of G.
 const pr=$('prompt'),hit=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;let spot='';
 const box=id=>{const e=$(id);if(!e)return null;const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'?{l:r.left,r:r.right,t:r.top,b:r.bottom}:null};
 G.placePrompt=()=>{if(!pr||pr.style.display==='none'||!G.P[0])return;const p=G.P[0],vp=G.views()[0],s=p.room?{x:vp.w/2,y:vp.h/2}:G.onScreen(vp,p.ride||p.veh||p),W=innerWidth,H=innerHeight;pr.style.maxWidth=Math.min(W-16,420)+'px';const r=pr.getBoundingClientRect(),w=r.width,h=r.height,me={l:s.x-30,r:s.x+30,t:s.y-66,b:s.y+32};
-  const bar=Math.max(G.objB||0,G.hudB||0,G.coachB||0),stop=['tcStick','tcA','tcE','tcF','tcJ','tcV','sideBox','bWpn','tlToast','tlBanner'].map(box).filter(Boolean).concat([me,{l:0,r:W,t:0,b:bar}]);{const m=Math.min(86,W*.11,Math.max(40,H*.15));stop.push(G.mapTop()?{l:W-2*m-20,r:W,t:0,b:(G.hudB||0)+2*m+14}:{l:W-2*m-20,r:W,t:H-2*m-20,b:H})}
+  const bar=Math.max(G.objB||0,G.hudB||0,G.coachB||0,G.chipB||0),stop=['tcStick','tcA','tcE','tcF','tcJ','tcV','sideBox','thChip','bWpn','tlToast','tlBanner'].map(box).filter(Boolean).concat([me,{l:0,r:W,t:0,b:bar}]);{const m=Math.min(86,W*.11,Math.max(40,H*.15));stop.push(G.mapTop()?{l:W-2*m-20,r:W,t:0,b:(G.hudB||0)+2*m+14}:{l:W-2*m-20,r:W,t:H-2*m-20,b:H})}
   const X=[s.x-w/2,W/2-w/2,8,W-w-8].map(x=>Math.max(8,Math.min(W-w-8,x))),Y=[s.y+38,s.y-70-h,bar+6,s.y+84,H-h-8,H-h-112],L=[];for(const y of Y)for(const x of X)L.push([x,y]);
   const ok=q=>q&&q[1]>=0&&q[1]+h<=H&&!stop.some(b=>hit({l:q[0],r:q[0]+w,t:q[1],b:q[1]+h},b));const cur=spot&&spot.k===w+'x'+h&&ok(spot.q)?spot.q:null,q=cur||L.find(ok)||[X[0],s.y-70-h];spot={k:w+'x'+h,q};
   Object.assign(pr.style,{left:Math.round(q[0])+'px',top:Math.round(q[1])+'px',bottom:'auto',transform:'none',zIndex:9})};
@@ -9137,10 +9149,10 @@ const who=a=>a.boss&&D.GANGS[a.gang]?D.GANGS[a.gang].boss.replace(/^(The|the) /,
 const FREE={car:1,water:1,fall:1,shell:1};
 const _u=G.update;G.update=dt=>{for(const p of G.P)p.fb=Math.min(1,(p.fb==null?1:p.fb)+dt);_u(dt)};
 const _hp=G.hurtPlayer;G.hurtPlayer=(p,d,kind)=>{if(p.dead||p.inv>0)return _hp(p,d,kind);if(kind==='net'||kind==='dart')return _hp(p,d,kind);
-  let by=null;for(const s of G.shots)if(s.by==='e'&&s.src&&hyp(s.x-p.x,s.y-p.y)<24){by=s.src;break}if(!by)by=({car:'a ride going too fast',water:'cold water',fall:'a long fall',boom:'a big bang',shell:'the Siege Engine'})[kind]||null;if(by)p.hitBy=by;
+  let by=null;for(const s of G.shots)if(s.by==='e'&&s.src&&hyp(s.x-p.x,s.y-p.y)<24){by=s.src;break}if(!by)by=({car:G.hitName||'a ride going too fast',water:'cold water',fall:'a long fall',boom:'a big bang',shell:'the Siege Engine'})[kind]||null;if(by){p.hitBy=by;p.hitKind=kind}
   if(!FREE[kind]){const lim=DPS[G.fightLevel()],left=(p.fb==null?1:p.fb)*lim;if(left<=.2)return;d=Math.min(d,left);p.fb-=d/lim}return _hp(p,d,kind)};
 /* ---------- knocked out: who, and one tip ---------- */
-const tip=p=>{if(/ride going/.test(p.hitBy||''))return'Look both ways: rides on the road do not stop.';if(/water/.test(p.hitBy||''))return'Brake before the shore.';if(/Watch/.test(p.hitBy||''))return'Run and hide when you have stars, or buy a truce at a speaking stone.';
+const tip=p=>{if(p.hitKind==='car')return'Look both ways before you cross. By the side of the road you are safe.';if(/water/.test(p.hitBy||''))return'Brake before the shore.';if(/Watch/.test(p.hitBy||''))return'Run and hide when you have stars, or buy a truce at a speaking stone.';
   if(!(p.armor0>0)&&!p.hadVest)return'Wear a '+D.WEAP.armor.n+' from the Armory. It soaks up most of each hit.';if(!G.owned(p).some(k=>k!=='fist'&&!D.WEAP[k].melee))return'Buy something that hits from far away at the Armory.';return'Step behind a house: they must come round one by one.'};
 const _st=G.stepPlayer;G.stepPlayer=(p,dt)=>{if(!p.dead&&p.armor>0){p.armor0=8;p.hadVest=1}else if(p.armor0>0&&!p.dead)p.armor0-=dt;return _st(p,dt)};
 const _rsp=G.respawn;G.respawn=p=>{const r=_rsp(p);if(!p.dead)p.hadVest=0;return r};
@@ -9357,8 +9369,8 @@ const _xr=G.exitRoom;G.exitRoom=p=>{const r=_xr(p);if(!p.room&&held.length){cons
 /* ---------- a door beats a ride parked in front of it ---------- */
 G.doorFirst=p=>{if(!p||p.veh||p.room||G.vehs.some(v=>v.mark&&hyp(v.x-p.x,v.y-p.y)<60))return null;let b=null,bd=1e9;for(const pl of G.places||[]){if(!['garage','news','pizza','hospital','police','depot'].includes(pl.k))continue;const d=hyp(p.x-pl.door.x,p.y-pl.door.y);if(d<bd){bd=d;b=pl}}if(!b)return null;
   return bd<46||bd<78&&G.vehs.some(v=>v.ai==='park'&&!v.wreck&&hyp(v.x-b.door.x,v.y-b.door.y)<62)?b:null};
-const _tu=G.tryUse;G.tryUse=p=>{const d=G.doorFirst(p);if(d){G.enterRoom(p,d);return}return _tu(p)};
-const _hud=ui.hud;ui.hud=()=>{const p=G.P[0],pr=$('prompt');_hud();if(!pr||!p)return;const d=G.doorFirst(p);if(d&&/ (steal|take|board|get on) /.test(pr._t||'')){const t='<b>'+(G.touchUI?'✋':'E')+'</b> enter '+G.fantasyText(d.label.toLowerCase());pr._t=t;pr.innerHTML=t}
+const _tu=G.tryUse;G.tryUse=p=>{const d=G.may('door')&&G.doorFirst(p);if(d){G.enterRoom(p,d);return}return _tu(p)};
+const _hud=ui.hud;ui.hud=()=>{const p=G.P[0],pr=$('prompt');_hud();if(!pr||!p)return;const d=G.doorFirst(p);if(d&&/ (steal|take|board|get on) /.test(pr._t||'')){const t='<b>'+(G.touchUI?'✋':'E')+'</b> enter '+G.fantasyText(d.label.toLowerCase());pr._k='door';pr._t=t;pr.innerHTML=t}
   if(/ rob /.test(pr._t||'')&&G.inDanger()){pr._t='';pr.innerHTML='';pr.style.display='none'}};
 /* ---------- why the pay bonus changed ---------- */
 let was2=0;const _up=G.update;G.update=dt=>{_up(dt);const on=G.ev&&G.ev.double>0;if(was2&&!on&&G.mode==='play')G.msg('Double Gold is over. Rewards are back to your own pay bonus, x'+G.multOf(),'#ffd60a',3.5);was2=on};
@@ -9371,7 +9383,7 @@ const css=document.createElement('style');css.textContent=`#mcard .bhead{padding
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: three things the user picked after the second fresh review.
+/* ===== Tales of the Ten Lands: three things that help from the first mission on.
    A light aim help: a shot bends a little toward the nearest enemy in front of you. More on touch, less with keys and mouse.
      It never turns you, never holds on to anyone, and leaves townsfolk and the Watch out. Settings can turn it off.
    B every clan mission card shows the exact change in standing, and warns in plain words when a clan will attack on sight.
@@ -9386,7 +9398,7 @@ const LAW={cop:1,swat:1,army:1};
 G.aimOn=()=>G.set.aim!==0;
 G.aimFoe=(p,k)=>{let b=null,bd=k.reach;const see=(a,c)=>{const d=hyp(a.x-p.x,a.y-p.y);if(d>=bd||d<2)return;if(Math.abs(angD(p.ang,Math.atan2(a.y-p.y,a.x-p.x)))>c||!G.los(p,a))return;bd=d;b=a};
   for(const a of G.actors)if(!a.dead&&!LAW[a.role]&&a.role!=='war'&&!a.copy&&(!(a.guard>0)||a.split)&&(a.aggro||a.role==='target'||a.role==='ambush'||a.role==='rampage'))see(a,k.cone);
-  for(const q of G.crit)if(q.gang&&q.fight>0)see(q,k.cone);return b};
+  for(const q of G.crit)if(q.gang&&q.fight>0||q.thief&&q.on)see(q,k.cone);return b};
 const _f=G.fire;G.fire=(p,dt)=>{const W=D.WEAP[p.cur]||{};if(!G.aimOn()||p.veh||p.cd>0||W.throw&&p.cur==='spikes')return _f(p,dt);const k=p.id===0&&G.touchUI&&!G.two?AIM.touch:AIM.keys,t=G.aimFoe(p,k);if(!t)return _f(p,dt);
   const a0=p.ang;p.ang=a0+angD(a0,Math.atan2(t.y-p.y,t.x-p.x))*k.bend;const a1=p.ang;try{_f(p,dt)}finally{if(p.ang===a1)p.ang=a0}};
 const _st=ui.settings;ui.settings=()=>{_st();const row=[...document.querySelectorAll('#mcard label.set')].find(l=>/Difficulty/.test(l.textContent));if(!row||$('sAim'))return;const l=document.createElement('label');l.className='set';l.innerHTML='<span>🎯 Aim help<br><small class="sub">Shots bend a little toward the nearest enemy in front of you</small></span> <input type="checkbox" id="sAim"'+(G.aimOn()?' checked':'')+'>';row.after(l);$('sAim').onchange=e=>{G.set.aim=e.target.checked?1:0;G.saveSettings()}};
@@ -9552,23 +9564,27 @@ G.objInfo=p=>{p=p||G.P[0];if(!p)return _oi(p);if(side&&!(G.prepTrip&&G.prepTrip(
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: what you lose (the user's pick, 30 December).
-   KNOCKED OUT  A named thief goes through your pockets while you sleep. A short card says who took what. You always keep one weapon
-     that works, with enough shots, and everything in your satchel. The thief stands on the map: catch him and it all comes back.
-     Leave him be for WAIT seconds (or leave the land) and the things turn up at the pledge shop, cheap. One thief at a time: a second
-     knock-out only fills his bag a little more, and none at all while you are after him.
+/* ===== Tales of the Ten Lands: what you lose.
+   KNOCKED OUT  A named thief goes through your pockets while you sleep. A short card says who, what, and that you have 5 minutes. You
+     always keep one weapon that works, with enough shots, and everything in your satchel.
+     The thief walks the streets like anyone else, somewhere on your way: nothing on the map, no arrow. Come within NEAR steps with him in
+     view and a marker shows his name. Beat him (some run, some fight) and it all comes back. A small chip shows the time left: WAIT
+     seconds of play; it stands still in menus, indoors, in jail and while you try a chief again.
+     Time up (or you leave the land): some of the things turn up at the pledge shop, the rest is gone. The draw hangs on t.seed, so
+     loading a save cannot change it. Knocked out again before that: the first thief is gone for good with his loot.
    ARRESTED  Your things go into the jail locker. You get them back when you leave, less one or two small things that have "gone
-     missing". Take them out of the locker yourself during an escape and you have everything.
-   RETRY on a chief starts close to the fight, healthy, with what you kept and a new gambeson if you wore one. The thief waits.
-   FLOOR gold is never touched. Saved as G.S.thief and G.S.jail.lock; old saves simply have none. ===== */
+     missing". Open the locker yourself during an escape and only one thing is missing, but something always is.
+   RETRY on a chief starts close to the fight, healthy, with what you kept and a new gambeson if you wore one.
+   FLOOR gold is never touched. Saved as G.S.thief and G.S.jail.lock. Thieves in older saves carry on under the new rules. ===== */
 (()=>{
 const G=window.G,TC=G.TC,D=G.D,ui=G.ui,{hyp}=G,$=id=>document.getElementById(id),R=Math.random,pick=a=>a[Math.floor(R()*a.length)],fmt=n=>Math.round(n||0).toLocaleString();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const C=G.LOSS={FLOOR:800,PART:.25,AGAIN:.1,MOST:5000,WAIT:300,RUN:112,BREATH:5,REST:3};
+const C=G.LOSS={FLOOR:800,PART:.25,MOST:5000,WAIT:300,RUN:112,BREATH:4,REST:4,NEAR:210,LOSE:430,HITS:[2,4],HURT:6};
 const THIEVES=[['Pell Quickfingers','he'],['Wat Lightpurse','he'],['Nan Nimblethumb','she'],['Odo the Magpie','he'],['Hob Softstep','he'],['Till Loosepocket','she'],['Sib the Sparrow','she'],['Cuthwin Longsleeve','he'],['Mab Mousefoot','she'],['Jory Halfpenny','he']];G.THIEVES=THIEVES;
 const TOOL={spikes:1,smoke:1,emp:1,net:1,taser:1,gum:1,grenade:1};/* handy, but not something to win a fight with alone */
 const W=k=>D.WEAP[k]||{},T=()=>G.S&&G.S.thief,him=t=>t.she?'her':'him',he=t=>t.she?'she':'he',He=t=>t.she?'She':'He',his=t=>t.she?'her':'his';
-const listOf=b=>{const L=Object.keys(b.w||{}).filter(k=>W(k).n).map(k=>W(k).n+(W(k).melee?'':' ('+b.w[k]+' shots)'));if(b.armor>0)L.push(D.WEAP.armor.n);if(b.gold>0)L.push(fmt(b.gold)+' gold');return L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||''};
+const nm=k=>String(W(k).n||k).replace(/^The /,'');/* 'your The Persuader' reads wrong */
+const listOf=b=>{const L=Object.keys(b.w||{}).filter(k=>W(k).n).map(k=>nm(k)+(W(k).melee?'':' ('+b.w[k]+' shots)'));if(b.armor>0)L.push(D.WEAP.armor.n);if(b.gold>0)L.push(fmt(b.gold)+' gold');return L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||''};
 const empty=b=>!b||!Object.keys(b.w||{}).length&&!(b.gold>0)&&!(b.armor>0);
 /* the one weapon you keep: the one in your hand if it can win a fight, or your best */
 const keepOf=(w,cur)=>{const far=Object.keys(w).filter(k=>k!=='fist'&&w[k]>0&&!W(k).melee&&!TOOL[k]&&W(k).dmg>0),near=Object.keys(w).filter(k=>k!=='fist'&&w[k]>0&&W(k).melee);
@@ -9577,72 +9593,102 @@ const enough=(k,n)=>W(k).melee?1:Math.max(n||0,Math.ceil((W(k).ammo||10)*.6));
 const give=(p,b)=>{for(const k in b.w||{})p.w[k]=W(k).melee?1:(p.w[k]||0)+b.w[k];if(b.armor>0)p.armor=Math.max(p.armor||0,b.armor);if(b.gold>0)G.S.cash+=b.gold};
 /* ---------- the knock-out ---------- */
 let ko=null;G.lastLoss=()=>ko;
-const _die=G.die;G.die=(p,k)=>{if(p&&p.id===0&&!p.dead)ko={w:Object.assign({},p.w),cur:p.cur,vest:p.hadVest||p.armor>0?1:0,x:p.x,y:p.y,after:!!(G.side&&G.side()&&G.side().thief),fight:G.mission&&G.mission.at?{x:G.mission.at.x,y:G.mission.at.y}:null};return _die(p,k)};
+/* what lies at the pledge shop: the thief's own bag once his time is up, or an older bag while a new thief is about */
+const shopBag=()=>{const t=T();return t?t.shop?t:t.prev||null:null};
+const _die=G.die;G.die=(p,k)=>{if(p&&p.id===0&&!p.dead)ko={w:Object.assign({},p.w),cur:p.cur,vest:p.hadVest||p.armor>0?1:0,x:p.x,y:p.y,fight:G.mission&&G.mission.at?{x:G.mission.at.x,y:G.mission.at.y}:null};return _die(p,k)};
 const _rs=G.respawn;G.respawn=p=>{const r=_rs(p);if(p.dead||p.id!==0||!ko)return r;const w=ko.w,k=keepOf(w,ko.cur);p.w={fist:1};
   if(k){p.w[k]=enough(k,w[k]);p.cur=k}else{p.w.bat=1;p.cur='bat'}ko.kept=k;ko.club=!k;
-  const t=T(),near=t&&!t.shop&&t.city===G.S.city&&(ko.after||hyp(t.x-ko.x,t.y-ko.y)<700);
-  if(G.two||near){/* knocked out on the chase: nothing more is taken */for(const q in w)if(q!==k)p.w[q]=w[q];if(ko.vest)p.armor=40;ko.calm=!G.two;ko.took=null;return r}
+  if(G.two){for(const q in w)if(q!==k)p.w[q]=w[q];if(ko.vest)p.armor=40;ko.took=null;return r}
+  const t=T(),prev=shopBag();if(t&&!t.shop){ko.lost=t.n;leave()}
   const took={w:{},gold:0,armor:ko.vest?60:0};for(const q in w)if(q!==k&&q!=='fist'&&w[q]>0&&W(q).n)took.w[q]=w[q];
-  const free=G.S.cash-C.FLOOR;took.gold=free>=200?Math.min(C.MOST,Math.round(free*(t?C.AGAIN:C.PART)/10)*10):0;
-  if(empty(took)){ko.took=null;return r}
-  G.S.cash-=took.gold;let h=t;if(!h||h.shop){const old=h;const n=pick(THIEVES.filter(q=>!old||q[0]!==old.n));h=G.S.thief={n:n[0],she:n[1]==='she'?1:0,w:{},gold:0,armor:0};if(old){/* what still lies at the pledge shop goes along */for(const q in old.w)h.w[q]=old.w[q];h.gold=old.gold;h.armor=old.armor}}
-  for(const q in took.w)h.w[q]=(W(q).melee?0:h.w[q]||0)+took.w[q];h.gold+=took.gold;h.armor=Math.max(h.armor,took.armor);h.t=0;h.city=G.S.city;h.shop=0;let s=null;/* a place you can walk to */{const f=G.field(p.x,p.y),TS=TC.TS;for(let i=0;i<60&&!s;i++){const w=G.walkSpot(p.x,p.y,420,760);if(f[Math.floor(w.y/TS)*TC.N+Math.floor(w.x/TS)]>=0&&hyp(w.x-p.x,w.y-p.y)<900)s=w}s=s||G.walkSpot(p.x,p.y,420,760)}h.x=Math.round(s.x);h.y=Math.round(s.y);
-  ko.took=took;ko.by=h.n;sync();if(G.set.autosave)G.save(true);return r};
+  const free=G.S.cash-C.FLOOR;took.gold=free>=200?Math.min(C.MOST,Math.round(free*C.PART/10)*10):0;
+  if(empty(took)){ko.took=null;G.S.thief=prev;sync();if(G.set.autosave)G.save(true);return r}
+  G.S.cash-=took.gold;const n=pick(THIEVES.filter(q=>!t||q[0]!==t.n)),h=G.S.thief={n:n[0],she:n[1]==='she'?1:0,w:took.w,gold:took.gold,armor:took.armor,t:0,city:G.S.city,shop:0,seed:Math.floor(R()*1e9)};if(prev)h.prev=prev;place(h,p,ko);
+  ko.took=took;ko.by=h.n;sync();if(ko.lost)setTimeout(()=>G.msg(ko.lost+' got clean away with the first lot. That is gone for good.','#ffb08a',5),0);if(G.set.autosave)G.save(true);return r};
+/* somewhere you may well pass: between the healers and where you fell, or on the way to where the arrow leads. Never in view */
+const place=(h,p,k)=>{const f=G.field(p.x,p.y),TS=TC.TS,at=[];let g=null;try{g=G.gpsTarget()}catch(e){}
+  const on=o=>{const d=hyp(o.x-p.x,o.y-p.y);if(d<520)return;const q=Math.min(.62,900/d);at.push({x:p.x+(o.x-p.x)*q,y:p.y+(o.y-p.y)*q})};if(k)on(k);if(g)on(g);
+  let s=null;for(let i=0;i<90&&!s;i++){const c=at.length&&i<60?at[i%at.length]:null,w=c?G.walkSpot(c.x,c.y,0,260):G.walkSpot(p.x,p.y,430,850);if(f[Math.floor(w.y/TS)*TC.N+Math.floor(w.x/TS)]>=0&&hyp(w.x-p.x,w.y-p.y)>380&&!inView(w))s=w}
+  s=s||G.walkSpot(p.x,p.y,430,850);h.x=Math.round(s.x);h.y=Math.round(s.y)};
 /* the words for a card */
-G.lossHtml=()=>{if(!ko||ko.told)return'';ko.told=1;const t=T(),have=ko.club?'Somebody kind left an oak club by your bed.':'You kept your '+esc(W(ko.kept).n)+(W(ko.kept).melee?'':', with '+G.P[0].w[ko.kept]+' shots')+'.';
-  if(!ko.calm&&ko.took&&!t)return`<p class="lossC">${have} You already have the rest back.</p>`;/* caught or bought back before the card came */if(ko.calm)return`<p class="lossC">Nobody took a thing this time. ${have}</p>`;if(!ko.took)return`<p class="lossC">Nobody found anything worth stealing. ${have}</p>`;
-  return`<p class="lossC">🧤 <b>${esc(ko.by)}</b> has your ${esc(listOf(ko.took))}. ${have} The glove on the map shows where ${he(t)} is: catch ${him(t)} and you get it all back.</p>`};
-const lossCard=()=>{if(!ko||ko.told||G.retryDue)return;if(ko.took&&!T()){ko.told=1;return}const h=G.lossHtml(),t=T();ui.dismissable=1;ui.open(`<h2>You wake up at the healers</h2><p class="sub">${esc(G.lastKO?'Knocked out by '+G.lastKO.by+'. Tip: '+G.lastKO.tip:'')}</p>${h}<div class="row">${t&&!t.shop?`<button class="b p" id="lsGo">🧤 Catch ${him(t)}</button>`:''}<button class="b" id="lsOk">${t&&!t.shop?'Later':'OK'}</button></div>`);
-  if($('lsGo'))$('lsGo').onclick=e=>{e.stopPropagation();ui.close();chase(1)};$('lsOk').onclick=e=>{e.stopPropagation();ui.close()}};
-/* ---------- the thief ---------- */
-let q=null,wind=0,rest=0,askT=20;
-const caught=how=>{const t=T(),p=G.P[0];if(!t)return;give(p,t);const what=listOf(t);G.S.thief=null;const i=q?G.crit.indexOf(q):-1;if(i>=0){q.thief=0;q.spd=40;q.pt=0;q.goto=null;q.keep=0}q=null;G.sfx.good&&G.sfx.good();G.big('GOT '+(t.she?'HER':'HIM')+'!',t.n+' gives it all back: '+what+'.','#9be07a',4.5);G.text(p,'"Fine, fine!"','#f3e2b0');sync();if(G.set.autosave)G.save(true)};
-const chase=yes=>{const t=T();if(!t||t.shop||t.city!==G.S.city||!G.sideOffer)return;G.sideOffer({thief:1,ic:'🧤',n:t.n,ask:t.n+' still has your things. Catch '+him(t)+'?',yes:'Catch '+him(t),head:'THIEF',col:'#ffa04d',txt:()=>rest>0?t.n+' is out of breath. Grab '+him(t)+' now!':'Catch '+t.n+': run into '+him(t),at:()=>T()===t&&!t.shop?q&&G.crit.includes(q)?q:{x:t.x,y:t.y}:null,over:()=>T()!==t||!!t.shop,end:()=>''},yes)};G.chaseThief=chase;
-const toShop=why=>{const t=T();if(!t||t.shop)return;t.shop=1;if(q){const i=G.crit.indexOf(q);if(i>=0)G.crit.splice(i,1);q=null}sync();G.msg(why+' Your things are at '+shopName()+' now: buy them back cheaply.','#ffd8a8',5)};
-const _kp=G.killPed;G.killPed=(o,by,...a)=>{if(o&&o.thief&&T()&&!T().shop){if(by&&by[0]==='p')caught();return}return _kp(o,by,...a)};
-const step=dt=>{const t=T(),p=G.P[0];if(!t){q=null;return}if(t.shop||!p||G.two)return;if(t.city!==G.S.city){toShop(t.n+' stayed behind.');return}
-  const on=!!(G.side&&G.side()&&G.side().thief);if(!on&&!G.mission)t.t+=dt;if(t.t>C.WAIT){toShop(t.n+' got bored of carrying it.');return}
-  const d=hyp(p.x-t.x,p.y-t.y);if(d>1000){if(q){const i=G.crit.indexOf(q);if(i>=0)G.crit.splice(i,1);q=null}return}
-  if(q&&q.who!==t){const i=G.crit.indexOf(q);if(i>=0)G.crit.splice(i,1);q=null}
-  if(!q||!G.crit.includes(q)){q=G.mkCiv(t.x,t.y,{thief:1,who:t,keep:1,spd:0,shirt:'#5a3d7a',hair:'#b5651d'});q.slow=0;q.emo='';wind=C.BREATH;rest=0}
-  q.panic=0;q.spd=0;q.goto={x:q.x,y:q.y};q.pt=1e9;if(p.dead||p.room||p.cut||p.ride)return;
-  if(d<24&&!p.veh){caught();return}
-  if(rest>0){rest-=dt;if(Math.random()<dt*2)G.text(q,'*puff*','#fff');if(rest<=0)wind=C.BREATH;return}
-  if(d>190||!on&&d>90){wind=Math.min(C.BREATH,wind+dt*.5);return}
-  wind-=dt;if(wind<=0){rest=C.REST;return}
-  /* away from you, round corners */const a0=Math.atan2(q.y-p.y,q.x-p.x);let b=null,bs=-1e9;for(let i=0;i<12;i++){const a=a0+i*Math.PI/6,x=q.x+Math.cos(a)*26,y=q.y+Math.sin(a)*26;if(G.solid(x,y,'foot')||G.solid(q.x+Math.cos(a)*12,q.y+Math.sin(a)*12,'foot')||x<60||y<60||x>TC.W-60||y>TC.W-60)continue;const s=Math.cos(a-a0)+(q.ta!=null?.5*Math.cos(a-q.ta):0);if(s>bs){bs=s;b=a}}
-  if(b!=null){q.ta=b;q.x+=Math.cos(b)*C.RUN*dt;q.y+=Math.sin(b)*C.RUN*dt;q.tx=Math.floor(q.x/TC.TS);q.ty=Math.floor(q.y/TC.TS);q.goto={x:q.x,y:q.y};t.x=Math.round(q.x);t.y=Math.round(q.y)}};
+G.lossHtml=()=>{if(!ko||ko.told)return'';ko.told=1;const t=T(),have=ko.club?'Somebody kind left an oak club by your bed.':'You kept your '+esc(nm(ko.kept))+(W(ko.kept).melee?'':', with '+G.P[0].w[ko.kept]+' shots')+'.',last=G.S.lives<=0?'<p class="lossC" style="border-color:#ff6b5a"><b>♥ You have no hearts left. The next knock-out ends this run.</b></p>':'';
+  if(ko.took&&(!t||t.shop))return`<p class="lossC">${have}</p>${last}`;if(!ko.took)return`<p class="lossC">${G.two?'Nobody took a thing this time.':'Nobody found anything worth stealing.'} ${have}</p>${last}`;
+  return`<p class="lossC">🧤 <b>${esc(ko.by)}</b> has your ${esc(listOf(ko.took))}. You have <b>5 minutes</b> to find ${him(t)} and take it back.</p><p class="lossC">${have}</p>${last}`};
+const lossCard=()=>{if(!ko||ko.told||G.retryDue)return;const h=G.lossHtml();ui.dismissable=1;ui.open(`<h2>You wake up at the healers</h2><p class="sub">${esc(G.lastKO?'Knocked out by '+G.lastKO.by+'. Tip: '+G.lastKO.tip:'')}</p>${h}<div class="row"><button class="b p" id="lsOk">OK</button></div>`);$('lsOk').onclick=e=>{e.stopPropagation();ui.close()}};
+/* ---------- the thief in the street ---------- */
+let q=null,wind=0,rest=0,farT=0,sayT=0,cd=0;
+const leave=()=>{const i=q?G.crit.indexOf(q):-1;if(i>=0)G.crit.splice(i,1);q=null},inView=o=>G.views().some(vp=>{if(vp.p.room||vp.p.cut)return false;const s=G.onScreen(vp,o);return s.x>vp.x+8&&s.x<vp.x+vp.w-8&&s.y>vp.y+Math.max(0,G.hudB||0)&&s.y<vp.y+vp.h-8});
+G.thiefOn=()=>q&&q.on&&G.crit.includes(q)?q:null;
+const fights=t=>t.f!=null?t.f:t.f=(t.seed!=null?t.seed:t.n.length+(t.gold||0))%2;
+const beaten=()=>{const t=T(),p=G.P[0];if(!t)return;give(p,t);const what=listOf(t);G.S.thief=t.prev||null;if(q){q.on=0;q.thief=0;q.spd=40;q.pt=0;q.goto=null;q.keep=0;q.tough=0}q=null;G.sfx.good&&G.sfx.good();G.big('GOT '+(t.she?'HER':'HIM')+'!',t.n+' gives it all back: '+what+'.','#9be07a',4.5);G.text(p,'"Fine, fine!"','#f3e2b0');sync();if(G.set.autosave)G.save(true)};
+/* a blow, a shot, a net or a ride: each counts, but not many in one moment */
+const hit=(n,ang)=>{const t=T();if(!q||!q.on||!t||cd>0)return;cd=.16;q.hp-=n;q.stun=.55;G.sfx.punch&&G.sfx.punch();G.text(q,q.hp>0?pick(['OOF!','OW!','HEY!']):'ENOUGH!','#ffd60a');if(ang!=null){const x=q.x+Math.cos(ang)*9,y=q.y+Math.sin(ang)*9;if(!G.solid(x,y,'foot')){q.x=x;q.y=y}}if(q.hp<=0)beaten()};G.hitThief=hit;
+const _kp=G.killPed;G.killPed=(o,by,kind,a)=>{if(o&&o.thief){if(o===q&&by&&by[0]==='p')hit(kind==='car'||kind==='boom'?2:1,a);return}return _kp(o,by,kind,a)};
+const _dz=G.daze;if(_dz)G.daze=(o,s,fx,by)=>{if(o&&o.thief){if(o===q&&by){hit(2);if(q)q.stun=2}return}return _dz(o,s,fx,by)};
+/* a swing with bare hands or a club: at the thief first, when he is right in front of you */
+const _fi=G.fire;G.fire=(p,dt)=>{const o=G.thiefOn();if(o&&p.id===0&&!p.veh&&(p.cur==='fist'||W(p.cur).melee)&&hyp(o.x-p.x,o.y-p.y)<40){if(p.cd>0)return;const a=Math.atan2(o.y-p.y,o.x-p.x);if(Math.abs(G.angD(p.ang,a))<1.25){p.cd=p.cur==='fist'?.38:Math.max(.38,W(p.cur).rate||0);p.punchT=.22;p.side=-(p.side||1);hit(p.cur==='fist'?1:2,a);return}}return _fi(p,dt)};
+const _rb=G.rob;if(_rb)G.rob=p=>{p=p||G.P[0];const o=G.thiefOn();if(o&&p&&!p.veh&&hyp(o.x-p.x,o.y-p.y)<44){hit(1);return}return _rb(p)};
+const toShop=()=>{const t=T();if(!t||t.shop)return;leave();const rnd=TC.rng(t.seed!=null?t.seed:t.n.length*977+(t.gold||0)),L=Object.keys(t.w||{}).filter(k=>W(k).n).map(k=>({k,s:listOf({w:{[k]:t.w[k]}})}));if(t.armor>0)L.push({k:'*vest',s:D.WEAP.armor.n});if(t.gold>0)L.push({k:'*gold',s:fmt(t.gold)+' gold'});
+  let keep=L.filter(()=>rnd()<.5);if(!keep.length&&L.length>1)keep=[L[Math.floor(rnd()*L.length)]];const has=k=>keep.some(x=>x.k===k),half=Math.floor((t.gold||0)/2),b={n:t.n,she:t.she,w:{},gold:has('*gold')?half:0,armor:has('*vest')?t.armor:0,shop:1,cut:1,city:t.city,lost:L.filter(x=>!keep.includes(x)).map(x=>x.s)};
+  for(const k in t.w)if(has(k))b.w[k]=t.w[k];if(b.gold)b.lost.push(fmt(t.gold-half)+' gold');const o=t.prev;if(o){for(const k in o.w||{})b.w[k]=(W(k).melee?0:b.w[k]||0)+o.w[k];b.gold+=o.cut?o.gold||0:Math.round((o.gold||0)/2);b.armor=Math.max(b.armor,o.armor||0);b.lost=b.lost.concat(o.lost||[]).slice(-6)}
+  const got=keep.map(x=>x.k==='*gold'?fmt(half)+' gold':x.s);G.S.thief=empty(b)?null:b;sync();G.msg(t.n+' got away. '+(got.length?'Some of it has turned up at '+shopName()+': '+and(got)+'. The rest is gone for good.':'Your things are gone for good.'),'#ffd8a8',6);if(G.set.autosave)G.save(true)};
+const and=L=>L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||'';
+/* the clock stands still: indoors, in jail, on the ground, and while a chief fight or its Retry is on */
+const held=p=>!!(p.room||p.dead||p.cut||G.retryDue||G.chiefOn&&G.chiefOn()||G.mission&&G.mission.again&&G.mission.at&&hyp(G.mission.at.x-p.x,G.mission.at.y-p.y)<900);
+const walkTo=(a,sp,dt)=>{const x=q.x+Math.cos(a)*sp*dt,y=q.y+Math.sin(a)*sp*dt;if(G.solid(x,y,'foot')||G.solid(x+Math.cos(a)*7,y+Math.sin(a)*7,'foot'))return false;q.x=x;q.y=y;q.ang=a;return true};
+const step=dt=>{const t=T(),p=G.P[0];if(!t||t.shop){if(q)leave();return}if(!p||G.two)return;if(t.city!==G.S.city){toShop();return}
+  if(q&&q.who!==t)leave();if(held(p))return;t.t=(t.t||0)+dt;if(t.t>=C.WAIT){toShop();return}cd-=dt;sayT-=dt;
+  const d=hyp(p.x-t.x,p.y-t.y);if(d>1000){if(q)leave();/* far off: he drifts to where you are going */farT+=dt;if(farT>30&&d>1300){farT=0;place(t,p,null)}return}farT=0;
+  if(!q||!G.crit.includes(q)){q=G.mkCiv(t.x,t.y,{thief:1,who:t,keep:1,spd:0});q.slow=0;q.emo='';q.hp=C.HITS[fights(t)];q.home={x:t.x,y:t.y};wind=C.BREATH;rest=0}
+  q.panic=0;q.run=0;q.spd=0;q.pt=1e9;q.call=0;const see=inView(q),was=q.on;
+  if(!q.on){if(d<C.NEAR&&see)q.on=1}else{q.out=see?0:(q.out||0)+dt;if(d>C.LOSE||q.out>4){q.on=0;q.out=0}}
+  if(q.on&&!was){q.say='';G.tone&&G.tone('triangle',880,0,.12,.05);if(sayT<=0){sayT=20;G.msg('There is '+t.n+', with your things! '+(fights(t)?He(t)+' puts up '+his(t)+' fists.':'Quick, before '+he(t)+' runs!'),'#ffa04d',3.5)}}
+  if(q.stun>0){q.stun-=dt}
+  else if(!q.on){/* a stroll, like anyone */if(q.rest>0)q.rest-=dt;else{if(!q.wp||hyp(q.wp.x-q.x,q.wp.y-q.y)<8||q.wt>14){q.wp=null;q.wt=0;for(let i=0;i<10&&!q.wp;i++){const w=G.walkSpot(q.home.x,q.home.y,0,230);if(hyp(w.x-q.x,w.y-q.y)>50&&G.los(q,w))q.wp=w}if(!q.wp||R()<.25)q.rest=1+R()*2}
+      if(q.wp){q.wt=(q.wt||0)+dt;if(!walkTo(Math.atan2(q.wp.y-q.y,q.wp.x-q.x),36,dt))q.wp=null}}}
+  else if(fights(t)){/* he squares up: slow fists, easy to beat with whatever you kept */const a=Math.atan2(p.y-q.y,p.x-q.x);q.pcd=(q.pcd==null?.8:q.pcd)-dt;q.ang=a;if(p.veh){if(d<120)walkTo(a+Math.PI,60,dt)}else if(d>21)walkTo(a,74,dt);else if(q.pcd<=0){q.pcd=1.15;q.swing=.2;p.hitBy=t.n;G.hurtPlayer(p,C.HURT,'fist');G.sfx.punch&&G.sfx.punch()}}
+  else if(rest>0){rest-=dt;if(R()<dt*2)G.text(q,'*puff*','#fff');if(rest<=0)wind=C.BREATH}
+  else if(d<200){wind-=dt;if(wind<=0)rest=C.REST;else{/* away from you, round corners */const a0=Math.atan2(q.y-p.y,q.x-p.x);let b=null,bs=-1e9;for(let i=0;i<12;i++){const a=a0+i*Math.PI/6,x=q.x+Math.cos(a)*26,y=q.y+Math.sin(a)*26;if(G.solid(x,y,'foot')||G.solid(q.x+Math.cos(a)*12,q.y+Math.sin(a)*12,'foot')||x<60||y<60||x>TC.W-60||y>TC.W-60)continue;const s=Math.cos(a-a0)+(q.ta!=null?.5*Math.cos(a-q.ta):0);if(s>bs){bs=s;b=a}}if(b!=null){q.ta=b;q.ang=b;q.x+=Math.cos(b)*C.RUN*dt;q.y+=Math.sin(b)*C.RUN*dt;q.home={x:q.x,y:q.y};q.wp=null}}}
+  else wind=Math.min(C.BREATH,wind+dt*.5);
+  if(!q)return;q.tx=Math.floor(q.x/TC.TS);q.ty=Math.floor(q.y/TC.TS);q.goto={x:q.x,y:q.y};t.x=Math.round(q.x);t.y=Math.round(q.y)};
 const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play'||!G.S)return;step(dt);
-  if(ko&&ko.kept!==undefined&&!ko.told&&!ko.asked&&!G.retryDue&&!G.P[0].dead){ko.asked=1;G.autoBox(()=>G.whenCalm(lossCard,'loss'))}
-  const t=T();if(t&&!t.shop&&!G.mission&&!G.job&&!G.act&&!G.retryDue&&(!ko||ko.told)&&!ui.isOpen()&&!(G.side&&G.side())&&!(G.sideOfferNow&&G.sideOfferNow())&&!G.P[0].room&&!G.inDanger()){askT-=dt;if(askT<=0){askT=100;chase(0)}}};
-const _dd=G.drawDecor;G.drawDecor=(c,t,n)=>{_dd&&_dd(c,t,n);if(!q||!T()||T().shop)return;c.save();c.translate(q.x,q.y);const cam=G.P[0]&&G.P[0].cam;c.strokeStyle='#ffa04d';c.lineWidth=3;c.beginPath();c.arc(0,0,17+Math.sin(t*6)*2,0,7);c.stroke();if(cam)c.rotate(-cam.rot);c.font='18px sans-serif';c.textAlign='center';c.fillText('🧤',0,-22);c.restore()};
-const spot=()=>{const t=T();return t&&!t.shop&&t.city===G.S.city?t:null};
-const _mi=G.mapIcons;G.mapIcons=()=>{const L=_mi(),t=spot();if(t)L.push({cat:'story',x:t.x,y:t.y,ic:'🧤',label:t.n,desc:'Has your '+listOf(t)+'. Catch '+him(t)+' to get it all back.',imp:1,col:'#ffa04d'});return L};
-const _mx=G.miniExtra;G.miniExtra=(c,dot,t,sc,p)=>{_mx&&_mx(c,dot,t,sc,p);const s=spot();if(s)dot(s,'#ffa04d',5)};
+  if(ko&&ko.kept!==undefined&&!ko.told&&!ko.asked&&!G.retryDue&&!G.P[0].dead){ko.asked=1;G.autoBox(()=>G.whenCalm(lossCard,'loss'))}};
+/* the marker: his name over his head, only while he is near and in view */
+const _dd=G.drawDecor;G.drawDecor=(c,t,n)=>{_dd&&_dd(c,t,n);const o=G.thiefOn(),th=T();if(!o||!th)return;c.save();c.translate(o.x,o.y);const cam=G.P[0]&&G.P[0].cam;c.strokeStyle='#ffa04d';c.lineWidth=3;c.beginPath();c.arc(0,0,17+Math.sin(t*6)*2,0,7);c.stroke();if(cam)c.rotate(-cam.rot);c.font='bold 14px "Palatino Linotype",Palatino,Georgia,serif';c.textAlign='center';const s='🧤 '+th.n,w=c.measureText(s).width+12;c.fillStyle='rgba(26,17,9,.92)';c.fillRect(-w/2,-44,w,20);c.fillStyle='#ffd8a8';c.fillText(s,0,-29);
+  const m=C.HITS[fights(th)];for(let i=0;i<m;i++){c.fillStyle=i<o.hp?'#ffa04d':'#3a2a1a';c.fillRect(-m*5+i*10+1,-21,8,4)}c.restore()};
+/* the chip: his name and the time left */
+const chip=document.createElement('div');chip.id='thChip';chip.setAttribute('role','timer');document.body.appendChild(chip);G.chipB=0;let ck='';
+const paint=()=>{const t=T(),p=G.P&&G.P[0],on=G.mode==='play'&&t&&!t.shop&&p&&!p.room&&!p.cut&&!p.dead&&!G.two&&t.city===G.S.city&&!ui.isOpen()&&!(G.chiefOn&&G.chiefOn());if(!on){if(ck){ck='';chip.style.display='none'}G.chipB=0;return}
+  const l=Math.max(0,Math.ceil(C.WAIT-(t.t||0))),k='🧤 '+t.n+' '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(k!==ck){ck=k;chip.textContent=k;chip.classList.toggle('low',l<=60)}chip.style.top=Math.round(Math.max(G.objB||0,G.hudB||0,G.coachB||0,G.sideB||0)+5)+'px';chip.style.display='block';G.chipB=innerHeight<500&&innerWidth>700?0:chip.getBoundingClientRect().bottom};setInterval(paint,150);
 /* ---------- the pledge shop ---------- */
 const shopSite=()=>{const L=G.M&&G.M.sites||[];return L.find(s=>(s.acts||[]).includes('pawnCase'))||L.find(s=>(s.acts||[]).includes('chop'))};
 const shopName=()=>{const s=shopSite();return s?s.n:'the pledge shop'};G.pledgeSite=shopSite;
-const deal=()=>{const t=T();if(!t)return null;let v=0;for(const k in t.w)v+=(W(k).cost||300)*.15;if(t.armor>0)v+=D.WEAP.armor.cost*.15;const back=Math.round(t.gold/2),purse=G.S.cash;/* never more than you have */return{back,cost:Math.min(Math.max(50,Math.round(v/10)*10),purse+back)}};
-const sync=()=>{const t=T();for(const s of G.M&&G.M.sites||[]){const i=(s.acts||[]).indexOf('pledge');if(i>=0){s.acts=s.acts.filter(a=>a!=='pledge')}}if(t&&t.shop){const s=shopSite();if(s)s.acts=['pledge'].concat(s.acts)}};
-G.SITE_ACTS.pledge={l:()=>'Buy back your things',sub:()=>{const t=T(),d=deal();return t?listOf({w:t.w,armor:t.armor})+(t.w&&Object.keys(t.w).length||t.armor?'':'Your purse')+' · '+fmt(d.cost)+' gold'+(d.back?', and '+fmt(d.back)+' of your gold is still in the bag':''):''},
- run:p=>{const t=T(),d=deal();if(!t||!t.shop)return;const b={w:t.w,armor:t.armor,gold:0};G.S.cash+=d.back;G.S.cash-=d.cost;give(p,b);G.S.thief=null;sync();G.sfx.coin&&G.sfx.coin();G.msg('You have your things again'+(listOf(b)?': '+listOf(b):'')+'.','#9be07a',4)}};
-const _ec=G.enterCity;G.enterCity=(...a)=>{q=null;askT=20;const r=_ec(...a);sync();return r};
+const deal=()=>{const t=shopBag();if(!t)return null;let v=0;for(const k in t.w)v+=(W(k).cost||300)*.15;if(t.armor>0)v+=D.WEAP.armor.cost*.15;const back=t.cut?t.gold||0:Math.round((t.gold||0)/2),purse=G.S.cash;/* never more than you have */return{back,cost:Math.min(Math.max(50,Math.round(v/10)*10),purse+back)}};
+const sync=()=>{const t=shopBag();for(const s of G.M&&G.M.sites||[]){const i=(s.acts||[]).indexOf('pledge');if(i>=0){s.acts=s.acts.filter(a=>a!=='pledge')}}if(t){const s=shopSite();if(s)s.acts=['pledge'].concat(s.acts)}};
+const shrug=t=>t.lost&&t.lost.length?' The '+and(t.lost.map(x=>x.replace(/^The /,'')))+'? The keeper only shrugs.':'';
+G.SITE_ACTS.pledge={l:()=>'Buy back your things',sub:()=>{const t=shopBag(),d=deal();if(!t)return'';const l=listOf({w:t.w,armor:t.armor});return(l||'Your purse')+' · '+fmt(d.cost)+' gold'+(d.back?', and '+fmt(d.back)+' of your gold is still in the bag':'')+'.'+shrug(t)},
+ run:p=>{const t=shopBag(),d=deal();if(!t)return;const b={w:t.w,armor:t.armor,gold:0};G.S.cash+=d.back;G.S.cash-=d.cost;give(p,b);if(T()===t)G.S.thief=null;else delete T().prev;sync();G.sfx.coin&&G.sfx.coin();G.msg('You have these again: '+(listOf(b)||'your purse')+'.'+shrug(t),'#9be07a',4.5);if(G.set.autosave)G.save(true)}};
+const _ec=G.enterCity;G.enterCity=(...a)=>{q=null;const r=_ec(...a);sync();return r};
 /* ---------- Retry on a chief: close to the fight ---------- */
 G.retryMission=(def,g)=>{const b=(def.steps||[]).some(s=>s.k==='boss'),p=G.P[0];if(b&&p&&!p.dead&&!p.room&&!G.two){const to=(def.steps[0]||{}).to,at=ko&&ko.fight||(to&&to.x?to:null);if(at){let s=null;for(let i=0;i<60;i++){const f=G.walkSpot(at.x,at.y,300,430);if(!G.solid(f.x,f.y,'foot')&&(!s||G.fields&&1)){s=f;break}}if(s){if(p.veh)G.exitVeh(p,true);p.x=s.x;p.y=s.y;p.cam.x=s.x;p.cam.y=s.y;p.hp=100;G.healBody&&G.healBody(p);if(ko&&ko.vest)p.armor=100;p.inv=2;
      for(const k in p.w)if(k===(ko&&ko.kept))p.w[k]=Math.max(p.w[k],enough(k,0));G.msg('Cousin Wulfric: "I know a short way. You get off here'+(ko&&ko.vest?', and I found you a new gambeson':'')+'."','#8fd8ff',4.5)}
-     /* the way there is known: start with the walk to where he waits */if(to&&to.x)def=Object.assign({},def,{steps:[Object.assign({},def.steps[0],{to:{x:at.x,y:at.y}})].concat(def.steps.slice(1))})}}G.startMission(def,g)};
+     /* the way there is known: start with the walk to where he waits */if(to&&to.x)def=Object.assign({},def,{steps:[Object.assign({},def.steps[0],{to:{x:at.x,y:at.y}})].concat(def.steps.slice(1))})}}G.startMission(def,g);if(b&&G.mission)G.mission.again=1};
 /* ---------- the jail locker ---------- */
 const LINES=['"There was a fire. A small one. Only in your pocket."','"It was like that when we got here, honest."','"The jail cat ate it. Look at him. He is not even sorry."','"We held a raffle. You did not win."','"Sign here that nothing is missing. No, do not count first."'];
-G.jailReturn=(J,how)=>{const p=G.P[0],l=J.lock||{},b={w:Object.assign({},J.prop||{}),gold:l.gold||0,armor:l.armor||0};if(empty(b))return;const gone=[];
-  const sh=Object.keys(b.w).filter(k=>!W(k).melee&&b.w[k]>=8);if(sh.length){const k=pick(sh),n=Math.max(1,Math.round(b.w[k]*.15));b.w[k]-=n;gone.push(n+' shots of your '+W(k).n)}
-  if(b.gold>=600){const n=Math.min(150,Math.round(b.gold*.05/10)*10);if(n>0){b.gold-=n;gone.push(fmt(n)+' gold')}}if(!gone.length)gone.push('one left sock');
-  give(p,b);const rest=how==='served'||how==='lawyer';G.autoBox(()=>G.whenCalm(()=>{ui.dismissable=1;ui.open(`<h2>${rest?'🔑 The guard opens your locker':'🔑 You grab your sack on the way out'}</h2><p>You have back: <b>${esc(listOf(b))}</b>.</p><p>Gone missing: <b>${esc(gone.join(' and '))}</b>. ${rest?'The guard shrugs: ':'A note from the guard says: '}${esc(pick(LINES))}</p><p class="sub">Next time, open the locker yourself during an escape. Then nothing goes missing.</p><div class="row"><button class="b p" id="lkOk">OK</button></div>`);$('lkOk').onclick=e=>{e.stopPropagation();ui.close()}},'locker'));G.lastLocker={b,gone}};
-const css=document.createElement('style');css.textContent='.lossC{border-left:5px solid #ffa04d;background:rgba(120,70,20,.28);border-radius:8px;padding:8px 11px;margin:8px 0;line-height:1.45}';document.head.appendChild(css);
+/* something is always missing : two small things when the guard hands the sack over, one when you open the locker yourself */
+const goneFrom=G.goneFrom=(b,one)=>{const gone=[];const sh=Object.keys(b.w).filter(k=>!W(k).melee&&b.w[k]>=8);
+  if(sh.length){const k=pick(sh),n=Math.max(1,Math.round(b.w[k]*.15));b.w[k]-=n;gone.push(n+' shots of your '+W(k).n)}
+  if(!(one&&gone.length)&&b.gold>=600){const n=Math.min(150,Math.round(b.gold*.05/10)*10);if(n>0){b.gold-=n;gone.push(fmt(n)+' gold')}}
+  if(!gone.length)gone.push('one left sock');return gone};
+G.lockerLine=()=>pick(LINES);
+G.jailReturn=(J,how)=>{const p=G.P[0],l=J.lock||{},b={w:Object.assign({},J.prop||{}),gold:l.gold||0,armor:l.armor||0};if(empty(b))return;const gone=goneFrom(b);
+  give(p,b);const rest=how==='served'||how==='lawyer';G.autoBox(()=>G.whenCalm(()=>{ui.dismissable=1;ui.open(`<h2>${rest?'🔑 The guard opens your locker':'🔑 You grab your sack on the way out'}</h2><p>You have back: <b>${esc(listOf(b))}</b>.</p><p>Gone missing: <b>${esc(gone.join(' and '))}</b>. ${rest?'The guard shrugs: ':'A note from the guard says: '}${esc(pick(LINES))}</p><p class="sub">Next time, open the locker yourself during an escape. Then less goes missing.</p><div class="row"><button class="b p" id="lkOk">OK</button></div>`);$('lkOk').onclick=e=>{e.stopPropagation();ui.close()}},'locker'));G.lastLocker={b,gone}};
+const css=document.createElement('style');css.textContent='.lossC{border-left:5px solid #ffa04d;background:rgba(120,70,20,.28);border-radius:8px;padding:8px 11px;margin:8px 0;line-height:1.45}#thChip{position:fixed;left:8px;z-index:8;display:none;pointer-events:none;box-sizing:border-box;padding:4px 10px;border-radius:10px;background:rgba(26,17,9,.94);border:2px solid #ffa04d;color:#ffe2c2;font:700 14px/1.3 system-ui,sans-serif;white-space:nowrap}#thChip.low{border-color:#ff6b5a;color:#ffb0a0}@media (max-height:500px) and (min-width:701px){#tlToast{max-width:calc(100vw - 440px)!important}}';document.head.appendChild(css);
 })();
 
 </script>
 <script>
-/* ===== Tales of the Ten Lands: the first part of a Main Quest (the user's pick, 30 December).
+/* ===== Tales of the Ten Lands: the first part of a Main Quest.
    Two clues close together, then the road to Cousin Wulfric. On the way two riders of a rival clan stop you, and you choose: fight them,
    outrun them, or trick them. The clues you found say which trick works, so the choice can be thought out. A wrong trick only means a fight.
    Wulfric speaks at the start, on the road and at the end. The step is k:'road'; it waits while a lesson runs. ===== */
@@ -9679,6 +9725,127 @@ const _sm=G.stepMission;G.stepMission=dt=>{_sm(dt);const m=step();if(!m)return;c
   if(st.ph==='fight'){m.at={x:alive.reduce((a,b)=>a+b.x,0)/alive.length,y:alive.reduce((a,b)=>a+b.y,0)/alive.length};if(alive.every(a=>hyp(a.x-o.x,a.y-o.y)>C.AWAY*1.6))over(m,'You left them standing there? Fine by me.');return}
   /* they aim badly while they run after you */for(const a of alive)a.cd+=dt*.6;
   m.at={x:s.to.x,y:s.to.y};if(d<90||alive.every(a=>hyp(a.x-o.x,a.y-o.y)>C.LOST))over(m,'They could not catch a cold! Come here, quick.')};
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: safer streets, fairer stars.
+   TRAFFIC  Riders on the road see you, brake in time, and after a while steer round you. By the side of the road nothing rolls into you. A
+     bump takes a quarter of your health at the most, then nothing can bump you for SAFE seconds, and a line says what it was. A ride
+     you crashed or left rolling yourself can still hurt.
+   THE WATCH  Below 3 stars they come to arrest you: they stop their wagons before they reach you and never run you down.
+   STARS  When clan members attack first, the noise of defending yourself counts little (SOFT) and never past 2 stars. Townsfolk and the
+     Watch count in full. Only a bolt meant for an attacker does nothing to a watchman who walks into its way. ===== */
+(()=>{
+const G=window.G,TC=G.TC,{VT,T}=TC,{hyp,clamp}=G;
+const C=G.STREET={MOST:24,SAFE:2,BRAKE:320,HARD:900,SOFT:.25,TOP:2,RATE:.1};
+const lawOf=v=>v.wasCop||v.ai==='cop'||v.ai==='copwait'||v.ai==='block',low=()=>G.heat<3;
+/* ---------- riders mind people on foot ---------- */
+const walkers=()=>G.P.filter(p=>!p.veh&&!p.dead&&!p.room&&!p.cut&&!p.ride);
+/* slow v so that it stops short of p, also when p is about to step into its way */
+const mind=(v,p,dt)=>{const V=VT[v.t],fx=Math.cos(v.ang),fy=Math.sin(v.ang),rx=p.x-v.x,ry=p.y-v.y,a=rx*fx+ry*fy,l=-rx*fy+ry*fx,hl=V.len/2,reach=V.wid/2+11;if(a<0||Math.abs(l)>90||a>hl+260)return;
+  const gap=Math.max(0,a-hl-16),sp=Math.abs(v.spd);if(gap>sp*sp/(2*C.BRAKE)+40)return;const vl=-(p.mvx||0)*fy+(p.mvy||0)*fx,l2=l+vl*clamp(gap/Math.max(sp,30),.15,1.1);if(Math.abs(l)>reach&&Math.abs(l2)>reach&&l*l2>0)return;
+  const top=Math.sqrt(2*C.BRAKE*gap);if(sp>top)v.spd=Math.sign(v.spd)*Math.max(top,sp-C.HARD*dt)};
+G.mindWalkers=(c,dt)=>{for(const p of walkers()){if(!(c.ignoreB>0)){mind(c,p,dt);continue}
+  /* you will not move: he walks his ride round you */const fx=Math.cos(c.ang),fy=Math.sin(c.ang),rx=p.x-c.x,ry=p.y-c.y,a=rx*fx+ry*fy,l=-rx*fy+ry*fx,hl=VT[c.t].len/2;if(Math.abs(a)>hl+34||Math.abs(l)>44)continue;c.spd=Math.min(c.spd,36);c.ignoreB=Math.max(c.ignoreB,.6);
+  const s=(l>0?-1:1)*Math.min(160*dt,6),x=c.x-fy*s,y=c.y+fx*s;if(Math.abs(l)<VT[c.t].wid/2+14&&G.fitsVeh(c,x,y,c.ang)){c.x=x;c.y=y}}};
+const _st=G.stepTraffic;G.stepTraffic=dt=>{for(const p of G.P){const o=p.at0;p.mvx=o&&dt>0?clamp((p.x-o.x)/dt,-160,160):0;p.mvy=o&&dt>0?clamp((p.y-o.y)/dt,-160,160):0;p.at0={x:p.x,y:p.y};if(p.veh)p.rodeT=G.time}
+  const L=walkers();if(L.length)for(const v of G.vehs)if(v.ai==='hwy'||v.ai==='cab')for(const p of L)mind(v,p,dt);return _st(dt)};
+/* the Watch pulls up short at low stars */
+const _ad=G.aiDrive;G.aiDrive=(v,x,y,dt,o)=>{if(v.ai==='cop'&&low()){let d=1e9;for(const p of walkers())d=Math.min(d,hyp(p.x-v.x,p.y-v.y));if(d<420){const top=Math.max(1,(d-VT[v.t].len/2-34)*1.7);o=Object.assign({},o,{slow:Math.min(o&&o.slow||1e9,top)});const s=hyp(v.vx,v.vy);if(s>top){v.vx*=top/s;v.vy*=top/s}}}return _ad(v,x,y,dt,o)};
+/* ---------- a ride touches you ---------- */
+const road=(x,y)=>{const t=G.tile(x,y);return t===T.ROAD||t===T.BRIDGE},an=s=>(/^[aeiou]/i.test(s)?'an ':'a ')+s,Cap=s=>s[0].toUpperCase()+s.slice(1);
+const nameOf=v=>(G.fantasyText?G.fantasyText(VT[v.t].n):VT[v.t].n).replace(/^The /,'');
+G.bumped=(p,v,sp,nx,ny)=>{const law=lawOf(v),own=v===p.lastVeh||v===p.myRide,yours=(own||v.ai==='knock')&&G.time-(p.rodeT==null?-9:p.rodeT)<4,wild=v.ai==='gangcar'||v.ai==='race'||v.ai==='derby'||law&&!low();
+  const safe=law&&low()||v.ignoreB>0||!yours&&!wild&&!road(p.x,p.y);
+  /* out of the way, to the side */let f=null;for(const k of[24,32,42]){for(const s of[1,-1]){const x=p.x+nx*k*s,y=p.y+ny*k*s;if(G.roomAt(x,y)&&(s>0||k>24)){f={x,y};break}}if(f)break}f=f||G.free(p.x+nx*22,p.y+ny*22,'foot');p.x=f.x;p.y=f.y;v.spd*=safe?.2:.45;v.vx*=safe?.2:.45;v.vy*=safe?.2:.45;
+  if(safe){p.inv=Math.max(p.inv,.3);return}
+  const n=nameOf(v),h0=p.hp,a0=p.armor||0,hard=G.set.diff===2?1.4:1;G.hitName=yours&&own?'your own '+n:an(n);const d=Math.min(C.MOST,8+(sp-40)*.1)/hard;G.hurtPlayer(p,d,'car');G.hitName=null;p.inv=C.SAFE;G.text(p,'OUCH','#ff453a');const lost=Math.round(h0-p.hp);
+  if(p.id===0&&!p.dead)G.msg(Cap(yours&&own?'your own '+n:an(n))+' hit you: '+(lost>0?lost+' health gone':'your gambeson took it')+'.'+(road(p.x,p.y)?' Step to the side of the road.':''),'#ff9f7a',3.2)};
+/* ---------- defending yourself ---------- */
+const LAW={cop:1,swat:1,army:1};let ctx='',till=-9;
+/* first = he attacked before you touched him */
+const foe=a=>!a.dead&&!LAW[a.role]&&a.role!=='war'&&(a.first||(a.s3h||a.role==='ambush')&&a.aggro&&!a.mine);
+G.defending=()=>{const p=G.P[0];if(!p||p.dead)return false;if(G.thiefOn&&G.thiefOn())return true;if(G.actors.some(a=>foe(a)&&hyp(a.x-p.x,a.y-p.y)<560))till=G.time+4;return G.time<till};
+const _sa=G.stepActors;G.stepActors=dt=>{const n=G.shots.length;_sa(dt);for(let i=n;i<G.shots.length;i++){const s=G.shots[i];if(s.by!=='e')continue;for(const a of G.actors)if(!a.mine&&!LAW[a.role]&&hyp(a.x-s.x,a.y-s.y)<26){a.first=1;break}}};
+const inCtx=(c,f)=>{const o=ctx;ctx=c;try{return f()}finally{ctx=o}};
+let flying=0;const stray=o=>{if(!flying)return false;let b=null,bd=70;for(const s of G.shots)if(s.by&&s.by[0]==='p'){const d=hyp(s.x-o.x,s.y-o.y);if(d<bd){bd=d;b=s}}return!!(b&&b.meant)};
+const _ha=G.hurtActor;G.hurtActor=(a,d,by,ang)=>{const me=by&&by[0]==='p';if(me&&LAW[a.role]&&stray(a))return;if(me&&!foe(a))a.mine=1;return inCtx(!me?ctx:LAW[a.role]?'full':foe(a)?'def':'full',()=>_ha(a,d,by,ang))};
+const _kp=G.killPed;G.killPed=(q,by,...r)=>inCtx('full',()=>_kp(q,by,...r));
+/* the noise of a shot is soft while you defend yourself; a swing that lands on townsfolk or the Watch is not */
+const _fi=G.fire;G.fire=(p,dt)=>{const W=G.D.WEAP[p.cur]||{};let c='noise';if(p.cur==='fist'||W.melee){const x=p.x+Math.cos(p.ang)*18,y=p.y+Math.sin(p.ang)*18,o=G.crit.filter(q=>!q.patient&&!q.thief&&hyp(q.x-x,q.y-y)<22),l=G.actors.some(a=>!a.dead&&LAW[a.role]&&hyp(a.x-x,a.y-y)<22);if(o.length||l)c='full'}const n=G.shots.length,r=inCtx(c,()=>_fi(p,dt));
+  if(G.shots.length>n&&G.defending()){const at=G.actors.filter(a=>foe(a)&&hyp(a.x-p.x,a.y-p.y)<460);for(let i=n;i<G.shots.length;i++){const s=G.shots[i],w=Math.atan2(s.vy,s.vx);if(at.some(a=>Math.abs(G.angD(w,Math.atan2(a.y-p.y,a.x-p.x)))<.32))s.meant=1}}return r};
+const _ss=G.stepShots;G.stepShots=dt=>{flying=1;try{return inCtx('noise',()=>_ss(dt))}finally{flying=0}};const _dv=G.dmgVeh;G.dmgVeh=(v,d,by)=>lawOf(v)&&by&&by[0]==='p'&&stray(v)?undefined:lawOf(v)?inCtx('full',()=>_dv(v,d,by)):_dv(v,d,by);
+let pot=.2,pot0=0;const _ah=G.addHeat;G.addHeat=h=>{if(!(h>0)||ctx!=='noise'&&ctx!=='def'||!G.defending())return _ah(h);if(G.heat>=C.TOP)return;/* at most RATE stars a second, however fast the weapon */const dt=Math.max(0,G.time-pot0);pot0=G.time;pot=Math.min(.2,pot+dt*C.RATE);h=Math.min(h*C.SOFT,pot);pot-=h;if(h<=0)return;_ah(h);if(G.heat>C.TOP)G.heat=C.TOP};
+})();
+
+</script>
+<script>
+/* ===== Tales of the Ten Lands: say it, then do it.
+   1 USE does what the prompt names. The prompt is worked out fresh at the press; pr._k is the thing it names, and only that thing answers.
+   2 The Strongbox Wagon says how to open it, shows how much of the lock is left, and starting weapons and rams get it open in good time.
+     Get on it and the box springs open after CRACK seconds in the saddle.
+   3 An arrow you asked for (Services, the map) goes first, also while a mission runs. The bar says so, and when you are there the arrow
+     goes back to the mission.
+   4 Sideways phones: the big map stands beside its words and buttons.
+   5 When a mission ends, popups that waited since then go away (the Message Log keeps them). ===== */
+(()=>{
+const G=window.G,TC=G.TC,D=G.D,ui=G.ui,{VT,TS,W}=TC,{hyp,clamp}=G,$=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- 1. the prompt and USE ---------- */
+const pr=$('prompt'),key=()=>G.touchUI?'✋':'E',put=(k,t)=>{t='<b>'+key()+'</b> '+t;pr._k=k;if(pr._t!==t){pr._t=t;pr.innerHTML=t}pr.style.display='block';if(G.touchUI){pr.dataset.key='E';pr.classList.add('tap')}};
+const _hud=ui.hud;ui.hud=()=>{_hud();const p=G.P&&G.P[0];if(!pr||!p||p.dead||p.veh||p.room||p.cut||p.ride||G.mode!=='play'||!G.set.hints)return;
+  const n=pr._k;if(G.sluiceNear&&G.sluiceNear(p))put('sluice','close the burst sluice');else if((!pr._t||n==='ride'||/ rob /.test(pr._t))&&G.searchNear&&G.searchNear(p))put('search','search here: maybe a clue');else return;G.placePrompt&&G.placePrompt()};
+const _tu=G.tryUse;G.tryUse=p=>{if(p.id||p.veh||p.room||p.cut||p.ride||p.dead)return _tu(p);const h=G.set.hints;G.set.hints=1;let k='';try{ui.hud();k=pr&&pr.style.display!=='none'&&pr._t?pr._k||'':''}finally{G.set.hints=h}
+  G.useK=k||'nothing';try{return _tu(p)}finally{G.useK='';if(!h)ui.hud()}};
+/* ---------- 2. the Strongbox Wagon ---------- */
+const C=G.WAGON={FIST:12,CLUB:9,SHOT:.075,RAM:.36,CRACK:7,STOP:4};/* FIST, CLUB: blows to open a full lock; SHOT: least part a shot takes; RAM: a full-speed ram */
+const box=v=>!!(v&&v.cash>0&&!v.wreck&&v.hp>0),left=v=>Math.max(1,Math.ceil(v.hp/v.maxhp*100));
+let ramming=null;
+const _dv=G.dmgVeh;G.dmgVeh=(v,d,by)=>{if(box(v)&&by&&by[0]==='p'){const p=G.P[0],w=D.WEAP[p.cur]||{},m=v.maxhp;if(v.ai==='lane')v.pull=Math.max(v.pull||0,C.STOP);if(!p.veh&&by==='p')d=Math.max(d,m/C.CLUB+.5);else d=Math.max(d,Math.min(m*C.SHOT,m*(w.rate||.3)*.17))}
+  else if(ramming&&by==null&&d>0&&G.P.some(p=>p.veh===v))d*=.4;return _dv(v,d,by)};
+/* bare hands on the lock */
+const near=(p,r)=>{for(const v of G.vehs){if(!box(v)||G.P.some(q=>q.veh===v))continue;const V=VT[v.t],c=Math.cos(v.ang),s=Math.sin(v.ang),rx=p.x-v.x,ry=p.y-v.y;if(Math.abs(rx*c+ry*s)<V.len/2+r&&Math.abs(-rx*s+ry*c)<V.wid/2+r)return v}return null};
+const _fi=G.fire;G.fire=(p,dt)=>{if(p.cur==='fist'&&!p.veh&&p.cd<=0){const v=near(p,24);if(v&&Math.cos(G.angD(p.ang,Math.atan2(v.y-p.y,v.x-p.x)))>.2&&!G.crit.some(q=>hyp(q.x-p.x-Math.cos(p.ang)*18,q.y-p.y-Math.sin(p.ang)*18)<18)&&!G.actors.some(a=>!a.dead&&hyp(a.x-p.x-Math.cos(p.ang)*18,a.y-p.y-Math.sin(p.ang)*18)<20)){p.cd=.38;p.punchT=.22;p.side=-(p.side||1);if(v.ai==='lane')v.pull=Math.max(v.pull||0,C.STOP);_dv(v,v.maxhp/C.FIST+.5,'p');G.sfx.punch();G.text(v,'BANG!','#ffd60a');G.shake=Math.max(G.shake||0,.08);return}}return _fi(p,dt)};
+const _co=G.collide;G.collide=dt=>{const L=[];for(const p of G.P)if(p.veh&&!box(p.veh))for(const v of G.vehs)if(box(v)&&hyp(v.x-p.veh.x,v.y-p.veh.y)<(VT[v.t].len+VT[p.veh.t].len)/2+16)L.push([p.veh,v,p.veh.vx,p.veh.vy]);ramming=L.length?1:null;
+  try{_co(dt)}finally{ramming=null}for(const[a,v,vx,vy]of L){const dv=hyp(a.vx-vx,a.vy-vy);if(dv<28||v.ramT>G.time||!box(v))continue;v.ramT=G.time+.6;_dv(v,v.maxhp*C.RAM*clamp(hyp(vx,vy)/200,.5,1),'p');G.text(v,'CRACK!','#ffd60a')}};
+/* in the saddle: the box springs open */
+const open=v=>{const m=G.mission;v.crackT=0;G.onVehDown(v,'p');if(m&&m.step&&m.step.k==='destroy'&&m.mv===v){m.last={x:v.x,y:v.y};m.mv=null;G.sfx.coin();G.nextStep()}G.big('THE BOX IS OPEN','Get the gold bags','#ffd60a',2.4)};
+const riding=()=>{const p=G.P[0],v=p&&p.veh;return box(v)?v:null};
+const _up=G.update;G.update=dt=>{_up(dt);if(G.mode!=='play')return;const v=riding();if(!v)return;if(v.crackT==null||!(v.crackT>0)){v.crackT=C.CRACK;G.msg('You have the Strongbox Wagon! Stay on: its lock is giving way.','#ffd60a',4)}v.crackT-=dt;if(v.crackT<=0)open(v)};
+const boxLine=v=>riding()===v?'You have it! Stay on: the box opens in '+Math.max(1,Math.ceil(v.crackT||0))+' s':null;
+const _cw=G.chaseWagon;G.chaseWagon=(v,yes)=>{const so=G.sideOffer;G.sideOffer=(o,n)=>{const t=o.txt,ov=o.over;o.txt=()=>box(v)?boxLine(v)||'Break open the Strongbox Wagon: ram it or hit it ('+left(v)+'% left)':t();o.over=()=>box(v)&&riding()===v?false:ov();return so(o,n)};try{return _cw(v,yes)}finally{G.sideOffer=so}};
+const _dd=G.drawDecor;G.drawDecor=(c,t,n)=>{_dd&&_dd(c,t,n);const p=G.P[0];if(!p)return;for(const v of G.vehs){if(!box(v)||!(v.mk||hyp(v.x-p.x,v.y-p.y)<330))continue;const f=v.hp/v.maxhp,cam=p.cam;c.save();c.translate(v.x,v.y);c.rotate(-cam.rot);const s='Strongbox '+left(v)+'%';c.font='bold 13px "Palatino Linotype",Palatino,Georgia,serif';c.textAlign='center';c.fillStyle='rgba(26,17,9,.92)';c.fillRect(-46,-62,92,30);c.fillStyle='#ffe9b0';c.fillText(s,0,-49);c.fillStyle='#3a2a1a';c.fillRect(-40,-43,80,7);c.fillStyle='#ffd60a';c.fillRect(-40,-43,80*f,7);c.restore()}};
+/* ---------- 3. the arrow you asked for ---------- */
+const busy=()=>!!(G.mission||G.job||G.act||G.side&&G.side());
+const asked=()=>{const g=G.gps,p=G.P&&G.P[0];if(!g||!p||!busy()||G.mode!=='play'||G.prepTrip&&G.prepTrip())return null;if(g.v&&(g.v.wreck||!G.vehs.includes(g.v)||p.veh===g.v)){G.gps=null;return null}if(g.v){g.x=g.v.x;g.y=g.v.y}return g};
+const _gt=G.gpsTarget;G.gpsTarget=(...a)=>{const g=asked();if(g)return{x:g.x,y:g.y,label:g.label,col:'#5ac8fa'};const o=_gt(...a),v=riding();return o&&v&&hyp(o.x-v.x,o.y-v.y)<30?null:o};/* no arrow at the wagon you sit on */
+const word=g=>{let s=String(g.label||'your mark on the map').replace(/^Waypoint/,'your mark');return G.fantasyText?G.fantasyText(s):s};
+const _oi=G.objInfo;G.objInfo=p=>{p=p||G.P[0];const g=asked(),m=G.mission;if(!g||!p){const o=_oi(p),v=m&&m.step&&m.step.k==='destroy'&&m.mv;if(o&&!o.idle&&box(v)&&o.txt.indexOf(' (')<0&&!(G.side&&G.side())&&!(G.prepTrip&&G.prepTrip()))o.txt=boxLine(v)||o.txt+' ('+left(v)+'% left)';const w=riding();if(o&&o.g&&w&&hyp(o.g.x-w.x,o.g.y-w.y)<30){o.g=null;o.d=null}return o}return{head:'GO TO',txt:word(g)+'. Then the arrow goes back to '+(m?'"'+(G.fantasyText?G.fantasyText(m.def.title):m.def.title)+'"':'what you were doing'),d:hyp(g.x-p.x,g.y-p.y),g:{x:g.x,y:g.y,col:'#5ac8fa'},col:'#5ac8fa',timer:m&&m.timer>0?m.timer:0,t0:m&&m.timer0}};
+const _u2=G.update;G.update=dt=>{_u2(dt);const g=asked(),p=G.P&&G.P[0];if(!g||!p)return;const pl=(G.places||[]).find(q=>hyp(q.out.x-g.x,q.out.y-g.y)<30),there=hyp(p.x-g.x,p.y-g.y)<(p.veh?80:60)||pl&&p.room&&p.room.k&&hyp(p.x-pl.door.x,p.y-pl.door.y)<90;if(!there)return;const s=word(g);G.gps=null;G.msg(s+': you are there. The arrow goes back to '+(G.mission?'your mission':'what you were doing')+'.','#8fd8ff',3.2)};
+/* ---------- 4. the big map on a sideways phone ---------- */
+const css=document.createElement('style');css.textContent=`#mcard.bmW{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 14px;width:calc(100vw - 20px)!important;max-width:none!important;padding:8px 10px!important;max-height:calc(100vh - 12px)!important;overflow:hidden!important;box-sizing:border-box}
+#mcard.bmW .bmL0{grid-column:1;grid-row:1;position:relative}#mcard.bmW .bmR0{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:6px;min-width:0;max-height:calc(100vh - 30px)}
+#mcard.bmW h2{margin:0!important;font-size:18px!important;padding-right:48px!important}#mcard.bmW #bmL{flex-wrap:wrap!important;overflow:auto!important;flex:1 1 auto;min-height:44px;margin:0!important;align-content:flex-start}#mcard.bmW #bmL label{min-height:36px!important;padding:2px 7px!important}#mcard.bmW #bmInfo{margin:0!important;min-height:0!important;flex:none}#mcard.bmW .row{margin:0!important;flex:none}`;document.head.appendChild(css);
+const _bm=ui.bigMap;ui.bigMap=()=>{_bm();const card=$('mcard'),cv=$('bm');if(!cv)return;const names=[...cv.parentNode.querySelectorAll('canvas')].find(c=>c!==cv);let S=parseFloat(cv.style.width);
+  if(innerHeight<500&&innerWidth>560){S=Math.min(innerHeight-30,Math.round(innerWidth*.52));const L=document.createElement('div'),R=document.createElement('div');L.className='bmL0';R.className='bmR0';const h=card.querySelector('h2'),l=$('bmL'),i=$('bmInfo'),w=card.querySelector('.row');cv.style.width=cv.style.height=S+'px';cv.style.margin='0';L.append(cv);if(names){L.append(names);Object.assign(names.style,{left:0,top:0,width:S+'px',height:S+'px'})}R.append(h,i,w,l);card.append(L,R);card.classList.add('bmW')}
+  if(names)wardNames(names,S)};
+/* ward names: two lines when they are long, always whole and inside the map */
+const wardNames=(ov,css)=>{const L=G.city&&G.city.districts;if(!L)return;const c=ov.getContext('2d'),S=ov.width,k=S/css,fs=Math.round(12.5*k);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,S,S);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5*k;c.setLineDash([5*k,4*k]);c.beginPath();for(const x of[S/3,S*2/3]){c.moveTo(x,0);c.lineTo(x,S)}c.moveTo(0,S/2);c.lineTo(S,S/2);c.stroke();c.setLineDash([]);
+  c.font='bold '+fs+'px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';c.textAlign='center';c.textBaseline='alphabetic';G.wardBoxes=[];
+  L.forEach((d,z)=>{const r=G.zoneRect(z),room=S/3-6*k,n=G.fantasyText?G.fantasyText(d.n):d.n,ws=n.split(' ');let ls=[n];if(c.measureText(n).width+10*k>room&&ws.length>1){let b=1,bw=1e9;for(let i=1;i<ws.length;i++){const m=Math.max(c.measureText(ws.slice(0,i).join(' ')).width,c.measureText(ws.slice(i).join(' ')).width);if(m<bw){bw=m;b=i}}ls=[ws.slice(0,b).join(' '),ws.slice(b).join(' ')]}
+    let f=1;const mw=Math.max(...ls.map(t=>c.measureText(t).width));if(mw+10*k>room)f=(room-10*k)/mw;const w=mw*f+10*k,h=fs*1.18*ls.length+4*k,x=clamp(r.cx/W*S,w/2+2*k,S-w/2-2*k),y=r.y0/W*S+4*k;c.fillStyle='rgba(10,11,16,.76)';c.fillRect(x-w/2,y,w,h);c.fillStyle=d.col;ls.forEach((t,i)=>c.fillText(t,x,y+fs*(1+i*1.18),room-10*k));G.wardBoxes.push([n,x-w/2,x+w/2,S,f])});G.drawMapExtra&&G.drawMapExtra(c,S)};
+const _cl=ui.close,strip=()=>$('mcard').classList.remove('bmW');ui.close=(...a)=>{strip();return _cl(...a)};const _op=ui.open;ui.open=(...a)=>{strip();return _op(...a)};
+/* ---------- 5. old popups ---------- */
+const ends=f=>(...a)=>{const m=G.mission,log=G.S&&G.S.mlog||[],now=Date.now(),old=new Set();if(m)for(const q of G.msgs)if(q&&!/^(Tip|💡)/.test(q.t)){const e=[...log].reverse().find(l=>l.t===q.t);if(!e||now-e.at>1200)old.add(q.t)}const steps=m?(m.def.steps||[]).map(s=>say(s.txt)).filter(Boolean):[];const r=f(...a);
+  if(m&&G.mission!==m)G.dropLines&&G.dropLines({test:t=>old.has(t)||/^STEP \d/.test(t)||steps.includes(t)});return r};
+const say=t=>{t=G.fantasyText?G.fantasyText(t||''):t||'';return(G.keysToTouch?G.keysToTouch(t):t).replace(/\s+/g,' ').trim()};
+G.completeMission=ends(G.completeMission);G.failMission=ends(G.failMission);G.abandonMission=ends(G.abandonMission);
+/* ---------- the list of controls on a phone: buttons, not keys ---------- */
+if(G.isTouch){const NAME=[[/^Move/i,'Stick'],[/^(Steal|Take|Ride-?jack)/i,'✋'],[/^(Shoot|Attack|Fire) on foot|^Attack/i,'⚔️'],[/^(Vehicle|Ride) action/i,'★'],[/^Long Hauler|trailer/i,'★'],[/^(Switch|Change)/i,'Tap the weapon panel · hold it for the wheel'],[/^Start a work shift/i,'📜'],[/^(Radio|Crier|Bard)/i,'☰'],[/^Gadgets/i,'🧨']];
+  const _h=ui.help;ui.help=()=>{_h();for(const it of document.querySelectorAll('#mcard .it')){const a=it.querySelector('span'),b=it.querySelector('small');if(!a||!b)continue;const t=b.textContent.trim();if(/^(P1|2-Player)/.test(a.textContent)||/^2.?Player/i.test(a.textContent)){it.remove();continue}if(/^[A-Z](?: \(or [^)]*\))?$|^Space\b|\bCtrl\b|^Q next|^[A-Z] or /.test(t)){const n=NAME.find(q=>q[0].test(a.textContent.trim()));if(n)b.textContent=n[1];else it.remove();continue}
+      /* a key at the start of a line, or in the middle of one */const u=t.replace(/^Tab or ☰/,'☰').replace(/^K \(or (🤝[^)]*)\)/,'$1').replace(/^O: /,'📖: ').replace(/^T behind/,'🧳 behind').replace(/^E (?=at|on)/,'✋ ').replace(/: E, /g,': ✋, ').replace(/: E skips/g,': ✋ skips');if(u!==t)b.textContent=u}
+    const L=document.querySelector('#mcard .list');if(L)for(const[a,b]of[['Switch weapon','Tap the weapon panel · hold it for the wheel'],['Attack on foot','⚔️ (hold it to keep going)'],['Move / ride','Stick']]){const d=document.createElement('div');d.className='it';d.innerHTML=`<span>${a}</span><small>${b}</small>`;L.prepend(d)}}}
 })();
 
 </script>
